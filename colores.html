@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- A test for browsers that change the colors of a page in dark mode. The same picture, drawn in many ways: the ones that keep its colors can be used in the game. -->
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark">
+<title>Prueba de colores</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:6px;background:#1b1538;color:#fff;font:11px sans-serif}
+#g{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#g>div{text-align:center;line-height:1.15}#g>div>*:first-child{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0}
+#big{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:5px 0}#big img{display:block;width:100%}pre{margin:0;white-space:pre-wrap;word-break:break-all;font:10px monospace}
+</style></head><body><div id="g"></div><div id="big"></div><pre id="info"></pre>
+<script>
+"use strict";
+const shapes = (sky = "#6a3f98") => `<rect width="160" height="90" fill="${sky}"/><circle cx="45" cy="38" r="28" fill="#ffeeb5"/><path d="M80 90V40H150V90Z" fill="#3a2d6b" stroke="#140f2b" stroke-width="4"/><rect x="92" y="52" width="18" height="16" fill="#ffcf4a"/><rect x="122" y="52" width="16" height="38" fill="#ff9f2e"/><path d="M0 90V78H70V90Z" fill="#241b47"/>`;
+const svg = (inside, more = "") => `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90" viewBox="0 0 160 90" ${more}>${inside}</svg>`, url = "data:image/svg+xml," + encodeURIComponent(svg(shapes()));
+const grid = document.querySelector("#g"), info = document.querySelector("#info"); let n = 0;
+const cell = (name, html) => { const d = document.createElement("div"); d.innerHTML = html + `${++n} ${name}`; grid.append(d); return d.firstElementChild; };
+const page = (meta, css = "") => { const f = cell(`meta ${meta || "no"}`, "<iframe></iframe>"); f.srcdoc = `<!DOCTYPE html>${meta ? `<meta name="color-scheme" content="${meta}">` : ""}<style>${css}body{margin:0}svg{display:block;width:100%;height:auto}</style>${svg(shapes())}`; };
+const paint = (c, w) => new Promise((ok) => { const i = new Image(); i.onload = () => { c.width = w; c.height = w * 9 / 16; c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); ok(c.toDataURL("image/png")); }; i.src = url; });
+(async () => {
+  cell("svg", svg(shapes())); cell("svg only dark", svg(shapes(), 'style="color-scheme:only dark"')); cell("svg only light", svg(shapes(), 'style="color-scheme:only light"')); cell("svg filter", svg(shapes(), 'style="filter:brightness(1)"'));
+  cell("img svg", `<img src="${url}">`); const png = cell("img png", "<img>"), canvas = cell("canvas", "<canvas></canvas>"), data = await paint(canvas, 640); png.src = data;
+  cell("fondo svg", `<div style='background:url("${url}") 0 0/100% 100%'></div>`); cell("fondo png", `<div style='background:url("${data}") 0 0/100% 100%'></div>`);
+  cell("svg con png", svg(`<image href="${data}" width="160" height="90"/>`)); cell("svg dentro de svg", svg(`<image href="${url}" width="160" height="90"/>`));
+  cell("css", `<div style="background:linear-gradient(90deg,#ffeeb5 25%,#3a2d6b 25% 50%,#ff9f2e 50% 75%,#6a3f98 75%)"></div>`); cell("texto", `<div style="background:#6a3f98;color:#ffb52e;font:900 30px sans-serif;-webkit-text-stroke:5px #2a2140;paint-order:stroke fill">bruja</div>`);
+  for (const m of ["", "only light", "only dark", "light dark", "light", "dark"]) page(m, m ? `:root{color-scheme:${m}}` : "");
+  document.querySelector("#big").innerHTML = `<img src="${data}"><img src="${url}">`;
+  const q = (t) => `${t}: ${matchMedia(`(${t})`).matches}`; let copy = "no";
+  try { const r = await caches.match(new URL("./", location).href), t = r && await r.text(); if (t) copy = t.includes('id="cover"') ? "nueva" : t.includes('id="inapp"') ? "segunda" : "primera"; } catch (e) { copy = "?"; }
+  info.textContent = [navigator.userAgent, ["prefers-color-scheme: dark", "hover: hover", "pointer: coarse", "forced-colors: active"].map(q).join(" · "), `copia del juego guardada: ${copy} · ${innerWidth}x${innerHeight} · toques ${navigator.maxTouchPoints}`].join("\n");
+})();
+</script></body></html>
