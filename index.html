@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<!-- A chase game for adults, in Spanish and English.
+     To make it easier or harder, change the numbers in SET, at the start of the script. -->
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b1538"><title>¡Que viene la bruja!</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b1538;overscroll-behavior:none;touch-action:manipulation}
+/* `relative` keeps the big stage inside the page. Without it, a phone makes the page as wide as the stage and cuts it off. */
+body{position:relative;-webkit-tap-highlight-color:transparent;font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;color:#fff;user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:620px;transform-origin:0 0;overflow:hidden;background:#2b2352}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.scene.on{opacity:1;visibility:visible}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:4px solid #2a2140;border-radius:20px}
+button:focus-visible{outline:5px solid #fff;outline-offset:3px}
+.big{padding:14px 44px;font-size:32px;font-weight:bold;background:#ff9f2e;color:#2a2140;box-shadow:0 7px 0 #b5610f}
+.big:active{transform:translateY(5px);box-shadow:0 2px 0 #b5610f}
+.logo{position:absolute;left:0;right:0;text-align:center;font-weight:900;line-height:.95;color:#ffb52e;-webkit-text-stroke:14px #2a2140;paint-order:stroke fill;letter-spacing:1px}
+.logo small{display:block;font-size:.55em;color:#fff}
+h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
+.cards{display:flex;justify-content:center;gap:36px;margin-top:22px}
+.card{padding:0 0 14px;background:#54479a;width:520px;transition:transform .15s;overflow:hidden}
+.card:hover,.card:focus-visible{transform:translateY(-8px) scale(1.02)}
+.card svg{display:block;width:100%}
+.card b{display:block;font-size:32px}.card span{display:block;font-size:21px;line-height:1.35;padding:2px 18px 0;color:#ffe9b8}
+.card em{display:block;font-size:19px;font-style:normal;padding-top:6px}
+.card.v{background:#2d7480}.lv{width:370px}
+#slots{position:absolute;left:268px;top:14px;display:flex;gap:10px}
+.slot{width:208px;height:80px;display:flex;align-items:center;gap:6px;padding:0 8px 0 2px;border-width:3px;border-radius:16px;background:#463a7d;text-align:left;overflow:hidden}
+#s-hero button{border-width:3px;border-radius:16px;padding:0}#s-hero .big{padding:10px 26px;font-size:26px}
+.slot svg{width:66px;height:72px;flex:none}
+.slot span{min-width:0;font-size:16px;color:#ffe9b8;line-height:1.2}.slot b{display:block;font-size:21px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.on{background:#7a5fd0;border-color:#fff}.slot.off{border-style:dashed;border-color:#a99be0;background:#352b63}
+.plus{width:60px;font-size:44px;line-height:70px;text-align:center;color:#ffb52e;flex:none}
+#left{position:absolute;left:20px;top:106px;width:380px;height:422px;border-radius:24px;background:radial-gradient(circle at 50% 48%,#7a5fd0,#3a2f6b 72%);border:3px solid #2a2140;overflow:hidden}
+#view{position:absolute;left:0;top:0;width:100%;height:346px}#s-hero #play{position:absolute;left:20px;top:540px;width:380px;height:62px;padding:0;font-size:30px}
+#nm{position:absolute;left:14px;bottom:12px;width:236px;height:52px;padding:0 14px;border-radius:16px;border:3px solid #2a2140;background:#fff8dc;color:#2a2140;font:bold 22px "Trebuchet MS","Segoe UI",sans-serif;user-select:text}
+#nm::placeholder{font-size:19px;color:#75688f;font-weight:normal}#nm:focus-visible,#age:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.tool{position:absolute;bottom:12px;width:52px;height:52px;font-size:26px;background:#fff}#dice{right:72px}#reset{right:14px;color:#2a2140}
+#s-hero #drop{position:absolute;right:12px;top:12px;padding:6px 14px;font-size:16px;background:#2a2140;border-color:#fff}
+#right{position:absolute;left:416px;top:106px;width:844px;height:498px;border-radius:24px;background:#3a2f6b;border:3px solid #2a2140;overflow:hidden}
+#cats{display:flex;gap:6px;padding:10px 12px 0}.cat{height:46px;flex:1;font-size:19px;font-weight:bold;background:#2b2352}.cat.on{background:#ffb52e;color:#2a2140}
+#opts{padding:10px 16px}.row{margin-bottom:12px}.row h3{margin:0 0 6px;font-size:18px;color:#ffe9b8}
+.things{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.th{position:relative;height:132px;background:#54479a;overflow:hidden}
+.th svg{position:absolute;left:0;top:4px;width:100%;height:104px}.tall .th{height:220px}.tall .th svg{height:190px}.th span{position:absolute;left:0;right:0;bottom:4px;font-size:15px;line-height:1.1}
+#s-hero .th.on,#s-hero .sw.on,#s-hero .power.on{border-color:#fff;box-shadow:0 0 0 3px #ffb52e}.th:hover{background:#6c5bbd}
+.line{display:grid;grid-template-columns:100px 1fr;align-items:center;margin-bottom:8px}.line h3{margin:0;font-size:17px;color:#ffe9b8}
+.line .things{grid-template-columns:repeat(8,1fr);gap:7px}.line .th{height:98px}.line .th svg{height:76px;top:2px}.line .th span{font-size:13px;bottom:3px}
+.sws{display:flex;gap:9px}#s-hero .sw{width:46px;height:46px;border-radius:50%}#s-hero .sw.same{width:auto;padding:0 14px;border-radius:23px;background:#fff;color:#2a2140;font-size:16px;font-weight:bold}
+#age{width:560px;height:40px;accent-color:#ffb52e;vertical-align:middle}#ageT{display:inline-block;margin-left:18px;font-size:30px;font-weight:bold;vertical-align:middle}
+.tale{background:#2b2352;border-radius:16px;padding:12px 18px;font-size:19px;line-height:1.35;color:#ffe9b8}.tale b{display:block;color:#fff}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}#s-hero .power{display:block;width:100%;height:106px;margin-bottom:8px;padding:0 18px;background:#54479a;text-align:left;font-size:18px;color:#ffe9b8}.power b{display:block;font-size:23px;color:#fff}
+.fams{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:18px;margin-top:10px}.fams span{display:flex}#s-hero .fams button{height:42px;padding:0 14px;font-size:17px;background:#2d7480}#s-hero .fams button:disabled{opacity:.75}
+#s-hero .fams [data-fam]{max-width:236px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:14px 0 0 14px}#s-hero .fams [data-fam][aria-pressed=true]{background:#ff9f2e;color:#2a2140}#s-hero .fams [data-del]{border-radius:0 14px 14px 0;border-left:0;padding:0 11px}
+#add{position:absolute;inset:106px 20px 92px;border-radius:24px;background:#3a2f6b;border:3px dashed #a99be0;text-align:center;padding-top:70px}#add h2{padding:0;margin:0 0 6px;font-size:40px}#add p{margin:0 0 34px;font-size:22px;color:#ffe9b8}#s-hero #add .big{margin:0 8px;font-size:28px;padding:14px 34px}
+.corner{position:absolute;z-index:9;top:14px;height:44px;padding:0 14px;font-size:18px;background:#463a7d;border-color:#fff;border-width:3px}
+#mus{left:16px}#voz{left:152px}#pausa{left:276px}#skip,#back{right:16px}
+#lang{position:absolute;z-index:9;right:16px;top:14px;display:flex}
+#lang button{height:44px;padding:0 18px;font-size:18px;background:#463a7d;border:3px solid #fff}#lang button:first-child{border-radius:20px 0 0 20px}#lang button:last-child{border-radius:0 20px 20px 0;border-left:0}
+#lang button[aria-checked=true]{background:#ff9f2e;color:#2a2140;font-weight:bold}
+#voices{position:absolute;z-index:11;top:70px;left:16px;width:600px;padding:12px 20px 16px;background:#463a7d;border:4px solid #fff;border-radius:20px;box-shadow:0 10px 0 #1b153899}
+#voices[hidden]{display:none}#voices b{font-size:24px}
+#voices button{display:block;width:100%;margin-top:7px;padding:4px 14px;font-size:20px;line-height:1.2;text-align:left;background:#54479a;border-color:#2a2140}
+#voices button small{display:block;font-size:16px;color:#ffe9b8}#voices button[aria-checked=true]{background:#ff9f2e;color:#2a2140}#voices button[aria-checked=true] small{color:#2a2140}
+#voices button:disabled{opacity:.6;cursor:default}#voices #v-close{text-align:center;background:#2d7480}
+.actor{transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.bob{animation:bob 1.1s ease-in-out infinite alternate}.run{animation:run .22s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-14px)}}
+@keyframes run{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-13px) rotate(4deg)}}
+#flyer{animation:fly 11s linear infinite}
+@keyframes fly{0%{transform:translate(-260px,250px)}50%{transform:translate(640px,120px)}100%{transform:translate(1560px,230px)}}
+#dark{transition:opacity .5s}
+.shake{animation:shake .12s linear 7 alternate}
+@keyframes shake{from{transform:translate(-7px,3px)}to{transform:translate(7px,-3px)}}
+.bub{position:absolute;background:#fff;color:#2a2140;border:5px solid #2a2140;border-radius:28px;padding:12px 26px;font-size:32px;font-weight:bold;text-align:center;max-width:580px;line-height:1.15;transform:scale(0);transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
+.bub.on{transform:scale(1)}
+.bub:after{content:"";position:absolute;bottom:-22px;left:var(--t,50%);border:12px solid transparent;border-top-color:#2a2140;border-bottom:0;margin-left:-12px}
+.bub.w{color:#8a2fc0;font-size:36px}.trog .bub.w{color:#a8420e}
+.note{position:absolute;background:#fff8dc;color:#2a2140;border:4px solid #2a2140;padding:12px 18px;font-size:24px;font-weight:bold;border-radius:6px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+#cap{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:27px;font-style:italic;transition:opacity .3s;text-shadow:0 2px 0 #2a2140,0 0 8px #2a2140}
+#count{position:absolute;left:0;right:0;top:215px;text-align:center;font-size:170px;font-weight:900;color:#ffb52e;-webkit-text-stroke:20px #2a2140;paint-order:stroke fill;line-height:1}
+.pop{animation:pop .35s cubic-bezier(.3,1.7,.5,1)}@keyframes pop{from{transform:scale(.2)}}
+#keys{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:21px;font-weight:bold;background:#2a2140;padding:7px;margin:0 90px;border-radius:20px}
+[hidden]{display:none!important}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+#bar{position:absolute;left:390px;top:14px;width:500px;height:44px;border-radius:22px;background:#463a7d;border:3px solid #fff;overflow:hidden;pointer-events:none}
+#fill{position:absolute;inset:0;background:#e0761a;transform-origin:0 0;transition:transform .4s}
+#clock{position:absolute;inset:0;text-align:center;font-size:24px;font-weight:bold;line-height:38px;text-shadow:0 2px 3px #2a2140,0 0 5px #2a2140}
+#map{position:absolute;right:14px;top:14px;width:260px;height:125px;border:3px solid #fff;border-radius:10px;pointer-events:none}
+#chores{position:absolute;left:390px;top:66px;width:500px;pointer-events:none}
+.chore{position:relative;margin-bottom:6px;padding:5px 12px 11px 50px;background:#fff8dc;color:#2a2140;border:3px solid #2a2140;border-radius:12px;font-size:18px;line-height:1.2;overflow:hidden}
+.chore i{position:absolute;left:10px;top:4px;font-size:26px;font-style:normal}
+.chore u{position:absolute;left:0;right:0;bottom:0;height:7px;background:#e3d5b0}.chore s{display:block;height:100%;background:#8a2fc0;transform-origin:0 0}
+.chore.late{background:#ffd9d0}.chore.late s{background:#d8301f}
+.act{position:absolute;width:118px;height:118px;border-radius:50%;border:5px solid #fff;padding:0;font-size:21px;font-weight:bold;line-height:1.05;color:#fff;touch-action:none}
+.act small{display:block;font-size:15px;font-weight:normal;opacity:.9}
+.act:disabled{opacity:.6;cursor:default}
+#b-use{left:18px;bottom:18px;background:conic-gradient(#b03a5b var(--p,100%),#4a2a3a 0)}
+#b-hide{right:18px;bottom:18px;background:#23784a}#b-hide:disabled{background:#3d4a45}
+#b-lie{right:146px;bottom:18px;width:104px;height:104px;padding:0 6px;font-size:15px;line-height:1.05;background:#8a5a00}#b-lie:disabled{background:#4a4438}
+.bub.play{left:0;top:0;font-size:22px;padding:8px 16px;border-width:4px;max-width:420px;width:max-content;pointer-events:none}
+.bub.play.w{font-size:25px}.bub.play:after{display:none}
+#big{position:absolute;left:0;right:0;top:170px;text-align:center;font-size:190px;font-weight:900;line-height:1;color:#ffb52e;-webkit-text-stroke:18px #2a2140;paint-order:stroke fill;opacity:.75;pointer-events:none}
+#pause{position:absolute;inset:0;z-index:10;background:#1b1538e6;text-align:center;padding-top:60px}
+#pause ul{display:inline-block;text-align:left;font-size:22px;line-height:1.5;margin:14px 0 22px;padding-left:24px;max-width:900px}
+.big.alt{background:#fff}
+#reglas{right:16px;top:62px;height:36px}
+#modes{display:flex;justify-content:center;margin-top:10px}
+#modes button{height:46px;padding:0 24px;font-size:21px;font-weight:bold;background:#463a7d;border:3px solid #fff}#modes button:first-child{border-radius:23px 0 0 23px}#modes button:last-child{border-radius:0 23px 23px 0;border-left:0}
+#modes button[aria-checked=true]{background:#ff9f2e;color:#2a2140}
+#s-level .cards{margin-top:14px}
+#rules{position:absolute;inset:0;z-index:12;background:#1b1538f5;padding:14px 50px;font-size:19px;line-height:1.3}
+#rules h2{padding:0;font-size:36px}#rules h3{margin:0 0 4px;font-size:24px;color:#ffe14d}#rules p{margin:0 0 5px}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:8px 0 10px}.ways div{background:#463a7d;border:3px solid #fff;border-radius:18px;padding:10px 18px 6px}
+#rules ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px 26px}#rules li{display:flex;gap:10px}#rules li i{font-style:normal;flex:none;width:30px;text-align:center}
+#rules .big{display:block;margin:12px auto 0;padding:9px 44px;font-size:28px}
+#e-top{position:absolute;left:180px;right:0;top:10px;text-align:center;pointer-events:none}
+#pill{font-size:24px}#vn1{font-size:46px}#vn2{font-size:38px}#lvh,#pill,#vn1,#vn2,#e-title{white-space:nowrap}
+#e-title{margin:0;padding:0;font-size:50px;font-weight:900;color:#ffb52e;-webkit-text-stroke:11px #2a2140;paint-order:stroke fill}
+#e-text{display:inline-block;margin:0;padding:12px 26px;font-size:23px;font-weight:bold;background:#2a2140;border-radius:24px}
+#e-box{position:absolute;left:0;right:0;bottom:14px;text-align:center}#e-box .big{margin:10px 8px 6px}
+.late{animation-delay:-.6s}
+/* On a phone everything is half the size: the small buttons at the top answer to a finger a little above and below too. */
+.touch .corner:after,.touch #lang button:after{content:"";position:absolute;inset:-17px -5px}.touch #lang button{position:relative}.touch #back:after,.touch #lang button:after{bottom:0}.touch #reglas:after{top:0}
+.touch #keys{margin:0 20px;white-space:nowrap}
+.touch .act small{display:none}
+.mop{animation:mop .5s ease-in-out infinite alternate;transform-origin:40px 240px}@keyframes mop{from{transform:translateX(-46px) rotate(-9deg)}to{transform:translateX(46px) rotate(9deg)}}
+@media (prefers-reduced-motion:reduce){.shake,.bob,.run,.pop{animation:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="underhat"><rect x="-200" y="-30" width="400" height="500"/></clipPath></defs><defs id="people"></defs></svg>
+<div id="stage">
+ <button class="corner" id="mus">🎵 Música</button><button class="corner" id="voz" aria-haspopup="true" aria-expanded="false" aria-controls="voices">🔊 Voz</button><button class="corner" id="pausa" hidden aria-label="Pausa">⏸</button><button class="corner" id="back" hidden>← Volver</button><button class="corner" id="skip" hidden>Saltar ⏭</button>
+ <div id="voices" hidden><b id="v-head">Elige la voz</b><div id="v-list" role="radiogroup" aria-labelledby="v-head"></div><button id="v-close">Cerrar</button></div>
+
+ <div class="scene on" id="s-title"><svg viewBox="0 0 1280 620" aria-hidden="true">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1b1538"/><stop offset="1" stop-color="#6a3f98"/></linearGradient></defs>
+  <rect width="1280" height="620" fill="url(#sky)"/>
+  <g fill="#fff"><circle cx="90" cy="120" r="3"/><circle cx="220" cy="210" r="2"/><circle cx="330" cy="90" r="3"/><circle cx="1010" cy="80" r="2"/><circle cx="1150" cy="190" r="3"/><circle cx="1220" cy="330" r="2"/><circle cx="60" cy="350" r="2"/><circle cx="430" cy="250" r="2"/></g>
+  <circle cx="640" cy="215" r="185" fill="#ffeeb5"/><circle cx="570" cy="150" r="24" fill="#f3d98e"/><circle cx="720" cy="280" r="34" fill="#f3d98e"/><circle cx="710" cy="130" r="14" fill="#f3d98e"/>
+  <path d="M0 560 Q300 480 640 530 T1280 520 V620 H0Z" fill="#241b47"/>
+  <g stroke="#140f2b" stroke-width="6" stroke-linejoin="round"><path d="M390 560 V400 H890 V560Z" fill="#3a2d6b"/><path d="M350 404 L450 316 H830 L930 404Z" fill="#59306f"/><path d="M770 330 V276 H812 V350" fill="#3a2d6b"/><g fill="#ffcf4a"><rect x="430" y="432" width="76" height="62"/><rect x="540" y="432" width="76" height="62"/><rect x="774" y="432" width="76" height="62"/></g><path d="M656 560 V446 H728 V560Z" fill="#8a4b2b"/><path d="M468 432V494M430 463H506M578 432V494M540 463H616M812 432V494M774 463H850" stroke-width="4"/></g>
+  
+  <g transform="translate(200 470) scale(.55)"><g class="bob"><use href="#c-hero"/></g></g><g transform="translate(1080 470) scale(.55)"><g class="bob" style="animation-delay:-.6s"><use href="#c-heroine"/></g></g>
+ </svg>
+ <div class="logo" style="top:66px;font-size:112px"><small>¡Que viene</small>la bruja!</div>
+ <svg viewBox="0 0 1280 620" aria-hidden="true" style="pointer-events:none"><g id="flyer"><g class="bob"><use href="#c-witchF" transform="scale(.5)"/></g></g></svg>
+ <div style="position:absolute;left:0;right:0;bottom:22px;text-align:center"><button class="big" id="start">Empezar</button></div>
+ <div id="lang" role="radiogroup" aria-label="Idioma / Language"><button role="radio" data-l="es" lang="es">Español</button><button role="radio" data-l="en" lang="en">English</button></div></div>
+
+ <div class="scene" id="s-hero"><div id="slots"></div>
+  <div id="left"><svg id="view" viewBox="-180 -150 360 420" role="img" aria-label="Tu personaje"></svg><button id="drop">✕ Quitar</button>
+   <input id="nm" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Nombre"><button class="tool" id="dice" title="Al azar" aria-label="Al azar">🎲</button><button class="tool" id="reset" title="Empezar de cero" aria-label="Empezar de cero">↺</button></div>
+  <div id="right"><div id="cats"></div><div id="opts"></div></div>
+  <div id="add"><h2>¿Quién más corre por casa?</h2><p>Es opcional. Con menos gente, quien te persigue corre más.</p><button class="big" data-add="m">👦 Un niño</button><button class="big" data-add="f">👧 Una niña</button><button class="big" data-add="dog">🐶 Un perro</button></div>
+  <button class="big" id="play">¡A jugar!</button></div>
+
+ <div class="scene" id="s-level"><h2 id="lvh"></h2><div id="modes" role="radiogroup" aria-label="Cómo se gana"><button role="radio" data-m="list">📋 Acabar la lista</button><button role="radio" data-m="door">🚪 Escapar por la puerta</button></div><div class="cards" id="levels"></div></div>
+
+ <div class="scene" id="s-story"><div id="shk" style="position:absolute;inset:0"><svg viewBox="0 0 1280 620" aria-hidden="true">
+  <rect width="1280" height="620" fill="#e9c98f"/><g fill="#dfb977"><rect x="60" width="50" height="450"/><rect x="220" width="50" height="450"/><rect x="380" width="50" height="450"/><rect x="540" width="50" height="450"/><rect x="700" width="50" height="450"/><rect x="860" width="50" height="450"/><rect x="1180" width="50" height="450"/></g>
+  <rect y="450" width="1280" height="170" fill="#a86f42"/><path d="M0 450H1280M0 510H1280M0 570H1280" stroke="#8c5832" stroke-width="5"/>
+  <g stroke="#2a2140" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+   <rect x="80" y="90" width="170" height="180" fill="#2b2352"/><circle cx="205" cy="135" r="24" fill="#ffeeb5"/><path d="M165 90V270M80 180H250"/><path d="M70 80 Q60 200 90 290 M260 80 Q270 200 240 290" stroke="#c94d5e" stroke-width="26"/>
+   <circle cx="620" cy="120" r="46" fill="#fff"/><path d="M620 120V88M620 120L598 128"/>
+   <path d="M960 454 V130 H1140 V454Z" fill="#1b1538"/><path id="door" d="M960 454 V130 H1140 V454Z" fill="#8a4b2b" style="transition:transform .6s;transform-origin:960px 0"/>
+   <path d="M760 454V250" stroke-width="9"/><path d="M715 250 L735 185 H785 L805 250Z" fill="#ffd76a"/><ellipse cx="760" cy="456" rx="34" ry="9" fill="#6b4a2f"/>
+   <path d="M250 500 V330 Q250 295 290 295 H610 Q650 295 650 330 V500Z" fill="#c94d5e"/></g>
+  <rect id="dark" width="1280" height="620" fill="#3b1470" opacity="0"/>
+  <g class="actor" id="a-hero" style="transform:translate(450px,235px)"><g id="b-hero"><g transform="scale(1.02)"><use id="u-hero"/></g></g></g>
+  <g id="sofa" stroke="#2a2140" stroke-width="5" stroke-linejoin="round"><path d="M285 420 H615 V505 H285Z" fill="#e0697a"/><path d="M450 420V505"/><path d="M215 400 Q215 370 250 370 Q290 370 290 400 V515 H215Z M610 400 Q610 370 650 370 Q685 370 685 400 V515 H610Z" fill="#b53f50"/><path d="M340 380 h70 l-9 58 h-52z" fill="#fff"/><path d="M357 380l5 58M392 380l-5 58" stroke="#e2503f" stroke-width="8"/><g fill="#fff3c4" stroke-width="3"><circle cx="350" cy="374" r="11"/><circle cx="368" cy="366" r="12"/><circle cx="388" cy="368" r="11"/><circle cx="403" cy="376" r="9"/></g></g>
+  
+  <g class="actor" id="a-k1"><g class="run"><use id="u-k1"/></g></g><g class="actor" id="a-k2"><g class="run"><use id="u-k2"/></g></g>
+  <g class="actor" id="a-witch"><g class="bob"><use id="u-witch"/></g></g>
+ </svg><div id="notes"></div></div>
+ <div class="bub" id="bub" aria-live="polite"></div><div id="cap"></div></div>
+
+ <div class="scene" id="s-vs"><svg viewBox="0 0 1280 620" aria-hidden="true"><rect width="1280" height="620" fill="#ff9f2e"/><path d="M690 0H1280V620H590Z" fill="#6b2f9c"/><path d="M690 0L590 620" stroke="#fff" stroke-width="14"/><use id="v-hero" transform="translate(290 170) scale(1.35)"/><g id="v-foes"></g></svg>
+  <div id="vn1" style="position:absolute;left:0;width:600px;top:512px;text-align:center;font-weight:900;color:#2a2140"></div><div id="vn2" style="position:absolute;right:0;width:660px;top:516px;text-align:center;font-weight:900"></div>
+  <div style="position:absolute;left:0;right:0;top:12px;padding-left:120px;text-align:center"><span id="pill" style="display:inline-block;background:#2a2140;border-radius:40px;padding:12px 30px;font-weight:bold"></span></div>
+  <div id="count"></div>
+  <div id="keys"></div></div>
+
+ <div class="scene" id="s-game"><canvas id="cv" aria-label="La casa vista desde arriba"></canvas>
+  <div id="bar"><div id="fill"></div><div id="clock"></div></div><div id="chores"></div><canvas id="map" width="520" height="250" aria-hidden="true"></canvas><div id="big"></div>
+  <button class="act" id="b-use" tabindex="-1"><span></span><small>Espacio</small></button><button class="act" id="b-lie" tabindex="-1"><span></span><small>Q</small></button><button class="act" id="b-hide" tabindex="-1">Esconder<small>E</small></button>
+  <div id="pause" hidden><h2 style="padding:60px 0 40px">Pausa</h2>
+   <button class="big" id="go">Seguir</button> <button class="big alt" id="p-rules">Reglas</button> <button class="big alt" id="quit">Salir</button></div></div>
+
+ <div class="scene" id="s-end"><svg id="e-pic" viewBox="0 0 1280 620" aria-hidden="true"></svg><div id="e-top"><h2 id="e-title"></h2></div><div class="bub w on" id="e-bub" style="--t:60%;font-size:26px"></div>
+  <div id="e-box"><p id="e-text"></p><br><button class="big" id="e-next"></button><button class="big" id="again">¡Otra vez!</button><button class="big alt" id="other">Cambiar personajes</button></div></div>
+
+ <button class="corner" id="reglas">❓ Reglas</button>
+ <div id="rules" role="dialog" aria-label="Cómo se juega" hidden><h2>Cómo se juega</h2>
+  <div class="ways"><div><h3>📋 Acabar la lista</h3><p id="r-list"></p><p id="r-late"></p></div>
+   <div><h3>🚪 Escapar por la puerta</h3><p>Busca tus cosas por la casa: 3, 4 o 5, según el nivel. Después, corre a la puerta de la entrada.</p><p id="r-help"></p></div></div>
+  <ul>
+   <li><i>❤️</i><span id="r-lives"></span></li>
+   <li><i>⭕</i><span>Quédate en el círculo de la tarea o de la cosa hasta que se llene el reloj.</span></li>
+   <li><i>🏃</i><span>Corre con las flechas, o deja el dedo o el ratón apretado donde quieras ir.</span></li>
+   <li><i>🔁</i><span>Da vueltas a las mesas, pero no más de 6 segundos a la misma.</span></li>
+   <li><i>💪</i><span id="r-use"></span></li>
+   <li><i>🙈</i><span id="r-hide"></span></li>
+   <li><i>🤥</i><span id="r-lie"></span></li>
+   <li><i>☕</i><span>El café te hace correr más durante 3 segundos.</span></li>
+   <li><i>🧒</i><span id="r-kids">Los niños y el perro solo quieren jugar, pero te frenan.</span></li>
+   <li><i>⏱️</i><span>Tu récord es el tiempo más corto en ganar cada nivel.</span></li></ul>
+  <button class="big" id="r-close">¡Entendido!</button></div>
+
+</div>
+<script>
+"use strict";
+/* ---------- settings: change these to make the game easier or harder ----------
+   Speeds are a part of the hero's speed: 0.8 is 80%. Times are in seconds, sizes in house pixels (the screen shows 1280 x 620). */
+const SET = {
+  heroSpeed: 320,
+  hearts: 3, caught: 3,                            // lives, and how long the witch waits after each catch
+  headStart: 3,                                    // the witch waits this long
+  /* The two ways to win. The rules screen (#rules) tells these numbers too. `goal` is how many chores or things each level asks for, and `speed` is the witch's, from the start to the last one. */
+  list: { goal: [3, 5, 7], open: 2, speed: [.7, .84] },
+  door: { goal: [3, 4, 5], speed: [.78, .9], search: 1.2, near: 62, chores: [6, 14], amazed: 4 }, // a chore at second 6 and then every 14
+  missedChore: .06, fastest: .9,                   // added to her speed for every chore of the list not done in time, up to `fastest`, until one is done
+  burst: { from: 20, every: 9, warn: .7, time: 1, extra: .22 },
+  chores: { from: 4, pause: 2, limit: 12, work: 1.5, near: 62, amazed: 2, minPath: 450, maxPath: 2100 },
+  lie: { back: 5 },                                // "¡Ya lo he hecho!": the chore comes back after this
+  circle: { time: 6, warn: 1, fly: 1.7, speed: 1.2, near: 125 }, // going round one thing for too long
+  hide: { time: 3, near: 85, grace: .9 },
+  coffee: { every: 15, time: 3, speed: 1.25 },
+  ability: { cooldown: 12, block: 4, reach: 230, dash: .5, dashSpeed: 2.1 },
+  away: 8,                                         // a boy or the dog leaves you alone for this long
+  peace: 2,                                        // and nobody else slows you down for this long
+  kidStart: [5, 9],                                // when each of the two comes
+  alone: .06,                                     // added to the chaser's speed for each child that a level has no one for
+  hug: { speed: .95, run: 4, rest: 3, slow: .5, time: 2 },
+  ride: { speed: .55, slow: .7, time: 3 },
+  bump: { speed: .5, charge: 1.15, bell: .9, chargeTime: 1.7, slow: .5, time: 2 },
+  lead: { speed: .9, sniff: 3, slow: 0, time: 1 },
+};
+
+/* ---------- the house: walls, things and rooms ---------- */
+const WORLD = { w: 2600, h: 1250 };
+const ROOMS = {
+  cocina: { n: "la cocina", box: [0, 0, 600, 500] }, comedor: { n: "el comedor", box: [600, 0, 650, 500] }, salon: { n: "el salón", box: [1250, 0, 850, 500] },
+  pasillo: { n: "el pasillo", box: [0, 500, 2100, 180] }, lavadero: { n: "el lavadero", box: [0, 680, 380, 570] }, bano: { n: "el baño", box: [380, 680, 400, 570] },
+  entrada: { n: "la entrada", box: [780, 680, 400, 570] }, nino: { n: "el cuarto del niño", box: [1180, 680, 440, 570] }, dormitorio: { n: "el dormitorio", box: [1620, 680, 480, 570] },
+  terraza: { n: "la terraza", box: [2100, 0, 500, 1250] },
+};
+/* [direction, position, from, to, doors] */
+const WALLS = [
+  ["h", 0, 0, 2600, []], ["h", 1250, 0, 2600, []], ["v", 0, 0, 1250, []], ["v", 2600, 0, 1250, []],
+  ["h", 500, 0, 2100, [[90, 210], [420, 540], [860, 990], [1340, 1470], [1880, 2010]]],
+  ["h", 680, 0, 2100, [[130, 250], [520, 640], [910, 1050], [1330, 1460], [1780, 1910]]],
+  ["v", 600, 0, 500, [[180, 310]]], ["v", 1250, 0, 500, [[180, 310]]], ["v", 2100, 0, 1250, [[180, 310], [525, 655], [900, 1030]]],
+  ["v", 380, 680, 1250, [[900, 1020]]], ["v", 780, 680, 1250, []], ["v", 1180, 680, 1250, [[900, 1020]]], ["v", 1620, 680, 1250, [[900, 1020]]],
+];
+const WALL = 13;
+/* Solid things: x, y, w, h and how round the corners are. `ring` marks the ones you can run around; `low` ones a small boy can crawl under. */
+const THINGS = [
+  { x: 20, y: 20, w: 470, h: 70, r: 6 }, { x: 500, y: 20, w: 80, h: 90, r: 6 },
+  { x: 180, y: 220, w: 240, h: 168, r: 30, ring: "la isla de la cocina", low: 1 },
+  { x: 660, y: 20, w: 220, h: 40, r: 6 }, { x: 1170, y: 30, w: 60, h: 60, r: 30 },
+  { x: 711, y: 156, w: 428, h: 238, r: 60, ring: "la mesa del comedor", low: 1 },
+  { x: 1510, y: 20, w: 300, h: 58, r: 6 }, { x: 1470, y: 195, w: 360, h: 205, r: 24, ring: "el sofá" },
+  { x: 1280, y: 30, w: 60, h: 60, r: 30 }, { x: 2015, y: 30, w: 60, h: 60, r: 30 }, { x: 1900, y: 26, w: 84, h: 84, r: 24 },
+  { x: 30, y: 710, w: 80, h: 80, r: 6 }, { x: 270, y: 710, w: 80, h: 80, r: 6 }, { x: 24, y: 1154, w: 72, h: 72, r: 36 },
+  { x: 110, y: 900, w: 160, h: 190, r: 10, ring: "el tendedero", low: 1 },
+  { x: 500, y: 900, w: 170, h: 240, r: 70, ring: "la bañera" }, { x: 402, y: 702, w: 60, h: 66, r: 20 }, { x: 690, y: 710, w: 70, h: 110, r: 8 },
+  { x: 914, y: 879, w: 132, h: 132, r: 66, ring: "la mesita de la entrada", low: 1 },
+  { x: 800, y: 720, w: 60, h: 130, r: 6 }, { x: 1090, y: 1130, w: 64, h: 74, r: 30 }, { x: 806, y: 1146, w: 54, h: 62, r: 26 },
+  { x: 1310, y: 900, w: 180, h: 162, r: 34, ring: "la tienda de campaña" },
+  { x: 1470, y: 706, w: 130, h: 70, r: 6 }, { x: 1200, y: 706, w: 90, h: 60, r: 6 }, { x: 1198, y: 1152, w: 92, h: 82, r: 8 },
+  { x: 1726, y: 870, w: 268, h: 56, r: 8 }, { x: 1770, y: 860, w: 180, h: 220, r: 16, ring: "la cama", low: 1 }, { x: 1650, y: 1184, w: 200, h: 50, r: 6 },
+  { x: 2257, y: 92, w: 176, h: 176, r: 88, ring: "la sombrilla", low: 1 }, { x: 2220, y: 410, w: 260, h: 370, r: 110, ring: "la piscina" },
+  { x: 2240, y: 934, w: 220, h: 174, r: 14, ring: "la mesa de la terraza", low: 1 },
+  { x: 2510, y: 30, w: 64, h: 64, r: 32 }, { x: 2516, y: 300, w: 60, h: 60, r: 30 }, { x: 2130, y: 30, w: 60, h: 60, r: 30 },
+  { x: 2120, y: 1160, w: 64, h: 64, r: 32 }, { x: 2500, y: 1130, w: 70, h: 80, r: 8 },
+];
+const RINGS = THINGS.filter((t) => t.ring);
+const DOORS = WALLS.flatMap(([d, q, , , gaps]) => gaps.map(([a, b]) => (d === "h" ? { x: (a + b) / 2, y: q, w: b - a, h: 60 } : { x: q, y: (a + b) / 2, w: 60, h: b - a })));
+/* What the witch orders. `do` is what the hero does; x and y are where he has to stand. */
+const CHORES = [
+  { say: "¡Limpia los platos!", room: "cocina", x: 95, y: 130, icon: "🍽️", do: "Fregando una torre de platos…" },
+  { say: "¡Se ha de hacer la cena!", room: "cocina", x: 330, y: 130, icon: "🍳", do: "Dando la vuelta a la tortilla…" },
+  { say: "¡El niño tiene que hacer los deberes!", room: "nino", x: 1535, y: 815, icon: "📚", do: "Haciendo las sumas. Mal." },
+  { say: "¡Baja la basura!", room: "entrada", x: 1050, y: 1130, icon: "🗑️", do: "¡Puaj! ¡Fuera!" },
+  { say: "¡Cambia la bombilla, que llevas un mes!", room: "entrada", x: 900, y: 790, icon: "💡", do: "Casi, casi… ¡calambre!" },
+  { say: "¡Pon la mesa, que se enfría!", room: "comedor", x: 925, y: 435, icon: "🍴", do: "Repartiendo platos como cartas…" },
+  { say: "¡Hay que tender la lavadora!", room: "lavadero", x: 190, y: 1132, icon: "🧺", do: "Tendiendo unos calzoncillos gigantes…" },
+  { say: "¡Eso no es fregar, eso es mojar el suelo!", room: "bano", x: 700, y: 870, icon: "🧽", do: "Ahora sí. Fregando…" },
+  { say: "¡La cama no se hace sola!", room: "dormitorio", x: 1860, y: 1122, icon: "🛏️", do: "Peleando con la sábana…" },
+  { say: "¡Esos calcetines no van a ir andando al cesto!", room: "salon", x: 1900, y: 330, icon: "🧦", do: "Recogiendo calcetines sin respirar…" },
+  { say: "¡Riega las plantas, que piden auxilio!", room: "terraza", x: 2480, y: 350, icon: "🌻", do: "Regando las plantas y los pies…" },
+];
+/* What the troglodyte asks for, in the same places. */
+const ASKS = [
+  { say: "¿Qué hay de cena?", icon: "🍳", do: "Mirando la nevera. Hay medio limón…" },
+  { say: "¿Dónde está el abrelatas?", icon: "🥫", do: "En el cajón. Como siempre." },
+  { say: "¿Quién ha movido mi consola?", icon: "🎮", do: "Estaba debajo de su chaqueta…" },
+  { say: "¿Dónde están mis llaves?", icon: "🔑", do: "En la puerta. Puestas." },
+  { say: "¿Dónde está mi móvil?", icon: "📱", do: "Llamando… ¡Suena en su bolsillo!" },
+  { say: "¡Yo, hambre! ¿Hay postre?", icon: "🍰", do: "Cortando un trozo enorme…" },
+  { say: "¿Y mi camiseta limpia?", icon: "👕", do: "Oliendo camisetas. Esta no…" },
+  { say: "¡No hay papel!", icon: "🧻", do: "Misión de rescate en el baño…" },
+  { say: "¡No encuentro mis calcetines!", icon: "🧦", do: "Buscando el segundo calcetín…" },
+  { say: "¿Quién ha movido el mando?", icon: "📺", do: "Entre los cojines, con migas…" },
+  { say: "¡Fuego no enciende!", icon: "🔥", do: "Encendiendo la barbacoa a la primera…" },
+].map((a, i) => ({ ...CHORES[i], ...a }));
+const HIDES = [
+  { n: "el armario", x: 1750, y: 1148 }, { n: "la tienda de campaña", x: 1400, y: 1092 }, { n: "la bañera", x: 585, y: 1172 },
+];
+const COFFEES = [[540, 440], [1090, 100], [1300, 440], [2030, 440], [60, 850], [420, 1200], [1130, 740], [1560, 1190], [2050, 1200], [2160, 850], [2530, 880], [300, 590], [1600, 590]];
+/* What the hero needs before going out, and the front door. */
+const THINGS_OUT = [
+  { say: "¡Las llaves!", icon: "🔑", do: "Mirando debajo de todo…" }, { say: "¡La cartera!", icon: "👛", do: "Aquí hay de todo menos la cartera…" }, { say: "¡El móvil!", icon: "📱", do: "Si sonara, sería más fácil…" },
+  { say: "¡La chaqueta!", icon: "🧥", do: "Esta no. Esta tampoco…" }, { say: "¡Las gafas!", icon: "👓", do: "Buscando las gafas sin gafas…" },
+];
+const EXIT = { x: 980, y: 1190, icon: "🚪", do: "¿Cuál es la llave buena?" };
+const START = { hero: [1960, 230], witch: [980, 780], kid1: [190, 850], kid2: [430, 860] };
+
+/* ---------- distances and ways through the house ---------- */
+const SOLID = [];
+for (const [d, q, a, z, gaps] of WALLS) {
+  let p = a;
+  for (const [s, e] of [...gaps, [z, z]]) { SOLID.push(d === "h" ? { x: p - WALL, y: q - WALL, w: s - p + 2 * WALL, h: 2 * WALL, r: 0 } : { x: q - WALL, y: p - WALL, w: 2 * WALL, h: s - p + 2 * WALL, r: 0 }); p = e; }
+}
+const WALL_COUNT = SOLID.length;
+SOLID.push(...THINGS);
+/* How far a point is from the edge of a thing. Less than zero is inside. */
+function gap(t, x, y) {
+  const qx = Math.abs(x - t.x - t.w / 2) - t.w / 2 + t.r, qy = Math.abs(y - t.y - t.h / 2) - t.h / 2 + t.r;
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - t.r;
+}
+const BODY = 20, CELL = 20, COLS = WORLD.w / CELL, ROWS = Math.ceil(WORLD.h / CELL);
+const cellOf = (x, y) => Math.max(0, Math.min(ROWS - 1, Math.floor(y / CELL))) * COLS + Math.max(0, Math.min(COLS - 1, Math.floor(x / CELL)));
+const midX = (c) => (c % COLS) * CELL + CELL / 2, midY = (c) => Math.floor(c / COLS) * CELL + CELL / 2;
+function makeGrid(crawl) {
+  const g = new Uint8Array(COLS * ROWS);
+  for (let c = 0; c < g.length; c++) g[c] = SOLID.some((t) => !(crawl && t.low) && gap(t, midX(c), midY(c)) < BODY + 1) ? 1 : 0;
+  return g;
+}
+const GRID = makeGrid(false), CRAWL = makeGrid(true);
+const STEPS = [[1, 0, 5], [-1, 0, 5], [0, 1, 5], [0, -1, 5], [1, 1, 7], [1, -1, 7], [-1, 1, 7], [-1, -1, 7]];
+/* Distance (4 pixels = 1) from every free cell to a point. `extra` can make some cells expensive. */
+function spread(grid, x, y, shut, extra) {
+  const far = new Int32Array(COLS * ROWS).fill(1e9), lanes = Array.from({ length: 128 }, () => []);
+  const closed = (c) => grid[c] || (shut && shut.has(c));
+  let start = cellOf(x, y), left = 0;
+  if (closed(start)) { let best = 1e9; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const c = cellOf(x + dx * CELL, y + dy * CELL), q = Math.hypot(midX(c) - x, midY(c) - y); if (!closed(c) && q < best) { best = q; start = c; } } }
+  far[start] = 0; lanes[0].push(start); left = 1;
+  for (let d = 0; left > 0; d++) {
+    const lane = lanes[d & 127];
+    while (lane.length) {
+      const c = lane.pop(); left--;
+      if (far[c] !== d) continue;
+      const cx = c % COLS, cy = (c - cx) / COLS;
+      for (const [sx, sy, cost] of STEPS) {
+        const nx = cx + sx, ny = cy + sy;
+        if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
+        const n = ny * COLS + nx;
+        if (closed(n) || (sx && sy && (closed(cy * COLS + nx) || closed(ny * COLS + cx)))) continue;
+        const to = d + cost + (extra ? extra[n] : 0);
+        if (to < far[n]) { far[n] = to; lanes[to & 127].push(n); left++; }
+      }
+    }
+  }
+  return far;
+}
+/* True when nothing solid is between two points for a body of this size. */
+function clear(ax, ay, bx, by, body = BODY - 1, solids = SOLID) {
+  const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 14);
+  for (let i = 0; i <= n; i++) { const x = ax + (bx - ax) * i / (n || 1), y = ay + (by - ay) * i / (n || 1); for (const t of solids) if (gap(t, x, y) < body) return false; }
+  return true;
+}
+const WALLS_ONLY = SOLID.slice(0, WALL_COUNT);
+/* The direction to walk from a point to where the distances get to zero. */
+function follow(far, x, y, tx, ty, solids) {
+  if (clear(x, y, tx, ty, BODY - 1, solids)) return [tx - x, ty - y];
+  let c = cellOf(x, y), goal = null;
+  if (far[c] >= 1e9) { let best = 1e9; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const n = cellOf(x + dx * CELL, y + dy * CELL), q = far[n] + 6 * (Math.abs(dx) + Math.abs(dy)); if (far[n] < 1e9 && q < best) { best = q; c = n; } } goal = c; }
+  for (let i = 0; i < 9; i++) {
+    let best = c; const cx = c % COLS, cy = (c - cx) / COLS;
+    for (const [sx, sy] of STEPS) {
+      const nx = cx + sx, ny = cy + sy; if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
+      const n = ny * COLS + nx; if (far[n] >= far[best]) continue;
+      if (sx && sy && (far[cy * COLS + nx] >= 1e9 || far[ny * COLS + cx] >= 1e9)) continue;
+      best = n;
+    }
+    if (best === c) break;
+    if (goal !== null && !clear(x, y, midX(best), midY(best), BODY - 2, solids)) break;
+    c = goal = best;
+  }
+  return goal === null ? [tx - x, ty - y] : [midX(goal) - x, midY(goal) - y];
+}
+const roomAt = (x, y) => Object.keys(ROOMS).find((k) => { const [a, b, w, h] = ROOMS[k].box; return x >= a && x < a + w && y >= b && y < b + h; }) || "pasillo";
+
+/* ---------- one round ----------
+   No drawing and no sound here, so a test can play it. What happens goes to `events`.
+   The team: `power` of the hero (push or slide), who chases (`foe`: witch or trog) and what each child does (`kids`: hug, ride, bump or lead).
+   `g.witch` is whoever chases. `mode` is the way to win: "list" (do every chore of the list) or "door" (find the things and go out). */
+function newRound({ power, foe, kids }, level, mode = "list", random = Math.random) {
+  const body = (id) => ({ id, x: START[id][0], y: START[id][1], vx: 0, vy: 0, face: -1 }), wanted = foe === "trog" ? ASKS : CHORES;
+  const g = {
+    hero: { ...body("hero"), slow: null, coffee: 0, dash: 0, ready: 0, hidden: 0, grace: 0, work: null, dx: -1, dy: 0 },
+    witch: { ...body("witch"), missed: 0, stop: 0, burst: 0, laugh: 0, nextBurst: SET.burst.from, fly: 0, warn: 0, seek: null, straight: 0, speed: 0 },
+    others: kids.slice(0, level - 1).map((how, i) => ({ ...body("kid" + (i + 1)), how, mode: "wait", t: SET.kidStart[i], away: null, sniffed: new Set() })),
+    level, mode, goal: SET[mode].goal[level - 1], got: 0, hearts: SET.hearts, things: [], exit: { c: EXIT, done: 0, need: SET.door.search }, time: 0, over: null, events: [], chores: [], nextChore: mode === "list" ? SET.chores.from : SET.door.chores[0], last: [], lie: 1, lied: null, hides: HIDES.map(() => false), hide: null,
+    coffee: [], nextCoffee: 6, block: null, plan: null, ring: null, ringTime: 0, peace: 0, trail: [], shut: null, far: {}, tick: 0, done: 0,
+  };
+  const tell = (type, more) => g.events.push({ type, ...more });
+  const H = g.hero, W = g.witch, full = SET.heroSpeed;
+  const solids = () => (g.block ? [...SOLID, g.block.box] : SOLID);
+  const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  function push(o, crawl) {
+    for (let k = 0; k < 3; k++) {
+      let worst = null, deep = BODY;
+      for (const t of g.block ? [...SOLID, g.block.box] : SOLID) { if (crawl && t.low) continue; const q = gap(t, o.x, o.y); if (q < deep) { deep = q; worst = t; } }
+      if (!worst) return;
+      const e = .5; let nx = gap(worst, o.x + e, o.y) - gap(worst, o.x - e, o.y), ny = gap(worst, o.x, o.y + e) - gap(worst, o.x, o.y - e); const l = Math.hypot(nx, ny) || 1;
+      if (Math.hypot(nx, ny) < .01) { nx = 0; ny = 1; }
+      o.x += nx / l * (BODY - deep); o.y += ny / l * (BODY - deep);
+    }
+    o.x = Math.max(WALL + BODY, Math.min(WORLD.w - WALL - BODY, o.x)); o.y = Math.max(WALL + BODY, Math.min(WORLD.h - WALL - BODY, o.y));
+  }
+  /* Small steps, so that nobody jumps over a wall. */
+  function walk(o, vx, vy, dt, crawl) {
+    const n = Math.max(1, Math.ceil(Math.hypot(vx, vy) * dt / 9)), x = o.x, y = o.y;
+    for (let i = 0; i < n; i++) { o.x += vx * dt / n; o.y += vy * dt / n; push(o, crawl); }
+    if (Math.abs(vx) > 12) o.face = Math.sign(vx);
+    o.vx = (o.x - x) / dt; o.vy = (o.y - y) / dt;
+  }
+  function way(name, grid, x, y, every = 8) {
+    const f = g.far[name];
+    if (!f || g.tick - f.tick >= every || f.shut !== g.shut) g.far[name] = { tick: g.tick, shut: g.shut, far: spread(grid, x, y, g.shut) };
+    return g.far[name].far;
+  }
+  const go = (o, far, tx, ty, crawl) => { const [x, y] = follow(far, o.x, o.y, tx, ty, crawl ? solids().filter((t) => !t.low) : solids()), l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+
+  /* One chore left, or only the front door. */
+  g.closing = () => g.got >= g.goal - (mode === "list" ? 1 : 0);
+
+  /* ---------- the buttons ---------- */
+  g.door = () => { let best = null, q = SET.ability.reach; for (const d of DOORS) { const e = near(d, H); if (e < q) { q = e; best = d; } } return best; };
+  g.canUse = () => !g.over && H.ready <= 0 && !H.hidden && (power === "slide" || !!g.door());
+  g.use = () => {
+    if (!g.canUse() || g.plan) return false;
+    H.ready = SET.ability.cooldown;
+    if (power === "slide") { H.dash = SET.ability.dash; tell("dash"); } else { g.plan = { door: g.door(), t: 1.6 }; }
+    return true;
+  };
+  g.hidePlace = () => { let best = -1, q = SET.hide.near; HIDES.forEach((h, i) => { const e = near(h, H); if (!g.hides[i] && e < q) { q = e; best = i; } }); return best; };
+  g.seen = () => near(W, H) < 620 && clear(W.x, W.y, H.x, H.y, 1, WALLS_ONLY);
+  g.hideNow = () => {
+    if (g.over || H.hidden) return false;
+    const i = g.hidePlace(); if (i < 0) return false;
+    if (g.seen()) { tell("seen"); return false; }
+    g.hides[i] = true; g.hide = i; H.hidden = SET.hide.time; H.back = [H.x, H.y]; H.slow = null; W.seek = null; tell("hide", { i }); return true;
+  };
+  g.canLie = () => !g.over && g.lie > 0 && g.chores.length > 0;
+  g.lieNow = () => { if (!g.canLie()) return false; g.lie--; const c = g.chores.shift(); g.lied = { c: c.c, t: SET.lie.back }; H.work = null; tell("lie"); return true; };
+
+  function call(c, again) { g.chores.push({ c, left: SET.chores.limit, done: 0, need: SET.chores.work }); tell("chore", { c, again }); }
+  function newChore() {
+    const far = spread(GRID, H.x, H.y), here = roomAt(W.x, W.y), taken = g.chores.map((q) => q.c);
+    if (g.lied) taken.push(g.lied.c);
+    if (g.last.length > 8) g.last.splice(0, 4);
+    const ok = (min) => wanted.filter((c) => !taken.includes(c) && !g.last.includes(c.say) && c.room !== here && far[cellOf(c.x, c.y)] * 4 >= min && far[cellOf(c.x, c.y)] * 4 <= SET.chores.maxPath);
+    let list = ok(SET.chores.minPath); if (!list.length) list = ok(0); if (!list.length) return false;
+    const c = list[Math.floor(random() * list.length)]; g.last.push(c.say); call(c); return true;
+  }
+
+  /* ---------- the witch ---------- */
+  function witchSpeed() {
+    const [a, z] = SET[mode].speed, steps = mode === "list" ? g.goal - 1 : g.goal;
+    return Math.min(SET.fastest, a + (z - a) * g.got / steps + W.missed * SET.missedChore) + (level - 1 - g.others.length) * SET.alone + (W.burst > 0 ? SET.burst.extra : 0);
+  }
+  function moveWitch(dt) {
+    W.stop = Math.max(0, W.stop - dt);
+    if (g.time < SET.headStart || W.stop > 0) { W.vx = W.vy = 0; W.speed = 0; return; }
+    if (W.laugh > 0) { W.laugh -= dt; if (W.laugh <= 0) W.burst = SET.burst.time; } else if (W.burst > 0) W.burst -= dt;
+    else if (g.time >= W.nextBurst && !H.hidden) { W.nextBurst = g.time + SET.burst.every; W.laugh = SET.burst.warn; tell("laugh"); }
+    if (W.warn > 0) { W.warn -= dt; if (W.warn <= 0) { W.fly = SET.circle.fly; tell("fly"); } }
+    let s = witchSpeed() * full, tx = H.x, ty = H.y, name = "witch";
+    if (W.fly > 0) { // over the furniture, but not through the walls
+      W.fly -= dt; const l = near(W, H) || 1, v = Math.max(s, full * SET.circle.speed); W.speed = v / full;
+      for (let i = 0; i < 3; i++) { W.x += (H.x - W.x) / l * v * dt / 3; W.y += (H.y - W.y) / l * v * dt / 3; for (const t of WALLS_ONLY) { const q = gap(t, W.x, W.y); if (q < BODY) { const nx = Math.sign(gap(t, W.x + 1, W.y) - gap(t, W.x - 1, W.y)), ny = Math.sign(gap(t, W.x, W.y + 1) - gap(t, W.x, W.y - 1)), m = Math.hypot(nx, ny) || 1; W.x += nx / m * (BODY - q); W.y += ny / m * (BODY - q); } } }
+      W.face = Math.sign(H.x - W.x) || W.face; W.vx = W.vy = 0;
+      if (W.fly <= 0) { push(W); g.ringTime = 0; }
+      return;
+    }
+    if (H.hidden) { // she looks near the place, not in it
+      name = "seek"; const h = HIDES[g.hide];
+      if (!W.seek || near(W, W.seek) < 50) { let c, k = 0; do { const a = random() * 6.28, q = 170 + random() * 190; c = { x: h.x + Math.cos(a) * q, y: h.y + Math.sin(a) * q }; } while ((c.x < 40 || c.y < 40 || c.x > WORLD.w - 40 || c.y > WORLD.h - 40 || GRID[cellOf(c.x, c.y)]) && ++k < 40); W.seek = c; g.far.seek = null; }
+      tx = W.seek.x; ty = W.seek.y; s *= .75;
+    } else if (foe === "witch") { // she is clever: she goes where the hero is going to be
+      const ahead = Math.min(.55, near(W, H) / 900), px = H.x + H.vx * ahead, py = H.y + H.vy * ahead;
+      if (near(W, H) > 90 && !GRID[cellOf(px, py)] && clear(H.x, H.y, px, py)) { tx = px; ty = py; }
+    }
+    const [dx, dy] = go(W, way(name, GRID, tx, ty, H.hidden ? 40 : 8), tx, ty);
+    if (foe === "trog") { // he is strong: fast in a straight line, wide in the corners
+      const v = Math.hypot(W.vx, W.vy) || 1, same = (W.vx * dx + W.vy * dy) / v;
+      W.straight = same > .96 ? Math.min(1, W.straight + dt) : Math.max(0, W.straight - dt * 5);
+      s *= .97 + .13 * W.straight;
+      const k = Math.min(1, dt * 7.5), vx = W.vx + (dx * s - W.vx) * k, vy = W.vy + (dy * s - W.vy) * k;
+      W.speed = s / full; walk(W, vx, vy, dt);
+    } else { W.speed = s / full; walk(W, dx * s, dy * s, dt); }
+  }
+  /* Going round and round the same thing with the witch behind only works for a while. */
+  function rings(dt) {
+    let r = null, q = SET.circle.near;
+    for (const t of RINGS) { const e = gap(t, H.x, H.y); if (e < q) { q = e; r = t; } }
+    const chased = r && !H.hidden && gap(r, W.x, W.y) < 260 && W.stop <= 0 && g.time > SET.headStart;
+    if (r !== g.ring) { if (r) { g.ring = r; g.ringTime = 0; } else g.ringTime = Math.max(0, g.ringTime - dt * 2); }
+    else if (chased) g.ringTime += dt; else g.ringTime = Math.max(0, g.ringTime - dt);
+    if (g.ringTime >= SET.circle.time && W.warn <= 0 && W.fly <= 0) { W.warn = SET.circle.warn; g.ringTime = -SET.circle.fly; tell("circles", { ring: r && r.ring }); }
+  }
+
+  /* ---------- the boys and the dog: they only want to play ---------- */
+  function moveOther(o, dt) {
+    const S = SET[o.how], v = full * S.speed;
+    o.t -= dt;
+    if (o.mode === "wait") { if (o.t <= 0) { o.mode = "chase"; o.t = S.run || 0; tell("comes", { id: o.id }); } return; }
+    if (o.mode === "on") { o.x = H.x - 40 * H.face; o.y = H.y + 2; if (!H.slow || H.slow.by !== o.id) { o.mode = "away"; o.t = SET.away; o.away = null; } return; }
+    if (o.mode === "away") {
+      if (!o.away) { const far = spread(GRID, H.x, H.y); let best = COFFEES[0]; for (const c of [...COFFEES].sort(() => random() - .5).slice(0, 5)) if (far[cellOf(...c)] < 1e9 && far[cellOf(...c)] > far[cellOf(...best)]) best = c; o.away = best; g.far[o.id] = null; }
+      if (Math.hypot(o.x - o.away[0], o.y - o.away[1]) > 30) { const [dx, dy] = go(o, way(o.id, GRID, ...o.away, 60), ...o.away); walk(o, dx * full * .7, dy * full * .7, dt); } else o.vx = o.vy = 0;
+      if (o.t <= 0) { o.mode = "chase"; o.t = S.run || 0; g.far[o.id] = null; }
+      return;
+    }
+    if (H.hidden) { o.vx *= .9; o.vy *= .9; return; }
+    if (o.how === "hug") {
+      if (o.mode === "rest") { o.vx = o.vy = 0; if (o.t <= 0) { o.mode = "chase"; o.t = S.run; } return; }
+      const [dx, dy] = go(o, way("hero", GRID, H.x, H.y), H.x, H.y); walk(o, dx * v, dy * v, dt);
+      if (o.t <= 0) { o.mode = "rest"; o.t = S.rest; }
+    } else if (o.how === "ride") {
+      const [dx, dy] = go(o, way("crawl", CRAWL, H.x, H.y, 10), H.x, H.y, true); walk(o, dx * v, dy * v, dt, true);
+      o.under = THINGS.some((t) => t.low && gap(t, o.x, o.y) < 4);
+    } else if (o.how === "bump") {
+      if (o.mode === "bell") { o.vx = o.vy = 0; if (o.t <= 0) { const l = near(o, H) || 1; o.mode = "charge"; o.t = S.chargeTime; o.go = [(H.x - o.x) / l, (H.y - o.y) / l]; } return; }
+      if (o.mode === "charge") {
+        const l = near(o, H) || 1, turn = dt * 1.1; o.go[0] += (H.x - o.x) / l * turn; o.go[1] += (H.y - o.y) / l * turn; const m = Math.hypot(...o.go) || 1; o.go = [o.go[0] / m, o.go[1] / m];
+        const f = full * S.charge; walk(o, o.go[0] * f, o.go[1] * f, dt);
+        if (o.t <= 0 || Math.hypot(o.vx, o.vy) < f * .35) { o.mode = "chase"; o.t = 1.6; }
+        return void touch(o);
+      }
+      const [dx, dy] = go(o, way("hero", GRID, H.x, H.y), H.x, H.y); walk(o, dx * v, dy * v, dt);
+      if (o.t <= 0 && near(o, H) < 560 && near(o, H) > 120 && clear(o.x, o.y, H.x, H.y)) { o.mode = "bell"; o.t = S.bell; tell("bell", { id: o.id }); }
+    } else {
+      const cup = g.coffee.find((c) => !o.sniffed.has(c) && near(o, c) < 190 && clear(o.x, o.y, c.x, c.y));
+      if (o.mode === "sniff") { o.vx = o.vy = 0; if (o.t <= 0) o.mode = "chase"; return; }
+      if (cup) { const l = near(o, cup); if (l < 34) { o.sniffed.add(cup); o.mode = "sniff"; o.t = S.sniff; tell("sniff", { id: o.id }); return; } walk(o, (cup.x - o.x) / l * v, (cup.y - o.y) / l * v, dt); } else {
+        // he follows the trail: where the hero was a moment ago
+        let k = -1; for (let i = g.trail.length - 1; i >= 0; i--) if (Math.hypot(g.trail[i][0] - o.x, g.trail[i][1] - o.y) < 46) { k = i; break; }
+        const next = k >= 0 && g.trail[k + 1];
+        const [dx, dy] = next ? [next[0] - o.x, next[1] - o.y] : go(o, way("hero", GRID, H.x, H.y), H.x, H.y), l = Math.hypot(dx, dy) || 1;
+        walk(o, dx / l * v, dy / l * v, dt);
+      }
+    }
+    touch(o);
+  }
+  function touch(o) {
+    if (near(o, H) > 42 || H.hidden || H.slow || g.peace > 0 || H.dash > 0) return;
+    const S = SET[o.how]; H.slow = { by: o.id, how: o.how, k: S.slow, t: S.time }; o.mode = "on"; tell("caughtBy", { id: o.id, how: o.how });
+  }
+
+  /* ---------- one step. `mx` and `my` are where the player wants to go ---------- */
+  g.step = (dt, mx = 0, my = 0) => {
+    if (g.over) return;
+    g.tick++; g.time += dt;
+    const before = g.time - dt;
+    if (before < SET.headStart && g.time >= SET.headStart) tell("start");
+
+    // the hero
+    for (const k of ["ready", "coffee", "grace"]) H[k] = Math.max(0, H[k] - dt);
+    g.peace = Math.max(0, g.peace - dt);
+    if (H.slow && (H.slow.t -= dt) <= 0) { H.slow = null; g.peace = SET.peace; }
+    if (H.hidden > 0) {
+      H.hidden -= dt; H.vx = H.vy = 0;
+      if (H.hidden <= 0) { H.hidden = 0; [H.x, H.y] = H.back; H.grace = SET.hide.grace; g.hide = null; tell("sneeze"); }
+    } else {
+      const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
+      if (l > .1) { H.dx = mx / Math.min(l, 1); H.dy = my / Math.min(l, 1); }
+      let s = full * (H.coffee > 0 ? SET.coffee.speed : 1) * (H.slow ? H.slow.k : 1);
+      if (H.dash > 0) { H.dash -= dt; const m = Math.hypot(H.dx, H.dy) || 1; mx = H.dx / m; my = H.dy / m; s = full * SET.ability.dashSpeed; }
+      if (l > .1 || H.dash > 0) walk(H, mx * s, my * s, dt); else H.vx = H.vy = 0;
+      const t = g.trail[g.trail.length - 1]; if (!t || Math.hypot(t[0] - H.x, t[1] - H.y) > 24) { g.trail.push([H.x, H.y]); if (g.trail.length > 260) g.trail.shift(); }
+    }
+
+    // a chest across a door
+    if (g.plan) {
+      const d = g.plan.door; g.plan.t -= dt;
+      const box = { x: d.x - d.w / 2, y: d.y - d.h / 2, w: d.w, h: d.h, r: 4 };
+      if ([H, W, ...g.others.filter((o) => o.mode !== "on")].every((o) => gap(box, o.x, o.y) > BODY + 2)) {
+        g.block = { box, door: d, t: SET.ability.block }; g.shut = new Set(); g.plan = null; tell("block");
+        for (let c = 0; c < GRID.length; c++) if (gap(box, midX(c), midY(c)) < BODY + 1) g.shut.add(c);
+      } else if (g.plan.t <= 0) { g.plan = null; H.ready = 1; tell("noBlock"); }
+    }
+    if (g.block && (g.block.t -= dt) <= 0) { g.block = null; g.shut = null; }
+
+    // chores
+    if (g.time >= g.nextChore) {
+      const open = g.chores.length + (g.lied ? 1 : 0), room = mode === "list" ? Math.min(SET.list.open, g.goal - g.got) : 1;
+      if (open < room) newChore();
+      g.nextChore = g.time + (mode === "list" ? SET.chores.pause : SET.door.chores[1]);
+    }
+    if (g.lied && (g.lied.t -= dt) <= 0) { const c = g.lied.c; g.lied = null; call(c, true); }
+    H.work = null;
+    for (const c of [...g.chores]) {
+      c.left -= dt;
+      if (!H.hidden && !H.work && near(c.c, H) < SET.chores.near) { c.done += dt; H.work = c; }
+      if (c.done >= c.need) { g.chores.splice(g.chores.indexOf(c), 1); g.done++; W.stop = mode === "list" ? SET.chores.amazed : SET.door.amazed; H.work = null;
+        if (mode === "list" && (W.missed = 0, ++g.got) >= g.goal) { g.over = "win"; tell("win"); return; }
+        tell("done", { c: c.c }); if (mode === "list" && g.got === g.goal - 1) tell("last");
+      } else if (c.left <= 0) { // in the list it will be asked again, and she runs faster
+        g.chores.splice(g.chores.indexOf(c), 1); if (H.work === c) H.work = null;
+        if (mode === "list") { W.missed++; g.last.splice(g.last.indexOf(c.c.say), 1); } tell("missed", { c: c.c });
+      }
+    }
+
+    // the things to take, and the front door
+    if (mode === "door" && !H.hidden) {
+      const all = g.got >= g.goal, t = (all ? [g.exit] : g.things).find((q) => near(q.c, H) < SET.door.near);
+      if (t && !H.work) { t.done += dt; H.work = t; }
+      if (t && t.done >= t.need) {
+        H.work = null; if (all) { g.over = "win"; tell("win"); return; }
+        g.things.splice(g.things.indexOf(t), 1); g.got++; tell("found", { t: t.c }); if (g.got === g.goal) tell("last");
+      }
+    }
+
+    // coffee
+    if (g.time >= g.nextCoffee) { g.nextCoffee += SET.coffee.every; const free = COFFEES.filter(([x, y]) => near({ x, y }, H) > 260 && !g.things.some((t) => t.c.x === x && t.c.y === y)); const [x, y] = free[Math.floor(random() * free.length)]; g.coffee.push({ x, y }); if (g.coffee.length > 2) g.coffee.shift(); }
+    for (const c of g.coffee) if (!H.hidden && near(c, H) < 46) { g.coffee.splice(g.coffee.indexOf(c), 1); H.coffee = SET.coffee.time; tell("coffee"); break; }
+
+    rings(dt); moveWitch(dt);
+    for (const o of g.others) moveOther(o, dt);
+    if (!H.hidden && H.grace <= 0 && near(W, H) < 40 && g.time > SET.headStart) {
+      if (--g.hearts <= 0) { g.over = "caught"; tell("caught"); return; }
+      W.stop = H.grace = SET.caught; H.slow = null; g.peace = SET.peace; if (W.fly > 0) push(W); W.fly = W.warn = W.laugh = W.burst = 0; tell("hit");
+    }
+  };
+  if (mode === "door") { // each thing in a different room, away from the start and from the front door
+    const free = COFFEES.map(([x, y]) => ({ x, y, room: roomAt(x, y) })).filter((c) => !["entrada", "pasillo"].includes(c.room) && near(c, H) > 450);
+    for (const t of THINGS_OUT.slice(0, g.goal)) { const list = free.filter((c) => !g.things.some((q) => q.c.room === c.room)); g.things.push({ c: { ...t, ...list[Math.floor(random() * list.length)] }, done: 0, need: SET.door.search }); }
+  }
+  return g;
+}
+/* ---------- what everybody says ----------
+   Every spoken line is here, and only here. Recorded voices say them without the names, so after a change
+   record the lines again (bruja/record-voices.py); the test checks that none is missing.
+   `t`: hero (hero or heroine), heroName, foe (witch or trog), foeName, kids: [what they shout]. */
+const SHOUTS = { no: "juega", pelota: "juega", globo: "¡Mira mi globo!", espada: "¡Yo te protejo!", osito: "¡A caballito!", bici: "¡Pi, pi! ¡Que paso!", patinete: "¡A que no me pillas!", dog: "¡Guau, guau!" };
+const shout = (toy, hero) => (SHOUTS[toy] === "juega" ? `¡${hero === "heroine" ? "Mamá" : "Papá"}, juega conmigo!` : SHOUTS[toy]);
+function lines(t) {
+  const trog = t.foe === "trog", kind = trog ? "troglodita" : "bruja", B = `${trog ? "el" : "la"} ${kind}${t.foeName ? " " + t.foeName : ""}`, Bn = B[0].toUpperCase() + B.slice(1), of = trog ? "d" + B : "de " + B, dear = `¡${t.heroName || "Cariño"}!`;
+  return {
+    B, Bn, dear, kind,
+    narrator: { calm: trog ? "Por fin, la casa está en silencio…" : "Era una noche tranquila…", where: trog ? `¿Qué son esos golpes? ¿Dónde está ${B}?` : `Demasiado tranquila. ¿Dónde está ${B}?`, here: `¡Que viene ${B}!`, ready: `¡Que no te pille ${B}!`, list: "¡Has acabado la lista!", win: `¡Has escapado ${of}!`, lose: `¡Te ha pillado ${B}!` },
+    hero: { sofa: trog ? "Un capítulo más y a dormir." : "Cinco minutitos más de sofá…", oh: `¡Ay, que viene ${B}!`, answer: trog ? "Lo que cocines tú." : "Eh… ¡casi!", flee: `¡Corre, corre, que me pilla ${B}!`, start: `¡Corre, que viene ${B}!`, lie: trog ? "¡Está donde siempre!" : "¡Ya lo he hecho!", sneeze: "¡Aaaa… chís!", coffee: "¡Café! ¡A correr!", dash: "¡Modo calcetín!", block: `¡Por aquí no pasa ${B}!`, life: "¡Que es mi última vida!", last: "¡Una más y acabo!", ready: "¡Lo tengo todo! ¡A la puerta!", things: THINGS_OUT.map((c) => c.say) },
+    foe: trog ? {
+      call: `¡Uuuh! ${dear}`, me: `¡Yo, ${B.slice(3)}! ¡Yo, hambre! ¿Qué hay de cena?`, more: "¿Cocinar? ¿Yo? ¡No encuentro nada!", notes: ["¿Dónde está mi móvil?", "¿Y mi camiseta limpia?", "¿Quién ha movido el mando?", "¡No encuentro mis calcetines!"],
+      asks: ASKS.map((c) => c.say), start: "¡Yo, buscar! ¡Yo, no encontrar!", again: "¡Pues no está!", done: ["¡Ah, estaba ahí!", `¡${Bn} está contento!`, "¡Uga! ¡Gracias!"], missed: "¡Yo, más hambre! ¡Yo, correr más!", nag: "¿Has mirado tú?", hit: "¡Yo, pillar!", bye: "¡Y trae cena cuando vuelvas!", laugh: `¡Uga, uga! ¡Que viene ${B}!`, circles: "¡Yo, mareado! ¡Yo, saltar!", hide: `¿Dónde estás? ¡${Bn} huele la cena!`, seen: "¡Yo te veo!",
+      idle: ["¿Has mirado tú?", "¡He mirado y no está!", `¡Corre, corre, que ${B} tiene hambre!`, "¡Yo no he tocado nada!"], win: "Vale. Hoy, yo, pedir pizza.", lose: ["¡Y ahora, el postre!", "¿Y mis zapatillas?", "¡Qué bien cocinas!"],
+    } : {
+      call: dear, me: `¡Soy ${B}! ¿Has limpiado los platos?`, notes: ["¡Limpia los platos!", "¡Baja la basura!", "¡Se ha de hacer la cena!", "¡El niño tiene que hacer los deberes!"],
+      asks: CHORES.map((c) => c.say), start: `¡De ${B} no se escapa nadie!`, again: `¡Nadie engaña a ${B}!`, done: ["¿Lo has hecho? ¿Tú?", `¡${Bn} está impresionada!`, "¡Milagro!"], missed: `¡Ya lo hago yo! ¡Y ${B} corre más!`, nag: "¡Dijiste cinco minutos hace tres horas!", hit: "¡Te pillé!", bye: "¡Y trae pan cuando vuelvas!", laugh: `¡Ja, ja, ja! ¡Que viene ${B}!`, circles: "¡Se acabaron las vueltecitas!", hide: `¿Dónde estás? ¡${Bn} te oye respirar!`, seen: "¡Se te ve desde aquí!",
+      idle: ["¡Dijiste cinco minutos hace tres horas!", "¡No me pasa nada!", `¡Corre, corre, que ${B} vuela!`, `¡A ${B} no se le escapa ni una!`], win: t.hero === "heroine" ? "Muy bien, heroína. Mañana, el doble." : "Muy bien, héroe. Mañana, el doble.", lose: ["¡Y luego, los cristales!", `¡Con ${B} no se juega!`, "¡Mira qué bien se te da!"],
+    },
+    kids: t.kids,
+    silent: { check: trog ? `¿Seguro? ${Bn} va a mirar…` : `¿Seguro? ${Bn} lo va a comprobar…`, bell: "¡Ring, ring!", sniff: "Snif, snif…" },
+  };
+}
+/* ---------- end of the rules ---------- */
+
+/* ---------- English ----------
+   The game is written in Spanish, and tr() looks up each text here. A new text needs a line here too: the test checks it.
+   {b} is who chases in the middle of a sentence and {w} at the start, {k} is the same without "el" or "la", {c} is the call to the hero, {n} a number. */
+const EN = {
+  // title, menus and voices
+  "¡Que viene la bruja!": "Here comes the witch!", "¡Que viene": "Here comes", "la bruja!": "the witch!", "Empezar": "Start", "← Volver": "← Back", "Saltar ⏭": "Skip ⏭", "Pausa": "Pause",
+  "🎵 Música": "🎵 Music", "🎵 No": "🎵 Off", "🔊 Voz": "🔊 Voice", "🔇 No": "🔇 Off", "Elige la voz": "Choose the voice", "Cerrar": "Close",
+  "Grabada. Una voz para cada personaje.": "Recorded. One voice for each character.", "Grabada, con otras voces.": "Recorded, with other voices.", "Grabada, con voces de España.": "Recorded, with British voices.",
+  "Voces naturales de Edge": "Edge natural voices", "Necesita Edge e internet. Dice los nombres.": "Needs Edge and internet. Says the names.", "Voz de Windows": "Windows voice", "La de antes, la del robot.": "The old one, the robot.",
+  "Sin voz": "No voice", "Tampoco suenan los efectos.": "No sound effects either.", "No está en este navegador. Abre el juego en Edge, con internet.": "Not in this browser. Open the game in Edge, with internet.", "Este ordenador no tiene voz en español.": "This computer has no English voice.",
+  // choosing the hero and the level
+ 
+  "¡Que viene {b}!": "Here comes {b}!", "{w}": "{w}", "y": "and", "Nivel {n}": "Level {n}", "{n} tareas": "{n} chores", "{n} cosas": "{n} things", "Cómo se gana": "How you win", "📋 Acabar la lista": "📋 Finish the list", "🚪 Escapar por la puerta": "🚪 Escape through the front door", "Récord: {n} s": "Best: {n} s", "Sin récord todavía": "No record yet",
+  // the intro
+  "Era una noche tranquila…": "It was a quiet night…", "Cinco minutitos más de sofá…": "Just five more minutes on the sofa…", "Demasiado tranquila. ¿Dónde está {b}?": "Too quiet. Where is {b}?",
+  "{c}": "{c}", "¡Ay, que viene {b}!": "Oh no, here comes {b}!", "¡Soy {b}! ¿Has limpiado los platos?": "It's {b}! Have you done the dishes?", "Eh… ¡casi!": "Er… almost!", "¡Corre, corre, que me pilla {b}!": "Run, run, {b} is catching me!",
+  "¡Papá, juega conmigo!": "Daddy, play with me!", "¡A caballito!": "Piggyback!", "¡Guau, guau!": "Woof, woof!",
+  "Haz las {n} tareas. ¡Que no te pille {b}!": "Do the {n} chores. Don't let {b} catch you!", "Coge tus {n} cosas y sal por la puerta. ¡Que no te pille {b}!": "Grab your {n} things and get out the front door. Don't let {b} catch you!", "¡Que no te pille {b}!": "Don't let {b} catch you!",
+  "Deja el dedo donde quieras ir": "Hold your finger where you want to go", "Botón rojo": "Red button", "Botón verde": "Green button", "Botón marrón": "Brown button", "Voz del teléfono": "Phone voice", "Este teléfono no tiene voz en español.": "This phone has no English voice.",
+  "Corre con las flechas o con el dedo": "Run with the arrow keys or your finger", "Espacio": "Space", "E: esconderse": "E: hide",
+  // the house
+  "COCINA": "KITCHEN", "COMEDOR": "DINING ROOM", "SALÓN": "LIVING ROOM", "LAVADERO": "LAUNDRY", "BAÑO": "BATHROOM", "ENTRADA": "ENTRANCE", "NIÑO": "KID'S ROOM", "DORMITORIO": "BEDROOM", "TERRAZA": "TERRACE", "PASILLO": "HALLWAY",
+  "En la cocina.": "In the kitchen.", "En el comedor.": "In the dining room.", "En el salón.": "In the living room.", "En el pasillo.": "In the hallway.", "En el lavadero.": "In the laundry room.", "En el baño.": "In the bathroom.",
+  "En la entrada.": "In the entrance.", "En el cuarto del niño.": "In the kid's room.", "En el dormitorio.": "In the bedroom.", "En la terraza.": "On the terrace.",
+  // the chores
+  "¡Limpia los platos!": "Do the dishes!", "¡Se ha de hacer la cena!": "Dinner won't cook itself!", "¡El niño tiene que hacer los deberes!": "The kid has homework to do!", "¡Baja la basura!": "Take out the rubbish!",
+  "¡Cambia la bombilla, que llevas un mes!": "Change that light bulb, it's been a month!", "¡Pon la mesa, que se enfría!": "Set the table, the food's getting cold!", "¡Hay que tender la lavadora!": "Hang out the washing!",
+  "¡Eso no es fregar, eso es mojar el suelo!": "That's not mopping, that's wetting the floor!", "¡La cama no se hace sola!": "The bed won't make itself!", "¡Esos calcetines no van a ir andando al cesto!": "Those socks won't walk to the basket!", "¡Riega las plantas, que piden auxilio!": "Water the plants, they're crying for help!",
+  "Fregando una torre de platos…": "Washing a tower of dishes…", "Dando la vuelta a la tortilla…": "Flipping the omelette…", "Haciendo las sumas. Mal.": "Doing the sums. Badly.", "¡Puaj! ¡Fuera!": "Yuck! Out!", "Casi, casi… ¡calambre!": "Nearly, nearly… zap!",
+  "Repartiendo platos como cartas…": "Dealing plates like cards…", "Tendiendo unos calzoncillos gigantes…": "Hanging up some giant underpants…", "Ahora sí. Fregando…": "Properly this time. Mopping…", "Peleando con la sábana…": "Fighting with the sheet…",
+  "Recogiendo calcetines sin respirar…": "Picking up socks without breathing…", "Regando las plantas y los pies…": "Watering the plants and his feet…",
+  // what they say while they run
+  "¡Corre, que viene {b}!": "Run, here comes {b}!", "¡De {b} no se escapa nadie!": "Nobody escapes from {b}!", "¡Nadie engaña a {b}!": "You can't fool {b}!", "¿Lo has hecho? ¿Tú?": "You did it? You?", "¡{w} está impresionada!": "{w} is impressed!", "¡Milagro!": "It's a miracle!",
+  "¡Ya lo hago yo! ¡Y {b} corre más!": "I'll do it myself! And now {b} is faster!", "¡Ja, ja, ja! ¡Que viene {b}!": "Ha, ha, ha! Here comes {b}!", "¡Se acabaron las vueltecitas!": "No more running in circles!",
+  "¡Ya lo he hecho!": "I've already done it!", "¿Seguro? {w} lo va a comprobar…": "Really? {w} is going to check…", "¿Dónde estás? ¡{w} te oye respirar!": "Where are you? {w} can hear you breathing!",
+  "¡Aaaa… chís!": "Aaaa… choo!", "¡Café! ¡A correr!": "Coffee! Off I go!", "¡Modo calcetín!": "Sock power!", "¡Por aquí no pasa {b}!": "{w} won't get through here!", "¡Ring, ring!": "Ring, ring!", "Snif, snif…": "Sniff, sniff…", "¡Uf, uf!": "Phew, phew!",
+  "¡Te pillé!": "Got you!", "¡Que es mi última vida!": "This is my last life!", "¡Una más y acabo!": "One more and I'm done!", "¡Lo tengo todo! ¡A la puerta!": "I've got everything! To the door!",
+  "¡Las llaves!": "My keys!", "¡La cartera!": "My wallet!", "¡El móvil!": "My phone!", "¡La chaqueta!": "My jacket!", "¡Las gafas!": "My glasses!",
+  "Mirando debajo de todo…": "Looking under everything…", "Aquí hay de todo menos la cartera…": "Everything is here except the wallet…", "Si sonara, sería más fácil…": "It would be easier if it rang…", "Esta no. Esta tampoco…": "Not this one. Not this one either…",
+  "Buscando las gafas sin gafas…": "Looking for the glasses without glasses…", "¿Cuál es la llave buena?": "Which key is the right one?",
+  "¡Dijiste cinco minutos hace tres horas!": "You said five minutes three hours ago!", "¡No me pasa nada!": "I'm fine. Everything is fine!", "¡Corre, corre, que {b} vuela!": "Run, run, {b} can fly!", "¡A {b} no se le escapa ni una!": "{w} never misses a thing!",
+  // the screen of the game and the pause
+  "La casa vista desde arriba": "The house seen from above", "Empujar": "Push", "Deslizar": "Slide", "Esconder": "Hide", "¡Escóndete o corre! {n}": "Hide or run! {n}", "Tareas: {n} de {n}": "Chores: {n} of {n}", "Cosas: {n} de {n}": "Things: {n} of {n}", "¡Corre a la puerta!": "Run to the front door!",
+  "Corre con las flechas, o deja el dedo o el ratón apretado donde quieras ir.": "Run with the arrow keys, or hold your finger or the mouse where you want to go.",
+  "Da vueltas a las mesas, pero no más de 6 segundos a la misma.": "Run around the tables, but no more than 6 seconds around the same one.",
+  "E: esconderse en un círculo blanco, si la bruja no te ve.": "E: hide in a white circle, if the witch can't see you.",
+  "Q: «¡Ya lo he hecho!». Una mentira por partida. La tarea vuelve a los {n} segundos.": "Q: “I've already done it!” One lie per game. The chore comes back after {n} seconds.",
+  "❓ Reglas": "❓ Rules", "Reglas": "Rules", "Cómo se juega": "How to play", "¡Entendido!": "Got it!",
+  "Haz todas las tareas de la lista: {n}, {n} o {n}, según el nivel. Hay dos a la vez y tú eliges cuál va primero.": "Do every chore on the list: {n}, {n} or {n}, depending on the level. Two are open at a time and you choose which goes first.",
+  "Si tardas demasiado, la tarea vuelve a la lista y la bruja corre más.": "If you take too long, the chore goes back on the list and the witch gets faster.",
+  "Busca tus cosas por la casa: {n}, {n} o {n}, según el nivel. Después, corre a la puerta de la entrada.": "Find your things around the house: {n}, {n} or {n}, depending on the level. Then run to the front door, in the entrance.",
+  "Las tareas son opcionales: si haces una, la bruja se para {n} segundos.": "The chores are optional: if you do one, the witch stops for {n} seconds.",
+  "Tienes {n} vidas. Pierdes una cada vez que te pilla la bruja.": "You have {n} lives. You lose one each time the witch catches you.",
+  "Quédate en el círculo de la tarea o de la cosa hasta que se llene el reloj.": "Stay in the circle of the chore or the thing until the clock fills up.",
+  "El café te hace correr más durante {n} segundos.": "Coffee makes you run faster for {n} seconds.", "Los niños y el perro solo quieren jugar, pero te frenan.": "The kids and the dog only want to play, but they slow you down.",
+  "Tu récord es el tiempo más corto en ganar cada nivel.": "Your record is your fastest win on each level.",
+  "Seguir": "Continue", "Salir": "Quit",
+  // the end
+  "¡Has escapado de {b}!": "You escaped from {b}!", "¡Te ha pillado {b}!": "{w} caught you!", "¡Has acabado la lista!": "You finished the list!", "Nivel {n} en {n} segundos.": "Level {n} in {n} seconds.", "Has hecho {n} de {n} tareas.": "You did {n} of {n} chores.", "Has encontrado {n} de {n} cosas.": "You found {n} of {n} things.", "¡Solo te faltaba la puerta!": "All you needed was the door!",
+  "¡Récord!": "New record!", "Tu récord: {n} s.": "Your best: {n} s.", "¡Al nivel {n}!": "To level {n}!", "¡Otra vez!": "Play again!",
+  "Muy bien, héroe. Mañana, el doble.": "Well done, hero. Tomorrow, twice as much.", "¡Y luego, los cristales!": "And then, the windows!", "¡Con {b} no se juega!": "Don't mess with {b}!", "¡Y trae pan cuando vuelvas!": "And bring bread when you come back!", "¡Mira qué bien se te da!": "Look how good you are at it!",
+  // the troglodyte's story ("del troglodita" leaves "d{b}")
+  "Por fin, la casa está en silencio…": "At last, the house is quiet…", "¿Qué son esos golpes? ¿Dónde está {b}?": "What is that banging? Where is {b}?", "Un capítulo más y a dormir.": "One more episode and then bed.", "¡Uuuh! {c}": "Ooogh! {c}",
+  "¡Yo, {k}! ¡Yo, hambre! ¿Qué hay de cena?": "It's me, {b}! Me hungry! What's for dinner?", "Lo que cocines tú.": "Whatever you cook.", "¿Cocinar? ¿Yo? ¡No encuentro nada!": "Cook? Me? I can't find anything!", "¡Has escapado d{b}!": "You escaped from {b}!",
+  "¿Qué hay de cena?": "What's for dinner?", "¿Dónde está el abrelatas?": "Where is the tin opener?", "¿Quién ha movido mi consola?": "Who moved my game console?", "¿Dónde están mis llaves?": "Where are my keys?", "¿Dónde está mi móvil?": "Where is my phone?",
+  "¡Yo, hambre! ¿Hay postre?": "Me hungry! Is there dessert?", "¿Y mi camiseta limpia?": "Where is my clean T-shirt?", "¡No hay papel!": "There's no toilet paper!", "¡No encuentro mis calcetines!": "I can't find my socks!", "¿Quién ha movido el mando?": "Who moved the remote?", "¡Fuego no enciende!": "Fire not working!",
+  "Mirando la nevera. Hay medio limón…": "Checking the fridge. Half a lemon…", "En el cajón. Como siempre.": "In the drawer. As always.", "Estaba debajo de su chaqueta…": "It was under his jacket…", "En la puerta. Puestas.": "In the front door. In the lock.", "Llamando… ¡Suena en su bolsillo!": "Calling… It's ringing in his pocket!",
+  "Cortando un trozo enorme…": "Cutting a huge slice…", "Oliendo camisetas. Esta no…": "Sniffing T-shirts. Not this one…", "Misión de rescate en el baño…": "Bathroom rescue mission…", "Buscando el segundo calcetín…": "Looking for the second sock…", "Entre los cojines, con migas…": "Between the cushions, with crumbs…", "Encendiendo la barbacoa a la primera…": "Lighting the barbecue first time…",
+  "¡Yo, buscar! ¡Yo, no encontrar!": "Me look! Me not find!", "¡Pues no está!": "It's not there!", "¡Ah, estaba ahí!": "Oh, there it was!", "¡{w} está contento!": "{w} is happy!", "¡Uga! ¡Gracias!": "Ooga! Thank you!", "¡Yo, más hambre! ¡Yo, correr más!": "Me more hungry! Me run faster!", "¡Uga, uga! ¡Que viene {b}!": "Ooga, ooga! Here comes {b}!", "¡Yo, mareado! ¡Yo, saltar!": "Me dizzy! Me jump!",
+  "¿Dónde estás? ¡{w} huele la cena!": "Where are you? {w} can smell dinner!", "¡Yo te veo!": "Me see you!", "¿Has mirado tú?": "Did you look?", "¡He mirado y no está!": "I looked and it's not there!", "¡Corre, corre, que {b} tiene hambre!": "Run, run, {b} is hungry!", "¡Yo no he tocado nada!": "I didn't touch anything!", "¡Está donde siempre!": "It's where it always is!", "¿Seguro? {w} va a mirar…": "Really? {w} is going to look…",
+  "Vale. Hoy, yo, pedir pizza.": "OK. Today, me order pizza.", "¡Y ahora, el postre!": "And now, dessert!", "¿Y mis zapatillas?": "Where are my slippers?", "¡Qué bien cocinas!": "You cook so well!", "Muy bien, heroína. Mañana, el doble.": "Well done, heroine. Tomorrow, twice as much.", "¡Se te ve desde aquí!": "I can see you from here!",
+  "¡Mamá, juega conmigo!": "Mummy, play with me!", "¡Mira mi globo!": "Look at my balloon!", "¡Yo te protejo!": "I'll protect you!", "¡Pi, pi! ¡Que paso!": "Beep, beep! Coming through!", "¡A que no me pillas!": "Bet you can't catch me!",
+  "Espacio: un mueble bloquea la puerta más cercana.": "Space: a piece of furniture blocks the nearest door.", "Espacio: te deslizas en calcetines.": "Space: you slide along in your socks.",
+  "E: esconderse en un círculo blanco, si el troglodita no te ve.": "E: hide in a white circle, if the caveman can't see you.",
+  "El héroe": "The hero", "La heroína": "The heroine", "¡Corre más!": "And faster!", "¡Corre mucho más!": "And much faster!", "el niño": "the boy", "la niña": "the girl", "el perro": "the dog",
+  "¡Yo, pillar!": "Me catch you!", "¡Y trae cena cuando vuelvas!": "And bring dinner when you come back!",
+  "Dale todo lo que pide: {n}, {n} o {n} cosas, según el nivel. Pide dos a la vez y tú eliges cuál va primero.": "Get him everything he asks for: {n}, {n} or {n} things, depending on the level. He asks for two at a time and you choose which goes first.",
+  "Si tardas demasiado, lo vuelve a pedir y el troglodita corre más.": "If you take too long, he asks again and the caveman gets faster.",
+  "Ayudarle es opcional: si lo haces, el troglodita se para {n} segundos.": "Helping him is optional: if you do, the caveman stops for {n} seconds.",
+  "Tienes {n} vidas. Pierdes una cada vez que te pilla el troglodita.": "You have {n} lives. You lose one each time the caveman catches you.",
+  "Q: «¡Está donde siempre!». Una mentira por partida. Lo vuelve a pedir a los {n} segundos.": "Q: “It's where it always is!” One lie per game. He asks again after {n} seconds.",
+  // the screen to choose the characters
+  "Cambiar personajes": "Change characters", "¡A jugar!": "Play!", "Tu personaje": "Your character", "✕ Quitar": "✕ Remove", "Nombre": "Name", "Nombre del héroe": "Hero's name", "Nombre de la heroína": "Heroine's name", "Nombre de la bruja": "Witch's name", "Nombre del troglodita": "Caveman's name", "Al azar": "Random", "Empezar de cero": "Start over",
+  "¿Quién más corre por casa?": "Who else is running around the house?", "Es opcional. Con menos gente, quien te persigue corre más.": "This is optional. With fewer people, whoever chases you is faster.", "👦 Un niño": "👦 A boy", "👧 Una niña": "👧 A girl", "🐶 Un perro": "🐶 A dog", "Añadir": "Add", "Opcional": "Optional", "Sin nombre": "No name",
+  "Héroe": "Hero", "Heroína": "Heroine", "Bruja": "Witch", "Troglodita": "Caveman", "Niño": "Boy", "Niña": "Girl", "Perro": "Dog", "Hombre: héroe": "Man: hero", "Mujer: heroína": "Woman: heroine", "Mujer: bruja": "Woman: witch", "Hombre: troglodita": "Man: caveman",
+  "Quién es": "Who", "Pelo y piel": "Hair and skin", "Pelaje": "Coat", "Barba": "Beard", "Cuerpo": "Body", "Ropa": "Clothes", "Otros": "Other", "¿Quién escapa?": "Who escapes?", "¿Quién persigue?": "Who chases?", "¿Quién es?": "Who is it?", "Su poder": "Special power", "Su historia": "The story", "Edad": "Age", "1 año": "1 year old", "{n} años": "{n} years old", "Color {n}": "Colour {n}",
+  "La bruja aparece con una lista de tareas: platos, basura, cena y deberes.": "The witch turns up with a list of chores: dishes, rubbish, dinner and homework.", "El troglodita no encuentra nada y lo pide todo: la cena, la ropa, el móvil…": "The caveman can't find anything and asks for everything: dinner, clothes, his phone…",
+  "Bloquea una puerta con un mueble.": "Blocks a door with furniture.", "Deslizarse": "Slide", "Pega un acelerón en calcetines.": "A burst of speed in socks.", "Mis familias:": "My families:", "💾 Guardar esta familia": "💾 Save this family", "💾 Guardar los cambios": "💾 Save the changes", "✓ Guardada": "✓ Saved", "Borra una para guardar otra": "Delete one to save another", "Borrar": "Delete", "↶ Deshacer": "↶ Undo",
+  "En la casa": "In the house", "Cambia con el juguete.": "The toy changes this.", "Corre a abrazarte y te frena. Se cansa pronto.": "Runs to hug you and slows you down. Gets tired soon.", "Gatea por debajo de las mesas y se te sube a caballito.": "Crawls under the tables and climbs on your back.", "Toca el timbre y se lanza contra ti a toda velocidad.": "Rings the bell and charges at you at full speed.", "Sigue tu rastro y te enreda con la correa. Se para a oler los cafés.": "Follows your trail and tangles you in the lead. Stops to sniff the coffees.",
+  "Orejas": "Ears", "Manchas": "Spots", "Color": "Colour", "Peinado": "Hair style", "Piel": "Skin", "Color de la barba": "Beard colour", "Como el pelo": "Same as hair", "Detalles": "Details", "Sombrero": "Hat", "Gafas": "Glasses", "Cara": "Face", "Juguete": "Toy", "En la mano": "In hand",
+  "Calvo": "Bald", "Calva": "Bald", "Entradas": "Receding", "Corto": "Short", "Tupé": "Quiff", "De punta": "Spiky", "Ondas": "Wavy", "Cresta": "Mohawk", "Afro": "Afro", "Melenita": "Bob", "Rizos": "Curly", "Melena": "Long", "Coleta": "Ponytail", "Trenzas": "Plaits", "Moño": "Bun", "Greñas": "Messy",
+  "Sin barba": "No beard", "Tres días": "Stubble", "Bigote": "Moustache", "Mostacho": "Handlebar", "Perilla": "Goatee", "Patillas": "Sideburns", "Completa": "Full", "Larga": "Long",
+  "Delgado": "Thin", "Delgada": "Thin", "Normal": "Normal", "En forma": "Fit", "Fuerte": "Strong", "Gordito": "Chubby", "Gordita": "Chubby", "Barrigón": "Big belly", "Barrigona": "Big belly", "Alto": "Tall", "Alta": "Tall",
+  "Superhéroe": "Superhero", "Camiseta": "T-shirt", "Camisa": "Shirt", "Sudadera": "Hoodie", "Traje": "Suit", "Chándal": "Tracksuit", "Pijama": "Pyjamas", "Bata": "Robe", "Peto": "Dungarees", "Vestido": "Dress", "De bruja": "Witch", "Dinosaurio": "Dinosaur", "De piel": "Caveman", "Tirantes": "Tank top",
+  "Nada": "None", "Gorra": "Cap", "De lana": "Woolly", "Corona": "Crown", "Lazo": "Bow", "Chistera": "Top hat", "Navidad": "Christmas", "Hueso": "Bone", "Redondas": "Round", "De pasta": "Square", "De sol": "Sun", "Antifaz": "Mask", "Parche": "Patch", "Pecas": "Freckles", "Coloretes": "Rosy", "Verruga": "Wart", "Pendientes": "Earrings",
+  "Escoba": "Broom", "Fregona": "Mop", "Sartén": "Pan", "Móvil": "Phone", "Café": "Coffee", "Varita": "Wand", "Garrote": "Club", "Bici": "Bike", "Patinete": "Scooter", "Osito": "Teddy", "Globo": "Balloon", "Pelota": "Ball", "Espada": "Sword", "Correa": "Lead",
+  "Caídas": "Floppy", "Dobladas": "Folded", "Rizadas": "Curly", "Liso": "Plain", "Máscara": "Mask", "Collar": "Collar", "Pañuelo": "Bandana", "Jersey": "Jumper", "Capa": "Cape",
+};
+/* ---------- end of English ---------- */
+
+/* ---------- the drawing of the house (original) ----------
+   It is drawn once into a picture. Things that stop the hero are in THINGS: move both together. */
+function houseSvg() {
+  const K = "#2a2140", ST = `stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+  const b = (x, y, w, h, c, r = 10, shade = 1) => (shade ? `<rect x="${x + 6}" y="${y + 10}" width="${w}" height="${h}" rx="${r}" fill="#0003"/>` : "") + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${ST}/>`;
+  const c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ST}/>`;
+  const rug = (x, y, w, h, f, g) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="${f}"/><rect x="${x + 14}" y="${y + 14}" width="${w - 28}" height="${h - 28}" rx="18" fill="none" stroke="${g}" stroke-width="6" stroke-dasharray="18 12"/>`;
+  const plant = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${c(0, 0, 26, "#c96f3b")}${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="0" cy="-24" rx="12" ry="24" fill="#4fae5a" transform="rotate(${a})" ${ST}/>`).join("")}</g>`;
+  const chair = (x, y) => b(x - 24, y - 24, 48, 48, "#e0a458", 12);
+  const label = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="26" font-weight="bold" letter-spacing="2" font-family="Trebuchet MS,Arial" fill="${K}" opacity=".5">${tr(t)}</text>`;
+  const floor = { cocina: ["tile", "#ffe9bd", "#f7d694"], comedor: ["wood", "#e3b27c", "#cf9b63"], salon: ["wood", "#d9c39a", "#c5ab7c"], pasillo: ["wood", "#c98f5a", "#b97f4b"], lavadero: ["tile", "#d8e4ee", "#b9cddd"], bano: ["tile", "#c9f0ea", "#9edbd2"], entrada: ["tile", "#efdcc8", "#dcc0a2"], nino: ["wood", "#bfe0f5", "#a3cde8"], dormitorio: ["wood", "#e6cff0", "#d3b5e2"], terraza: ["tile", "#a9d98c", "#94c977"] };
+  let defs = "", s = "";
+  for (const k in floor) {
+    const [kind, a, d] = floor[k], [x, y, w, h] = ROOMS[k].box;
+    defs += kind === "tile" ? `<pattern id="f-${k}" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="${a}"/><path d="M0 0H40V40H0Z M40 40H80V80H40Z" fill="${d}" opacity=".55"/></pattern>` : `<pattern id="f-${k}" width="160" height="80" patternUnits="userSpaceOnUse"><rect width="160" height="80" fill="${a}"/><path d="M0 0H160M0 40H160M50 0V40M120 40V80" stroke="${d}" stroke-width="4"/></pattern>`;
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#f-${k})"/>`;
+  }
+  s += rug(330, 548, 600, 84, "#a93f55", "#f2c46a") + rug(1180, 548, 600, 84, "#a93f55", "#f2c46a");
+  let d = "";
+  for (const [dir, q, a, z, gaps] of WALLS) { let p = a; for (const [from, to] of [...gaps, [z, z]]) { d += dir === "h" ? `M${p} ${q}H${from}` : `M${q} ${p}V${from}`; p = to; } }
+  s += `<path d="${d}" fill="none" stroke="${K}" stroke-width="26" stroke-linecap="square"/><path d="${d}" fill="none" stroke="#6a5790" stroke-width="16" stroke-linecap="square"/>`;
+  // kitchen
+  s += b(20, 20, 470, 70, "#f4f4f4") + b(40, 30, 110, 48, "#9fc6dc", 8, 0) + [0, 1, 2].map((i) => `<ellipse cx="205" cy="${64 - i * 9}" rx="30" ry="9" fill="#fff" ${ST}/>`).join("") + b(270, 28, 120, 54, "#555", 8, 0) + c(302, 55, 15, "#e96b3c") + c(358, 55, 15, "#e96b3c") + b(500, 20, 80, 90, "#dfe8ee");
+  s += b(180, 220, 240, 110, "#b97a48", 16) + b(196, 234, 208, 82, "#f7ead2", 10, 0) + c(250, 275, 24, "#e96b3c") + c(250, 275, 12, "#ffd9a0") + `<path d="M310 258l54 32" stroke="${K}" stroke-width="8"/>` + [230, 300, 370].map((x) => c(x, 366, 20, "#d8574a")).join("");
+  // dining room
+  s += rug(690, 128, 470, 294, "#5b7fb5", "#dfe9f7") + [800, 925, 1050].map((x) => chair(x, 182) + chair(x, 368)).join("") + chair(737, 275) + chair(1113, 275) + b(765, 205, 320, 140, "#8f5a34", 60) + [830, 925, 1020].map((x) => c(x, 275, 26, "#fff") + c(x, 275, 15, "#f3d9a6")).join("") + b(660, 20, 220, 40, "#7d5133") + plant(1200, 60);
+  // living room
+  s += rug(1390, 140, 520, 290, "#e8a23d", "#fff3d6") + b(1530, 18, 260, 34, "#2b2b38") + b(1510, 54, 300, 22, "#7d5133") + b(1470, 195, 360, 205, "#c98f3a", 24, 0) + b(1520, 200, 260, 80, "#8f5a34", 18) + b(1560, 216, 70, 45, "#fff", 4, 0) + c(1700, 240, 16, "#d8574a") + b(1470, 300, 360, 100, "#d8574a", 28) + b(1490, 302, 150, 60, "#ea7265", 14, 0) + b(1660, 302, 150, 60, "#ea7265", 14, 0) + b(1900, 26, 84, 84, "#4b8f8c", 24) + b(1914, 40, 56, 56, "#6bb0ac", 16, 0) + plant(2045, 60) + plant(1310, 60);
+  // laundry room
+  s += b(30, 710, 80, 80, "#fff") + c(70, 752, 26, "#7fb8dc") + b(270, 710, 80, 80, "#fff") + c(310, 752, 26, "#c4ccd4") + b(110, 900, 160, 190, "#fff", 6) + `<path d="M130 900V1090M160 900V1090M190 900V1090M220 900V1090M250 900V1090" stroke="${K}" stroke-width="3"/>` + b(125, 930, 56, 60, "#f08a5a", 6, 0) + b(196, 1000, 60, 56, "#5fc4b2", 6, 0) + c(60, 1190, 34, "#d8b27a") + c(60, 1190, 19, "#ff9fc0");
+  // bathroom
+  s += b(500, 900, 170, 240, "#fff", 70) + b(522, 924, 126, 192, "#8fd0ea", 56, 0) + c(560, 980, 14, "#fff") + c(588, 1006, 18, "#fff") + c(604, 1060, 13, "#ffd23f") + b(402, 702, 60, 66, "#fff", 20) + b(690, 710, 70, 110, "#fff") + c(725, 765, 22, "#9fc6dc");
+  // entrance
+  const bag = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 40 q-44 -50 8 -76 l-12 -14 q18 -9 36 0 l-12 14 q52 26 8 76z" ${ST} fill="#3d4a45"/>`;
+  s += c(985, 956, 64, "#0003") + c(980, 945, 64, "#8f5a34") + plant(980, 945, .9) + b(900, 1226, 160, 24, "#8a4b2b", 4, 0) + rug(890, 1136, 180, 74, "#6f8f4e", "#dfeccb") + bag(1108, 1162, .9) + bag(822, 1174, .7) + b(800, 720, 60, 130, "#c98f55") + c(830, 750, 15, "#fff3b0");
+  // the child's room
+  s += rug(1260, 850, 280, 290, "#ffd76a", "#ff8a5c") + `<path d="M1400 890l92 172h-184z" fill="#ff7d6b" ${ST}/><path d="M1400 890l30 172h-60z" fill="#5b2f4d" ${ST}/>` + b(1470, 706, 130, 70, "#c98f55") + b(1484, 716, 42, 34, "#fff", 3, 0) + b(1542, 722, 42, 34, "#fff", 3, 0) + b(1198, 1152, 92, 82, "#6fa8e8") + b(1206, 1160, 30, 66, "#fff", 8, 0) + c(1572, 1200, 22, "#ff5c7a") + b(1200, 706, 90, 60, "#ffb74a");
+  // bedroom
+  s += rug(1690, 830, 340, 290, "#8a6fc2", "#e8dcff") + b(1726, 874, 44, 46, "#8f5a34") + b(1950, 874, 44, 46, "#8f5a34") + b(1770, 860, 180, 220, "#f3f0ff", 18) + b(1784, 872, 70, 48, "#fff", 14, 0) + b(1866, 872, 70, 48, "#fff", 14, 0) + b(1770, 940, 180, 140, "#6f86e0", 18, 0) + b(1650, 1184, 200, 50, "#8f5a34") + `<path d="M1750 1184v50" ${ST}/>`;
+  // terrace
+  s += `<rect x="2220" y="410" width="260" height="370" rx="110" fill="#e8dcc0" ${ST}/><rect x="2246" y="436" width="208" height="318" rx="88" fill="#5cc3e8" ${ST}/><path d="M2285 520q16 -14 32 0t32 0M2360 610q16 -14 32 0t32 0M2280 680q16 -14 32 0t32 0" stroke="#fff" stroke-width="6" fill="none"/>` + c(2351, 190, 88, "#0002") + c(2345, 180, 86, "#ff8a5c") + `<path d="M2345 94V266M2259 180H2431M2284 119L2406 241M2406 119L2284 241" stroke="#fff" stroke-width="8"/>` + c(2345, 180, 10, "#fff") + plant(2542, 62, 1.1) + plant(2546, 330, 1.1) + plant(2160, 60, 1.1) + b(2240, 960, 220, 120, "#8f5a34", 14) + b(2262, 934, 176, 24, "#b97a48") + b(2262, 1084, 176, 24, "#b97a48") + c(2350, 1020, 24, "#e96b3c") + b(2500, 1130, 70, 80, "#444") + `<path d="M2512 1150h46M2512 1168h46M2512 1186h46" stroke="#999" stroke-width="4"/>` + plant(2152, 1192, 1.1);
+  s += label(110, 180, "COCINA") + label(1030, 96, "COMEDOR") + label(1420, 60, "SALÓN") + label(190, 850, "LAVADERO") + label(570, 850, "BAÑO") + label(1070, 740, "ENTRADA") + label(1390, 800, "NIÑO") + label(1980, 800, "DORMITORIO") + label(2350, 330, "TERRAZA") + label(1060, 602, "PASILLO");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WORLD.w} ${WORLD.h}" width="W" height="H"><defs>${defs}</defs>${s}</svg>`;
+}
+
+/* ---------- the page ---------- */
+const $ = (s) => document.querySelector(s), stage = $("#stage");
+const VIEW = { w: 1280, h: 620 }, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* A phone or a tablet: fingers and no mouse. A laptop with a touch screen is not one. */
+const TOUCH = matchMedia("(hover: none) and (pointer: coarse)").matches; stage.classList.toggle("touch", TOUCH);
+let zoom = 1, turned = false;
+/* On a phone held upright the stage lies on its side, so that it is big when the player turns the phone.
+   The size comes from the page and not from innerWidth, which a phone can make as big as what sticks out. */
+function fit() {
+  const { clientWidth: w, clientHeight: h } = document.documentElement; turned = TOUCH && h > w;
+  zoom = turned ? Math.min(h / VIEW.w, w / VIEW.h) : Math.min(w / VIEW.w, h / VIEW.h); stage.style.transform = `${turned ? "rotate(90deg) " : ""}scale(${zoom}) translate(-50%,-50%)`; sizeCanvas();
+}
+
+const LINE = 'stroke="#2a2140" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+/* ---------- the characters: what can be chosen, how they are drawn and the screen to choose ----------
+   `person()` and `dog()` draw a character from its choices. */
+const MAKER = (() => {
+const K = "#2a2140";
+/* what can be chosen: [id, name, name for a woman or a girl] */
+const HAIR = [["calvo", "Calvo", "Calva"], ["entradas", "Entradas"], ["corto", "Corto"], ["tupe", "Tupé"], ["punta", "De punta"], ["ondas", "Ondas"], ["cresta", "Cresta"], ["afro", "Afro"], ["bob", "Melenita"], ["rizos", "Rizos"], ["melena", "Melena"], ["coleta", "Coleta"], ["trenzas", "Trenzas"], ["mono", "Moño"], ["grenas", "Greñas"]];
+const BEARD = [["no", "Sin barba"], ["tres", "Tres días"], ["bigote", "Bigote"], ["rizado", "Mostacho"], ["perilla", "Perilla"], ["patillas", "Patillas"], ["completa", "Completa"], ["larga", "Larga"]];
+const BODY = [["delgado", "Delgado", "Delgada"], ["normal", "Normal"], ["fit", "En forma"], ["fuerte", "Fuerte"], ["gordito", "Gordito", "Gordita"], ["barriga", "Barrigón", "Barrigona"], ["alto", "Alto", "Alta"]];
+const WEAR = [["super", "Superhéroe"], ["camiseta", "Camiseta"], ["cuadros", "Camisa"], ["sudadera", "Sudadera"], ["traje", "Traje"], ["chandal", "Chándal"], ["pijama", "Pijama"], ["bata", "Bata"], ["peto", "Peto"], ["vestido", "Vestido"], ["bruja", "De bruja"], ["dino", "Dinosaurio"], ["piel", "De piel"], ["tirantes", "Tirantes"]];
+const HAT = [["no", "Nada"], ["bruja", "De bruja"], ["gorra", "Gorra"], ["lana", "De lana"], ["corona", "Corona"], ["lazo", "Lazo"], ["chistera", "Chistera"], ["navidad", "Navidad"], ["hueso", "Hueso"]];
+const EYES = [["no", "Nada"], ["redondas", "Redondas"], ["pasta", "De pasta"], ["sol", "De sol"], ["antifaz", "Antifaz"], ["parche", "Parche"]];
+const MARKS = [["pecas", "Pecas"], ["coloretes", "Coloretes"], ["verruga", "Verruga"], ["pendientes", "Pendientes"]];
+const HAND = [["no", "Nada"], ["escoba", "Escoba"], ["fregona", "Fregona"], ["sarten", "Sartén"], ["movil", "Móvil"], ["cafe", "Café"], ["varita", "Varita"], ["garrote", "Garrote"]];
+const TOY = [["no", "Nada"], ["bici", "Bici"], ["patinete", "Patinete"], ["osito", "Osito"], ["globo", "Globo"], ["pelota", "Pelota"], ["espada", "Espada"]];
+const DOGTOY = [["no", "Nada"], ["hueso", "Hueso"], ["pelota", "Pelota"], ["osito", "Osito"], ["correa", "Correa"]];
+const EARS = [["caidas", "Caídas"], ["punta", "De punta"], ["dobladas", "Dobladas"], ["rizadas", "Rizadas"]];
+const COAT = [["liso", "Liso"], ["ojo", "Parche"], ["mascara", "Máscara"], ["manchas", "Manchas"]];
+const DOGWEAR = [["collar", "Collar"], ["panuelo", "Pañuelo"], ["jersey", "Jersey"], ["capa", "Capa"]];
+const HAIRS = ["#251c26", "#4a2f22", "#8a5a34", "#c98a4a", "#d9541e", "#ffd95a", "#f3e6c4", "#9a98a3", "#ffffff", "#ff7fb0", "#3f8fd6", "#4fb36b", "#8a3fc0"];
+const SKINS = ["#ffe0c7", "#f6c9a4", "#efbd97", "#dda277", "#c68657", "#a4683f", "#7c4a2b", "#573220"], ODD = ["#9ccf6a", "#b9a2e6"];
+const FURS = ["#33313d", "#6b4630", "#a8794f", "#d9a45a", "#f1dcb4", "#ffffff", "#9a98a3", "#c8622e"];
+const DYES = ["#b03a5b", "#e2503f", "#f2a33a", "#ffd23f", "#6fae3a", "#27b3b0", "#3f8fd6", "#25407f", "#8a3fc0", "#ff8fb8", "#8f5a34", "#3b3550", "#ffffff"];
+
+/* the characters.
+   The hero can be a man or a woman, and who chases can be a witch or a troglodyte. Each of the four keeps its own look and name; `on` says which ones play. */
+const ROLES = ["hero", "heroine", "witch", "trog", "kid1", "kid2"], PAIR = { hero: "heroine", heroine: "hero", witch: "trog", trog: "witch" }, FOE = { hero: "witch", heroine: "trog" };
+const TITLE = { hero: "Héroe", heroine: "Heroína", witch: "Bruja", trog: "Troglodita" };
+const heroNow = () => (people.hero.on ? "hero" : "heroine"), foeNow = () => (people.witch.on ? "witch" : "trog"), lineup = () => [heroNow(), foeNow(), "kid1", "kid2"];
+const base = { on: true, name: "", power: "push", sex: "m", age: 6, hair: "corto", hairC: HAIRS[1], skin: SKINS[1], beard: "no", beardC: "", body: "normal", wear: "camiseta", c1: DYES[6], c2: DYES[3], hat: "no", eyes: "no", marks: [], hand: "no", ears: "caidas", coat: "liso", fur: FURS[0], dogwear: "collar" };
+const START = {
+  hero: { ...base, hair: "ondas", hairC: HAIRS[1], skin: SKINS[3], body: "fit", wear: "super", c1: DYES[7], c2: DYES[2], eyes: "antifaz" },
+  heroine: { ...base, on: false, power: "slide", sex: "f", hair: "coleta", hairC: HAIRS[2], body: "fit", wear: "super", c1: DYES[8], c2: DYES[3], eyes: "antifaz" },
+  trog: { ...base, on: false, hair: "grenas", hairC: HAIRS[1], skin: SKINS[3], beard: "completa", body: "fuerte", wear: "piel", c1: DYES[2], c2: DYES[10], hat: "hueso", hand: "garrote" },
+  witch: { ...base, sex: "f", hair: "grenas", hairC: HAIRS[4], skin: SKINS[0], wear: "bruja", c1: DYES[11], c2: DYES[4], hat: "bruja", marks: ["verruga"], hand: "escoba" },
+  kid1: { ...base, sex: "f", hair: "mono", hairC: HAIRS[0], skin: SKINS[4], wear: "peto", c1: DYES[3], c2: DYES[5] },
+  kid2: { ...base, sex: "dog", c1: DYES[0], c2: DYES[3], fur: FURS[2], hand: "correa" },
+};
+let people = null, families = []; // the ones that the player saved, at most MOST
+const isKid = (r) => r.startsWith("kid"), isDog = (r) => isKid(r) && people[r].sex === "dog", toysOf = (r) => (isDog(r) ? DOGTOY : isKid(r) ? TOY : HAND);
+/* Everything that comes from a save is checked, so an old or broken one opens too. */
+function clean(s) {
+  const o = s && typeof s === "object" ? s : {}, all = {}, HEX = /^#[0-9a-f]{6}$/i;
+  for (const r of ROLES) {
+    const d = START[r], q = o[r] && typeof o[r] === "object" ? o[r] : {}, kid = isKid(r), c = all[r] = { ...d };
+    const pick = (k, list) => { if (list.some(([id]) => id === q[k])) c[k] = q[k]; }, hex = (k) => { if (HEX.test(q[k])) c[k] = q[k]; };
+    if (typeof q.on === "boolean") c.on = q.on; if (kid) { pick("sex", [["m"], ["f"], ["dog"]]); if (Number.isInteger(q.age)) c.age = Math.max(1, Math.min(12, q.age)); }
+    if (q.power === "push" || q.power === "slide") c.power = q.power;
+    if (typeof q.name === "string") c.name = q.name.replace(/\s+/g, " ").slice(0, 12);
+    pick("hair", HAIR); pick("beard", BEARD); pick("body", BODY); pick("wear", WEAR); pick("hat", HAT); pick("eyes", EYES); pick("ears", EARS); pick("coat", COAT); pick("dogwear", DOGWEAR);
+    pick("hand", c.sex === "dog" ? DOGTOY : kid ? TOY : HAND); if (c.sex === "dog" && !DOGTOY.some(([id]) => id === c.hand)) c.hand = "no";
+    for (const k of ["hairC", "skin", "c1", "c2", "fur"]) hex(k); if (q.beardC === "") c.beardC = ""; else hex("beardC");
+    if (Array.isArray(q.marks)) c.marks = MARKS.map(([id]) => id).filter((id) => q.marks.includes(id));
+  }
+  all.hero.on = !all.heroine.on; all.witch.on = !all.trog.on; return all;
+}
+/* drawing */
+const mix = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
+const dark = (c, t = .3) => mix(c, "#150f2a", t), light = (c, t = .35) => mix(c, "#ffffff", t);
+const P = (d, fill = "none", more = "") => `<path d="${d}" fill="${fill}" ${more}/>`, C = (x, y, r, fill, more = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${more}/>`;
+const limb = (d, w, color) => P(d, "none", `stroke-width="${w + 8}"`) + P(d, "none", `stroke="${color}" stroke-width="${w}"`);
+const both = (f) => f(-1) + f(1);
+/* s shoulders, w waist, h hips (half of each), a arms, l legs, t longer legs */
+const SHAPE = { delgado: [42, 27, 27, 15, 14, 0], normal: [48, 38, 36, 20, 19, 0], fit: [58, 36, 36, 24, 21, 0], fuerte: [74, 44, 42, 34, 27, 0], gordito: [54, 66, 54, 26, 27, 0], barriga: [42, 70, 38, 18, 18, 0], alto: [45, 32, 32, 17, 17, 34] };
+/* Women: narrower shoulders, a waist and wider hips. The chest is drawn by `bust()`. */
+const WOMAN = { delgado: [37, 23, 33, 13, 14, 0], normal: [43, 31, 42, 16, 18, 0], fit: [47, 28, 39, 18, 19, 0], fuerte: [58, 36, 44, 26, 25, 0], gordito: [50, 60, 62, 23, 27, 0], barriga: [41, 66, 46, 16, 19, 0], alto: [41, 28, 38, 15, 16, 34] };
+function frame(c, kid) {
+  const woman = !kid && c.sex === "f"; let [s, w, h, a, l, t] = (woman ? WOMAN : SHAPE)[c.body], T = 108, L = 56 + t; const f = kid ? .62 + .02 * c.age : 1;
+  if (kid) { [s, w, h] = [s, w, h].map((v) => v * f); a = Math.max(12, a * .82); l = Math.max(13, l * .85); T = 55 + 3.2 * c.age; L = 26 + 2 * c.age + t * .4; }
+  const top = 62, hem = top + T, foot = hem + L, ctrl = 2 * w - (s + h) / 2, half = (u) => (1 - u) ** 2 * s + 2 * u * (1 - u) * ctrl + u * u * h, y = (u) => top + 10 + (T - 10) * u;
+  return { woman, s, w, h, a, l, T, L, f, top, hem, foot, half, y, ctrl, lx: Math.max(l / 2 + 6, h * .58) };
+}
+/* How tall the character stands on the floor, and the size of a child of that age next to an adult. */
+const sizeOf = (c, r) => (isKid(r) ? .7 + .025 * c.age : 1);
+const feetOf = (c, r) => (isKid(r) && c.sex === "dog" ? 184 : frame(c, isKid(r)).foot + 16);
+
+function hairBack(c) {
+  const h = c.hairC, d = c.hair, l = light(h, .22);
+  if (d === "rizos") return both((e) => [[50, -14, 20], [62, 12, 22], [68, 42, 23], [62, 72, 22], [42, 90, 18]].map(([x, y, r]) => C(e * x, y, r, h) + P(`M${e * x - 8} ${y} a8 8 0 1 1 9 8`, "none", `stroke="${l}" stroke-width="3"`)).join(""));
+  if (d === "melena") return P("M-46 -20 Q-66 40 -60 118 Q0 130 60 118 Q66 40 46 -20Z", h) + P("M-48 30 V106 M48 30 V106", "none", `stroke="${l}" stroke-width="3"`);
+  if (d === "bob") return P("M-50 -10 Q-68 34 -58 70 Q-30 80 0 74 Q30 80 58 70 Q68 34 50 -10Z", h);
+  if (d === "coleta") return P("M26 -44 Q60 -74 86 -44 Q108 0 82 62 Q74 44 66 50 Q74 6 44 -14Z", h) + P("M66 -38 Q88 -4 78 34", "none", `stroke="${l}" stroke-width="3"`) + C(42, -36, 9, c.c2);
+  if (d === "trenzas") return both((e) => [[54, 26, 14], [60, 46, 14], [62, 66, 13], [62, 85, 12]].map(([x, y, r]) => C(e * x, y, r, h)).join("") + P(`M${e * 54} 100 l${e * 8} 20 l${e * 8} -20z`, h) + C(e * 62, 98, 7, c.c2));
+  if (d === "mono") return C(0, -64, 23, h) + P("M-10 -70 a11 11 0 1 1 12 14", "none", `stroke="${l}" stroke-width="3"`);
+  if (d === "grenas") return P("M-40 -40 L-76 -24 L-62 -8 L-84 16 L-66 28 L-80 56 L-58 60 L-60 88 L-32 76 H32 L60 88 L58 60 L80 56 L66 28 L84 16 L62 -8 L76 -24 L40 -40Z", h);
+  if (d === "afro") return P(Array.from({ length: 15 }, (_, i) => { const a = (t) => (-222 + t * 264 / 14) * Math.PI / 180, q = (t, r) => `${(Math.cos(a(t)) * r).toFixed(1)} ${(Math.sin(a(t)) * r - 12).toFixed(1)}`; return i ? `Q${q(i - .5, 92)} ${q(i, 74)}` : `M${q(0, 74)}`; }).join(" ") + "Z", h);
+  return "";
+}
+function hairFront(c) {
+  const h = c.hairC, slick = P("M-46 14 Q-52 -50 0 -50 Q52 -50 46 14 Q38 -10 14 -28 Q-20 -14 -46 14Z", h);
+  switch (c.hair) {
+    case "calvo": return P("M12 -34 Q27 -29 32 -18", "none", 'stroke="#fff" stroke-width="6" opacity=".8"');
+    case "entradas": return both((e) => P(`M${e * 47} 12 Q${e * 60} -14 ${e * 40} -34 Q${e * 38} -10 ${e * 47} 12Z`, h)) + P("M-8 -43 q-8 -12 -2 -20 M2 -44 q0 -13 8 -18", "none", `stroke="${h}"`);
+    case "corto": return P("M-49 8 Q-58 -52 0 -54 Q58 -52 49 8 Q44 -12 32 -18 Q-6 -4 -34 -18 Q-44 -10 -49 8Z", h);
+    case "tupe": return P("M-48 0 Q-56 -52 -14 -60 Q28 -70 50 -34 Q54 -16 47 2 Q40 -22 20 -26 Q-14 -18 -30 -26 Q-42 -16 -48 0Z", h);
+    case "punta": return P("M-50 4 Q-60 -34 -36 -50 L-30 -66 L-14 -56 L0 -72 L12 -57 L32 -64 L36 -48 Q58 -34 50 4 Q42 -14 34 -22 L18 -14 L4 -24 L-12 -13 L-26 -23 Q-42 -14 -50 4Z", h);
+    case "ondas": return P("M-50 10 Q-62 -20 -44 -38 Q-30 -62 -6 -54 Q20 -66 36 -44 Q60 -28 50 10 Q46 -6 40 -14 Q28 -6 20 -20 Q8 -8 -4 -21 Q-16 -8 -26 -20 Q-40 -12 -50 10Z", h);
+    case "cresta": return P("M-46 2 Q-44 -44 0 -44 Q44 -44 46 2 Q36 -24 0 -26 Q-36 -24 -46 2Z", h, 'stroke="none" opacity=".35"') + P("M-13 -24 Q-22 -44 -20 -64 L-9 -60 L-4 -88 L6 -64 L19 -76 Q22 -46 13 -24Z", h);
+    case "afro": case "rizos": return [[-36, -18, 13], [-13, -27, 13], [13, -27, 13], [36, -18, 13]].map(([x, y, r]) => C(x, y, r, h)).join("") + (c.hair === "rizos" ? [[-26, -38, 13], [0, -44, 14], [26, -38, 13]].map(([x, y, r]) => C(x, y, r, h)).join("") : "");
+    case "bob": return P("M-51 26 Q-62 -56 0 -56 Q62 -56 51 26 Q46 8 42 -8 Q0 -18 -42 -8 Q-46 8 -51 26Z", h) + P("M-18 -30 L-20 -14 M12 -30 L12 -16", "none", `stroke="${dark(h, .25)}" stroke-width="3"`);
+    case "grenas": return P("M-52 14 L-64 -22 L-50 -34 L-52 -62 L-28 -54 L-14 -76 L2 -58 L24 -74 L30 -54 L54 -60 L50 -34 L64 -22 L52 14 L40 -14 L30 -2 L18 -22 L6 -8 L-8 -24 L-22 -6 L-32 -20Z", h);
+    case "trenzas": return P("M-49 18 Q-56 -52 0 -52 Q56 -52 49 18 Q42 -8 0 -30 Q-42 -8 -49 18Z", h) + P("M0 -51 V-32", "none", 'stroke-width="3"');
+    default: return slick;
+  }
+}
+function beard(c) {
+  const h = c.beardC || c.hairC, full = (low) => `M-47 6 Q-52 ${low - 8} 0 ${low} Q52 ${low - 8} 47 6 Q42 26 25 27 Q0 20 -25 27 Q-42 26 -47 6Z`;
+  switch (c.beard) {
+    case "tres": return P("M-44 18 Q-42 58 0 60 Q42 58 44 18 Q38 28 24 28 Q0 21 -24 28 Q-38 28 -44 18Z", h, 'stroke="none" opacity=".38"');
+    case "bigote": return P("M0 27 Q-14 18 -27 35 Q-12 42 0 35 Q12 42 27 35 Q14 18 0 27Z", h);
+    case "rizado": return P("M0 27 Q-14 20 -26 31 Q-37 36 -38 23 Q-50 42 -28 43 Q-10 44 0 35 Q10 44 28 43 Q50 42 38 23 Q37 36 26 31 Q14 20 0 27Z", h);
+    case "perilla": return P("M-15 50 Q0 57 15 50 Q17 70 0 82 Q-17 70 -15 50Z", h) + P("M0 28 Q-10 24 -20 34 Q-8 37 0 33 Q8 37 20 34 Q10 24 0 28Z", h, 'stroke-width="3"');
+    case "patillas": return both((e) => P(`M${e * 48} -2 Q${e * 56} 40 ${e * 30} 58 Q${e * 18} 44 ${e * 28} 32 Q${e * 38} 20 ${e * 48} -2Z`, h));
+    case "completa": return P(full(80), h);
+    case "larga": return P("M-47 6 Q-56 70 -26 104 L-14 98 L0 136 L14 98 L26 104 Q56 70 47 6 Q42 26 25 27 Q0 20 -25 27 Q-42 26 -47 6Z", h) + P("M-14 70 V88 M14 70 V88 M0 76 V104", "none", `stroke="${dark(h, .25)}" stroke-width="3"`);
+  }
+  return "";
+}
+function hat(c) {
+  const a = c.c1, b = c.c2;
+  switch (c.hat) {
+    case "bruja": return P("M-84 -26 Q0 -54 84 -26 Q0 -4 -84 -26Z", dark(a)) + P("M-44 -34 Q-24 -80 -4 -128 Q20 -138 42 -112 Q22 -112 24 -98 Q34 -60 46 -34 Q0 -48 -44 -34Z", dark(a)) + P("M-42 -40 Q0 -56 44 -40 L38 -58 Q0 -70 -34 -58Z", b);
+    case "gorra": return P("M-50 -22 Q-52 -68 0 -68 Q52 -68 50 -22 Q0 -36 -50 -22Z", a) + P("M-46 -24 Q0 -40 46 -24 Q56 -10 44 -8 Q0 -22 -44 -8 Q-56 -10 -46 -24Z", b) + C(0, -68, 5, b);
+    case "lana": return C(0, -80, 15, b) + P("M-48 -24 Q-50 -74 0 -74 Q50 -74 48 -24Z", a) + P("M-52 -36 H52 V-15 H-52Z", b) + P("M-32 -36 V-15 M-11 -36 V-15 M11 -36 V-15 M32 -36 V-15", "none", 'stroke-width="3"');
+    case "corona": return P("M-42 -26 L-50 -74 L-24 -52 L0 -84 L24 -52 L50 -74 L42 -26 Q0 -40 -42 -26Z", "#ffd23f") + C(0, -50, 6, "#e2503f", 'stroke-width="3"') + C(-27, -44, 4, "#3f8fd6", 'stroke-width="3"') + C(27, -44, 4, "#3f8fd6", 'stroke-width="3"');
+    case "lazo": return `<g transform="translate(26 -46) rotate(14)">${P("M0 0 Q-34 -30 -36 0 Q-34 28 0 0Z M0 0 Q34 -30 36 0 Q34 28 0 0Z", b)}${C(0, 0, 9, b)}</g>`;
+    case "hueso": return `<g transform="translate(4 -54) rotate(-16)">${P("M-34 -6 q-10 -14 -18 -4 q-10 6 0 11 q-8 8 2 13 q10 4 16 -8 h68 q6 12 16 8 q10 -5 2 -13 q10 -5 0 -11 q-8 -10 -18 4z", "#fff8dc")}</g>`;
+    case "chistera": return P("M-36 -32 L-42 -108 Q0 -120 42 -108 L36 -32Z", "#2f2945") + P("M-37 -36 Q0 -48 37 -36 L39 -56 Q0 -68 -39 -56Z", b) + P("M-70 -28 Q0 -54 70 -28 Q0 -8 -70 -28Z", "#2f2945");
+    case "navidad": return P("M-46 -24 Q-34 -92 22 -96 Q66 -92 70 -44 Q50 -64 40 -58 Q50 -40 46 -24Z", "#d8301f") + C(70, -38, 13, "#fff") + P("M-46 -14 Q-62 -16 -56 -30 Q-52 -42 -40 -38 Q0 -52 40 -38 Q52 -42 56 -30 Q62 -16 46 -14 Q0 -28 -46 -14Z", "#fff");
+  }
+  return "";
+}
+function eyes(c, look) {
+  const ball = both((e) => `<ellipse cx="${e * 17}" cy="9" rx="10" ry="12" fill="#fff" stroke-width="3"/>`) + C(-14, 10, 5, K, 'stroke="none"') + C(20, 10, 5, K, 'stroke="none"'), lash = look === "f" ? both((e) => P(`M${e * 26} 3 l${e * 8} -6 M${e * 22} -2 l${e * 5} -7`, "none", 'stroke-width="3"')) : "";
+  const mask = c.eyes === "antifaz" ? P("M-46 0 Q0 -18 46 0 L43 23 Q20 29 0 17 Q-20 29 -43 23Z", c.c2) : "", over = { redondas: both((e) => C(e * 18, 9, 17, "#ffffff33")) + P("M-2 8 Q0 4 2 8 M-35 6 L-46 2 M35 6 L46 2"), pasta: both((e) => `<rect x="${e * 19 - 17}" y="-6" width="34" height="29" rx="7" fill="#ffffff33" stroke-width="7"/>`) + P("M-3 5 H3 M-36 3 L-47 0 M36 3 L47 0", "none", 'stroke-width="6"'), sol: P("M-40 -5 H-2 Q-2 24 -20 24 Q-38 24 -40 -5Z M40 -5 H2 Q2 24 20 24 Q38 24 40 -5Z", "#1b1730") + P("M-47 -3 L-40 -5 M47 -3 L40 -5 M-2 -4 H2", "none", 'stroke-width="6"') + P("M-32 2 L-26 12 M10 2 L16 12", "none", 'stroke="#fff" stroke-width="3" opacity=".7"'), parche: P("M-46 -14 L44 -2", "none", 'stroke-width="5"') + P("M4 -7 L34 -3 Q34 24 18 24 Q4 22 4 -7Z", "#1b1730") }[c.eyes] || "";
+  return mask + ball + lash + over;
+}
+const TEDDY = C(-13, -14, 8, "#a8794f") + C(13, -14, 8, "#a8794f") + `<ellipse cy="26" rx="17" ry="20" fill="#a8794f"/>` + C(0, 0, 18, "#a8794f") + C(-6, -2, 2.5, K, 'stroke="none"') + C(6, -2, 2.5, K, 'stroke="none"') + P("M-4 7 h8");
+const BALL = (r) => C(0, 0, r, "#fff") + P(`M${-r} 0 Q0 ${-r * .6} ${r} 0 Q0 ${r * .6} ${-r} 0Z`, "#e2503f") + C(0, 0, r * .22, "#ffd23f", 'stroke-width="3"');
+const STAR = (x, y, s, fill) => P(`M${x} ${y - 16 * s} l${6 * s} ${11 * s} l${13 * s} ${2 * s} l${-9 * s} ${9 * s} l${2 * s} ${13 * s} l${-12 * s} ${-6 * s} l${-12 * s} ${6 * s} l${2 * s} ${-13 * s} l${-9 * s} ${-9 * s} l${13 * s} ${-2 * s}z`, fill, 'stroke-width="3"');
+
+/* `more.fly`: the witch on her broom. */
+function person(c, r, more = {}) {
+  const kid = isKid(r), witch = r === "witch", trog = r === "trog", F = frame(c, kid), { s, h, T, top, hem, foot, f, half, y, lx } = F, a = c.c1, b = c.c2, sk = c.skin, w = c.wear, mid = Math.max(F.w, h), hand = more.fly ? "no" : c.hand, ride = hand === "bici" || hand === "patinete";
+  const bust = (fill) => { if (!F.woman) return ""; const q = s * .37, X = s * .43, Y = y(.33); return both((e) => C(e * X, Y, q, fill, 'stroke="none"')) + both((e) => P(`M${e * (X + q * .82)} ${Y - q * .57} A${q} ${q} 0 1 ${e > 0 ? 1 : 0} ${e * (X - q * .87)} ${Y + q * .5}`)); };
+  const torso = (fill, flat) => P(`M${-s} ${top + 10} Q0 ${top - 8} ${s} ${top + 10} Q${F.ctrl} ${y(.5)} ${h} ${hem} H${-h} Q${-F.ctrl} ${y(.5)} ${-s} ${top + 10}Z`, fill) + (flat ? "" : bust(fill)), across = (u, width, color) => P(`M${-half(u) + 3} ${y(u)} H${half(u) - 3}`, "none", `stroke="${color}" stroke-width="${width}"`);
+  const belt = (u, color) => P(`M${-half(u)} ${y(u)} H${half(u)}`, "none", `stroke="${K}" stroke-width="17"`) + P(`M${-half(u)} ${y(u)} H${half(u)}`, "none", `stroke="${color}" stroke-width="9"`);
+  // arms: shoulder, elbow and hand
+  const x0 = s - 6, y0 = top + 20 * (kid ? .8 : 1), k = T / 108, hold = (e) => (ride ? [e * (30 + 8 * f), top + 52 * k + 8] : e > 0 && ["globo", "varita", "espada", "garrote"].includes(hand) ? [s + 30 * f, top - 14] : e > 0 && ["escoba", "fregona"].includes(hand) ? [mid + 40, top + 70 * k] : e > 0 && ["sarten", "movil", "cafe"].includes(hand) ? [mid + 28, top + 58 * k] : e < 0 && hand === "osito" ? [-mid - 24 * f, top + 66 * k] : [e * (mid + 16 * f), top + 82 * k]);
+  const elbow = (e, [hx, hy]) => (hy < top ? [e * (Math.abs(hx) + 8), top + 34 * k] : [e * (Math.max(s, mid) + 26 * f), top + 42 * k]);
+  const bare = w === "camiseta" || w === "vestido", ARM = { super: a, camiseta: a, cuadros: a, sudadera: a, traje: a, chandal: a, pijama: a, bata: a, peto: b, vestido: a, bruja: a, dino: a, piel: sk, tirantes: sk }[w], LEG = { super: dark(a), camiseta: "#46669f", cuadros: "#46669f", sudadera: "#4b4566", traje: a, chandal: a, pijama: a, bata: sk, peto: a, vestido: sk, bruja: "#4b4566", dino: a, piel: sk, tirantes: "#46669f" }[w], SHOE = { super: b, traje: "#2f2945", bata: b, pijama: b, bruja: "#2f2945", dino: a, piel: sk }[w] || (b === LEG ? "#fff" : b);
+  const arm = (e) => { const [hx, hy] = hold(e), [ex, ey] = elbow(e, [hx, hy]), sx = e * x0, all = `M${sx} ${y0} Q${ex} ${ey} ${hx} ${hy}`, m1 = [(sx + ex) / 2, (y0 + ey) / 2], m2 = [(ex + hx) / 2, (ey + hy) / 2]; return (bare ? limb(all, F.a * .8, sk) + limb(`M${sx} ${y0} Q${m1[0]} ${m1[1]} ${(m1[0] + m2[0]) / 2} ${(m1[1] + m2[1]) / 2}`, F.a + 2, ARM) : limb(all, F.a, ARM)) + (w === "chandal" ? P(all, "none", `stroke="${b}" stroke-width="4"`) : ""); };
+  const palm = (e) => { const [hx, hy] = hold(e); return C(hx, hy, Math.max(10, F.a * .36 + 5), sk); };
+  const legs = both((e) => limb(`M${e * lx} ${hem - 6} V${foot}`, F.l, LEG) + (w === "chandal" ? P(`M${e * (lx + F.l * .28)} ${hem} V${foot - 2}`, "none", `stroke="${b}" stroke-width="4"`) : "")) + both((e) => P(`M${e * (lx - F.l * .5 - 3)} ${foot - 2} h${e * (F.l + 16)} q${e * 5} 18 ${e * -8} 18 h${e * -(F.l + 9)}z`, SHOE));
+  const vee = F.woman ? .24 : .5; let back = "", front = "", low = top + T + F.L * .8;
+  if (w === "super") { back = P(`M${-s + 6} ${top + 2} Q${-s - 54 * f} ${top + 68 * k} ${-s - 34 * f} ${foot - 22} Q${-s / 2} ${foot - 40} 0 ${foot - 28} Q${s / 2} ${foot - 40} ${s + 34 * f} ${foot - 22} Q${s + 54 * f} ${top + 68 * k} ${s - 6} ${top + 2}Z`, b); front = torso(a) + belt(.88, "#ffd23f") + STAR(0, y(.42), .95 * f, "#fff"); }
+  if (w === "camiseta") front = torso(a) + (kid ? [.25, .5, .75].map((u) => across(u, 7, light(a, .75))).join("") : C(0, y(.42), 17, b) + P(`M-8 ${y(.42)} l6 7 l11 -13`));
+  if (w === "cuadros") front = torso(a) + [.25, .5, .75].map((u) => across(u, 4, b)).join("") + both((e) => P(`M${e * s * .5} ${y(.03)} L${e * h * .55} ${hem - 3}`, "none", `stroke="${b}" stroke-width="4"`)) + P(`M0 ${top + 4} V${hem}`, "none", 'stroke-width="3"') + both((e) => P(`M0 ${top + 6} l${e * 20} -8 l${e * -2} 20z`, a));
+  if (w === "sudadera") { back = `<ellipse cy="${top + 4}" rx="${s * .8}" ry="20" fill="${dark(a, .2)}"/>`; front = torso(a) + P(`M${-half(.7) * .55} ${y(.58)} H${half(.7) * .55} L${half(.8) * .75} ${y(.86)} H${-half(.8) * .75}Z`, dark(a, .12)) + P(`M-10 ${top + 6} V${y(.32)} M10 ${top + 6} V${y(.38)}`, "none", 'stroke="#fff"'); }
+  if (w === "traje") front = torso(a) + P(`M-22 ${top + 2} L0 ${y(.62)} L22 ${top + 2}Z`, "#fff") + P(`M-6 ${top + 4} h12 l-3 9 l6 ${T * .34} l-9 10 l-9 -10 l6 ${-T * .34}z`, b, 'stroke-width="3"') + both((e) => P(`M${e * 22} ${top + 2} L0 ${y(.62)} L${e * 34} ${y(.24)}Z`, dark(a, .18))) + P(`M0 ${y(.62)} V${hem}`) + C(8, y(.78), 3, "#fff", 'stroke="none"');
+  if (w === "chandal") front = torso(a) + P(`M0 ${top + 4} V${hem - 8}`, "none", 'stroke="#fff" stroke-width="4"') + across(.95, 8, b) + P(`M-20 ${top + 4} Q0 ${top + 16} 20 ${top + 4}`, "none", `stroke="${b}" stroke-width="9"`);
+  if (w === "pijama") front = torso(a) + [-.6, -.3, .3, .6].map((e) => P(`M${s * e} ${top + 12} L${h * e} ${hem - 4}`, "none", `stroke="${light(a, .6)}" stroke-width="5"`)).join("") + P(`M0 ${top + 4} V${hem}`, "none", 'stroke-width="3"') + [.25, .5, .75].map((u) => C(0, y(u), 4.5, b, 'stroke-width="3"')).join("");
+  if (w === "peto") front = torso(b) + [.12, .28].map((u) => across(u, 6, light(b, .7))).join("") + P(`M${-half(.42) * .62} ${y(.34)} H${half(.42) * .62} L${half(.6)} ${y(.62)} L${h} ${hem} H${-h} L${-half(.6)} ${y(.62)}Z`, a) + both((e) => P(`M${e * s * .52} ${top + 6} L${e * half(.42) * .5} ${y(.36)}`, "none", `stroke-width="${15 * f}"`) + P(`M${e * s * .52} ${top + 6} L${e * half(.42) * .5} ${y(.36)}`, "none", `stroke="${a}" stroke-width="${8 * f}"`) + C(e * half(.42) * .5, y(.4), 5 * f, "#ffd23f", 'stroke-width="3"')) + P(`M-12 ${y(.52)} h24 v${10 * f} q-12 10 -24 0z`, dark(a, .15), 'stroke-width="3"');
+  const skirt = (to, wide, fill, ragged) => { const x = half(.55), Y = y(.55), n = ragged ? 5 : 0; let edge = ""; if (n) for (let i = 0; i < n; i++) edge += ` q${-wide / n} -16 ${-2 * wide / n} 0`; else edge = ` Q0 ${to + 14} ${-wide} ${to}`; return P(`M${x} ${Y} Q${x + 8} ${(Y + to) / 2} ${wide} ${to}${edge} Q${-x - 8} ${(Y + to) / 2} ${-x} ${Y}Z`, fill); };
+  if (w === "vestido") front = skirt(hem + F.L * .35, mid + 26 * f, a) + torso(a) + P(`M${-half(.62) + 2} ${y(.62)} L${-h} ${hem + 2} H${h} L${half(.62) - 2} ${y(.62)}Z`, a, 'stroke="none"') + belt(.58, b) + both((e) => C(e * mid * .5, hem + F.L * .1, 5, light(a, .6), 'stroke="none"')) + C(0, hem + F.L * .15, 5, light(a, .6), 'stroke="none"');
+  if (w === "bruja") front = skirt(low + 6, mid + 36 * f, a, true) + torso(a) + P(`M${-half(.62) + 2} ${y(.62)} L${-h - 1} ${hem + 3} H${h + 1} L${half(.62) - 2} ${y(.62)}Z`, a, 'stroke="none"') + belt(.62, b) + P(`M-7 ${y(.62) - 8} h14 v16 h-14z`, "#ffd23f", 'stroke-width="3"');
+  if (w === "bata") front = P(`M${-s} ${top + 10} Q0 ${top - 8} ${s} ${top + 10} Q${F.ctrl} ${y(.5)} ${h + 8} ${low} H${-h - 8} Q${-F.ctrl} ${y(.5)} ${-s} ${top + 10}Z`, a) + bust(a) + P(`M-24 ${top + 3} L0 ${y(vee)} L24 ${top + 3}Z`, light(sk, .1)) + both((e) => P(`M${e * 25} ${top + 3} L0 ${y(vee)}`, "none", `stroke-width="14"`) + P(`M${e * 25} ${top + 3} L0 ${y(vee)}`, "none", `stroke="${light(a, .45)}" stroke-width="8"`)) + P(`M0 ${y(.6)} V${low}`) + belt(.64, b) + P(`M6 ${y(.66)} q12 10 8 26 M4 ${y(.66)} q-2 14 -10 22`, "none", `stroke="${b}" stroke-width="6"`);
+  const vest = (from, right, low2) => { const us = (a0) => [0, .25, .5, .75, 1].map((q) => a0 + (1 - a0) * q); return us(right).map((u) => `${half(u)} ${y(u)}`).join(" L") + low2 + us(from).reverse().map((u) => ` L${-half(u)} ${y(u)}`).join(""); };
+  if (w === "piel") { const u0 = F.woman ? .1 : .3, z = h + 12 * f, to = hem + F.L * .35, n = 5; let edge = ` L${z} ${to}`; for (let i = 1; i <= n; i++) edge += ` L${z - (2 * i - 1) * z / n} ${to - 15 * f} L${z - 2 * i * z / n} ${to}`; const spot = (u, e, q) => `<ellipse cx="${half(u) * e}" cy="${y(u)}" rx="${8 * q * f}" ry="${6 * q * f}" fill="${b}" stroke="none"/>`; front = torso(sk, true) + P(`M${s * .3} ${top + 1} L${vest(u0, 0, edge)}Z`, a) + bust(a) + spot(.36, .66, 1) + spot(.55, -.5, 1.1) + spot(.7, .3, 1) + spot(.86, -.3, .9) + spot(.95, .7, 1) + belt(.8, dark(b, .2)); }
+  if (w === "tirantes") front = torso(sk, true) + P(`M${s * .34} ${top + 2} L${s * .66} ${top + 3} Q${s * .6} ${y(.14)} ${vest(.16, .16, "")} Q${-s * .6} ${y(.14)} ${-s * .66} ${top + 3} L${-s * .34} ${top + 2} Q0 ${y(F.woman ? .2 : .36)} ${s * .34} ${top + 2}Z`, a) + bust(a) + P(`M${s * .1} ${y(.62)} q12 -8 18 2 q8 10 -4 14 q-16 4 -14 -16z`, b, 'stroke="none"');
+  if (w === "dino") { back = P(`M${mid - 10} ${hem - 20} Q${mid + 60 * f} ${hem + 10} ${mid + 74 * f} ${foot - 4} Q${mid + 10} ${foot + 4} 0 ${hem + 10}Z`, a) + [0, 1, 2].map((i) => P(`M${mid + (12 + i * 19) * f} ${hem - 14 + i * 15} l${16 * f} -10 l${1 * f} 22z`, b)).join(""); front = torso(a) + `<ellipse cy="${y(.58)}" rx="${half(.58) * .62}" ry="${T * .34}" fill="${light(b, .35)}" stroke-width="3"/>` + P(`M${-half(.5) * .5} ${y(.5)} H${half(.5) * .5} M${-half(.7) * .5} ${y(.7)} H${half(.7) * .5}`, "none", 'stroke-width="2.500" opacity=".5"'); }
+  // things in the hands
+  const [hx, hy] = hold(1), [ox, oy] = hold(-1); let behind = "", held = "";
+  if (hand === "escoba") behind = P(`M${hx} ${top - 26} V${foot - 40}`, "none", 'stroke-width="13"') + P(`M${hx} ${top - 26} V${foot - 40}`, "none", 'stroke="#a5713d" stroke-width="6"') + P(`M${hx - 12} ${foot - 46} h24 l14 58 h-52z`, "#e8b84a") + P(`M${hx - 5} ${foot - 30} l-4 40 M${hx + 5} ${foot - 30} l4 40`, "none", 'stroke-width="3"');
+  if (hand === "fregona") behind = P(`M${hx} ${top - 26} V${foot - 30}`, "none", 'stroke-width="13"') + P(`M${hx} ${top - 26} V${foot - 30}`, "none", 'stroke="#3f8fd6" stroke-width="6"') + P(`M${hx - 10} ${foot - 34} h20 q18 24 14 46 q-8 6 -12 -2 q-6 8 -12 0 q-6 8 -12 0 q-4 8 -12 2 q-4 -22 14 -46z`, "#fff");
+  if (hand === "sarten") held = P(`M${hx} ${hy + 4} V${hy - 34}`, "none", 'stroke-width="15"') + P(`M${hx} ${hy + 4} V${hy - 34}`, "none", 'stroke="#e2503f" stroke-width="7"') + C(hx, hy - 60, 28, "#4b4566") + C(hx, hy - 60, 19, "#35304a", 'stroke-width="3"') + `<ellipse cx="${hx}" cy="${hy - 60}" rx="13" ry="11" fill="#fff" stroke="none"/>` + C(hx + 1, hy - 60, 5.5, "#ffb52e", 'stroke="none"');
+  if (hand === "movil") held = `<rect x="${hx - 12}" y="${hy - 42}" width="25" height="44" rx="5" fill="#2f2945"/><rect x="${hx - 7}" y="${hy - 36}" width="15" height="29" rx="2" fill="#8fe0ff" stroke="none"/>`;
+  if (hand === "cafe") held = P(`M${hx + 15} ${hy - 26} q18 -2 14 14 q-2 10 -16 8`) + P(`M${hx - 15} ${hy - 32} h30 v24 q0 10 -10 10 h-10 q-10 0 -10 -10z`, "#fff") + P(`M${hx - 5} ${hy - 40} q-6 -8 0 -16 M${hx + 7} ${hy - 40} q-6 -8 0 -16`, "none", 'stroke="#fff"');
+  if (hand === "varita") held = P(`M${hx - 3} ${hy + 10} L${hx + 14} ${hy - 44}`, "none", 'stroke-width="12"') + P(`M${hx - 3} ${hy + 10} L${hx + 14} ${hy - 44}`, "none", 'stroke="#8f5a34" stroke-width="5"') + STAR(hx + 17, hy - 56, 1.1, "#ffd23f");
+  if (hand === "garrote") held = P(`M${hx - 7} ${hy + 18} L${hx - 14} ${hy - 54} Q${hx - 8} ${hy - 88} ${hx + 14} ${hy - 86} Q${hx + 38} ${hy - 80} ${hx + 30} ${hy - 48} L${hx + 8} ${hy + 18}Z`, "#a5713d") + P(`M${hx + 2} ${hy - 62} a7 7 0 1 1 7 8 M${hx + 2} ${hy - 30} l3 14`, "none", 'stroke-width="3"');
+  if (hand === "globo") behind = P(`M${hx} ${hy} Q${hx + 16} ${hy - 50} ${hx + 6} ${hy - 88}`, "none", 'stroke-width="3"') + `<ellipse cx="${hx + 6}" cy="${hy - 118}" rx="30" ry="35" fill="${b}"/>` + P(`M${hx - 8} ${hy - 134} q6 -8 13 -8`, "none", 'stroke="#fff"');
+  if (hand === "espada") held = P(`M${hx - 6} ${hy - 14} L${hx + 6} ${hy - 88} L${hx + 18} ${hy - 14}Z`, "#c98f5a") + P(`M${hx - 14} ${hy - 13} H${hx + 26}`, "none", 'stroke-width="13"') + P(`M${hx - 14} ${hy - 13} H${hx + 26}`, "none", 'stroke="#8f5a34" stroke-width="6"');
+  if (hand === "osito") held = `<g transform="translate(${ox - 4} ${oy + 18}) scale(.9)">${TEDDY}</g>`;
+  if (hand === "pelota") held = `<g transform="translate(${mid + 34} ${foot - 8})">${BALL(24)}</g>`;
+  if (ride) { const g = foot + 16, bar = hy, R = hand === "bici" ? 34 : 13; held = (hand === "bici" ? both((e) => C(e * 40, g - 11, 11, "#3b3550") + C(e * 40, g - 11, 4, "#ffcf4a", 'stroke="none"')) : P(`M-20 ${g - 12} H20`, "none", 'stroke-width="17"') + P(`M-20 ${g - 12} H20`, "none", `stroke="${b}" stroke-width="9"`)) + limb(`M0 ${bar} V${g - R - 4}`, 8, "#e2503f") + (hand === "bici" ? limb(`M-15 ${g - R} V${g - R * 1.7} Q0 ${g - R * 2.3} 15 ${g - R * 1.7} V${g - R}`, 6, "#e2503f") : "") + `<ellipse cy="${g - R}" rx="${R * .42}" ry="${R}" fill="#3b3550"/><ellipse cy="${g - R}" rx="${R * .16}" ry="${R * .5}" fill="#ffcf4a" stroke-width="3"/>` + limb(`M${ox - 8} ${bar} H${hx + 8}`, 8, "#e2503f") + (hand === "bici" ? C(0, bar, 9, "#ffe14d", 'stroke-width="3"') : ""); }
+  // the head
+  const covered = !["no", "lazo", "hueso"].includes(c.hat), clip = (t) => (covered && t ? `<g clip-path="url(#underhat)">${t}</g>` : t), has = (m) => c.marks.includes(m), tache = ["bigote", "rizado", "perilla"].includes(c.beard), furry = ["completa", "larga"].includes(c.beard);
+  const mouth = witch ? P("M-14 40 Q2 56 18 38Z", "#b3263f") : kid || furry ? P(`M-15 ${furry ? 40 : 34} Q0 ${furry ? 58 : 55} 17 ${furry ? 40 : 34}Z`, "#a33447") : trog ? P("M-17 42 Q0 34 18 41 Q0 58 -17 42Z", "#a33447") : F.woman ? P("M-14 39 Q-5 35 1 38 Q7 35 16 37 Q2 55 -14 39Z", "#c8324f", 'stroke-width="3"') : tache ? P("M-10 46 Q0 52 12 45") : P("M-16 41 Q0 51 18 37");
+  const ear = both((e) => C(e * 46, 15, 10, sk) + (has("pendientes") ? C(e * 49, 30, 6, "#ffd23f", 'stroke-width="3"') : ""));
+  const face = ear + P("M-46 4 Q-46 -44 0 -44 Q46 -44 46 4 Q46 60 0 62 Q-46 60 -46 4Z", sk) + (has("coloretes") ? both((e) => C(e * 31, 30, 8, "#f0685f", 'stroke="none" opacity=".5"')) : "") + (has("pecas") ? both((e) => [[24, 25], [32, 23], [29, 31]].map(([x, Y]) => C(e * x, Y, 2.5, dark(sk, .35), 'stroke="none"')).join("")) : "") + (tache ? mouth + beard(c) : beard(c) + mouth) + (has("verruga") ? C(28, 33, 5, dark(sk, .22), 'stroke-width="3"') + P("M31 29 l4 -6", "none", 'stroke-width="2"') : "") + clip(hairFront(c)) + eyes(c, c.sex) + (witch ? P("M-30 -8 L-8 0 M30 -8 L8 0", "none", 'stroke-width="5"') : trog ? P("M-34 -8 Q-18 -15 0 -3 Q18 -15 34 -8", "none", `stroke="${K}" stroke-width="12"`) + P("M-34 -8 Q-18 -15 0 -3 Q18 -15 34 -8", "none", `stroke="${c.hairC}" stroke-width="6"`) : "") + hat(c);
+  const broom = more.fly ? P("M-150 172 H130", "none", 'stroke-width="14"') + P("M-150 172 H130", "none", 'stroke="#a5713d" stroke-width="7"') + P("M-150 160 L-232 136 Q-218 172 -232 208 L-150 184Z", "#e8b84a") + P("M-222 158 L-160 168 M-222 186 L-160 176", "none", 'stroke-width="3"') : "";
+  const neck = P(`M-13 50 V${top + 12} H13 V50Z`, sk);
+  return `<g ${LINE}>${broom}${back}${clip(hairBack(c))}${behind}${legs}${arm(-1)}${arm(1)}${neck}${front}${ride ? held : ""}${palm(-1)}${ride ? "" : held}${palm(1)}${face}</g>`;
+}
+function dog(c) {
+  const f = c.fur, dk = dark(f, .28), li = light(f, .4), pale = f === "#ffffff" ? "#e9e3f2" : li, spot = mix(f, f === "#33313d" ? "#ffffff" : "#33251f", .72), a = c.c1, b = c.c2, fat = { delgado: -13, normal: 0, fit: -5, fuerte: 4, gordito: 13, barriga: 18, alto: -6 }[c.body], leg = { delgado: 13, fuerte: 27, gordito: 23, barriga: 17, fit: 20 }[c.body] || 19, up = c.body === "alto" ? -14 : 0, B = 148 + fat;
+  const L = (x, col) => limb(`M${x} 122 V174`, leg, col), body = P(`M-46 92 Q-40 ${66 - Math.max(0, fat) * .4} 20 70 Q88 ${64 - Math.max(0, fat) * .6} ${94 + Math.max(0, fat) * .4} 104 Q96 ${B - 2} 60 ${B} H-20 Q-50 ${B - 2} -46 92Z`, c.dogwear === "jersey" ? a : f);
+  const wear = c.dogwear === "jersey" ? [4, 32, 60].map((x) => P(`M${x} ${74 - Math.max(0, fat) * .4} V${B - 5}`, "none", `stroke="${b}" stroke-width="9"`)).join("") : c.dogwear === "capa" ? P(`M-24 74 Q40 40 122 82 Q104 104 112 ${B - 8} Q50 ${B - 26} 4 118Z`, a) : "";
+  const ears = { caidas: P("M-94 14 Q-122 34 -112 78 Q-94 86 -84 62Z M20 14 Q50 30 42 78 Q24 88 12 62Z", dk), punta: P("M-86 14 L-96 -58 L-46 -18Z M12 14 L22 -58 L-28 -18Z", f) + P("M-79 -2 L-85 -36 L-60 -15Z M5 -2 L11 -36 L-14 -15Z", "#ef9aa6", 'stroke-width="3"'), dobladas: P("M-88 12 Q-96 -34 -66 -34 L-46 -18Z M14 12 Q22 -34 -8 -34 L-28 -18Z", f) + P("M-90 -20 Q-112 -6 -98 16 L-62 -26Z M16 -20 Q38 -6 24 16 L-12 -26Z", dk), rizadas: [[-94, 22], [-104, 44], [-98, 66], [20, 22], [30, 44], [24, 66]].map(([x, y]) => C(x, y, 17, dk)).join("") }[c.ears];
+  const spots = c.coat === "manchas" ? (c.dogwear === "jersey" || c.dogwear === "capa" ? "" : P("M20 76 q22 -6 26 14 q-8 18 -24 8 q-14 -10 -2 -22z M58 112 q18 -4 18 12 q-8 14 -20 4z", spot, 'stroke="none"')) : "", face = c.coat === "ojo" ? P("M-22 -14 Q14 -14 12 24 Q8 44 -16 44 Q-38 36 -34 10z", spot, 'stroke="none"') : c.coat === "mascara" ? P("M-88 24 Q-84 -16 -44 -16 L-37 4 L-30 -16 Q12 -16 14 24 Q8 44 -16 44 H-58 Q-82 44 -88 24z", spot, 'stroke="none"') : c.coat === "manchas" ? P("M-74 -8 q18 -10 26 0 q-2 14 -18 14 q-14 -2 -8 -14z", spot, 'stroke="none"') : "";
+  const has = (m) => c.marks.includes(m), toy = { hueso: `<g transform="translate(-37 72)">${P("M-24 -5 q-14 -10 -18 2 q-6 4 0 8 q4 12 18 2 h48 q14 10 18 -2 q6 -4 0 -8 q-4 -12 -18 -2z", "#fff8dc")}</g>`, pelota: `<g transform="translate(-92 160)">${BALL(22)}</g>`, osito: `<g transform="translate(-98 142) scale(.85)">${TEDDY}</g>`, correa: P("M0 88 Q60 40 74 84 Q86 130 140 178", "none", `stroke="${b}" stroke-width="6"`) }[c.hand] || "";
+  return `<g ${LINE} transform="translate(-12 0)">${limb("M78 96 Q124 74 112 34", 15, f)}<g>${L(-28, f)}${L(4, dk)}${L(48, dk)}${L(76, f)}</g>${body}${spots}${wear}<g transform="translate(0 ${up})">${c.ears === "caidas" || c.ears === "rizadas" ? "" : ears}${P("M-92 32 Q-92 -20 -37 -20 Q18 -20 18 32 Q18 86 -37 88 Q-92 86 -92 32Z", f)}${face}${c.ears === "caidas" || c.ears === "rizadas" ? ears : ""}<ellipse cx="-37" cy="58" rx="33" ry="24" fill="${pale}"/>${has("coloretes") ? C(-76, 50, 8, "#f0685f", 'stroke="none" opacity=".5"') + C(2, 50, 8, "#f0685f", 'stroke="none" opacity=".5"') : ""}${has("pecas") ? [[-58, 54], [-52, 62], [-16, 54], [-22, 62]].map(([x, y]) => C(x, y, 2.5, K, 'stroke="none"')).join("") : ""}<g transform="translate(-37 14)">${eyes(c, "")}</g><ellipse cx="-37" cy="46" rx="12" ry="8" fill="#15131c"/>${P("M-37 54 V62 M-54 62 Q-37 74 -20 62")}${c.hand === "hueso" ? "" : P("M-42 67 q-2 24 9 24 q10 0 7 -25z", "#ef7d8e")}${c.dogwear === "panuelo" ? P("M-72 86 Q-36 106 2 84 L-30 130Z", a) + C(-34, 108, 4, b, 'stroke="none"') + C(-48, 98, 4, b, 'stroke="none"') + C(-20, 98, 4, b, 'stroke="none"') : P("M-70 88 Q-36 104 0 86", "none", `stroke-width="17"`) + P("M-70 88 Q-36 104 0 86", "none", `stroke="${c.dogwear === "collar" ? a : b}" stroke-width="9"`) + C(-34, 106, 9, "#ffcf4a")}<g transform="translate(-37 22)">${hat(c)}</g></g>${toy}</g>`;
+}
+const draw = (c, r, more) => (isKid(r) && c.sex === "dog" ? dog(c) : person(c, r, more));
+/* The character with its feet at x, y and its own size. */
+const stand = (c, r, x, y, k = 1, more) => { const z = sizeOf(c, r) * k; return `<g transform="translate(${x} ${y - feetOf(c, r) * z}) scale(${z})">${draw(c, r, more)}</g>`; };
+const HEAD = "-105 -140 210 230", dogHead = "-155 -120 210 230";
+
+/* the screen */
+let who = "hero", cat = "quien", undo = null, onChange = () => {};
+const title = (r) => tr(TITLE[r] || { m: "Niño", f: "Niña", dog: "Perro" }[people[r].sex]);
+const esc = (t) => t.replace(/[&<>"]/g, (x) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[x]);
+function catsOf(r) { const dg = isDog(r), l = [["pelo", dg ? "Pelaje" : "Pelo y piel"], ["barba", "Barba"], ["cuerpo", "Cuerpo"], ["ropa", "Ropa"], ["otros", "Otros"]].filter(([id]) => !(dg && id === "barba")); return [["quien", "Quién es"], ...l]; }
+function slots() {
+  $("#slots").innerHTML = lineup().map((r) => { const c = people[r], on = who === r ? " on" : ""; return `<button class="slot${on}${c.on ? "" : " off"}" data-who="${r}" aria-pressed="${who === r}">${c.on ? `<svg viewBox="${isDog(r) ? dogHead : HEAD}" aria-hidden="true">${draw(c, r)}</svg>` : '<i class="plus" style="font-style:normal">+</i>'}<span><b>${c.on ? esc(c.name.trim()) || title(r) : tr("Añadir")}</b>${c.on && c.name.trim() ? title(r) : c.on ? tr("Sin nombre") : tr("Opcional")}</span></button>`; }).join("");
+}
+const things = (key, list, box, cols) => `<div class="things"${cols ? ` style="grid-template-columns:repeat(${cols},1fr)"` : ""}>${list.map(([id, n, nf]) => { const c = people[who], many = key === "marks", on = many ? c.marks.includes(id) : c[key] === id, t = key === "sex" ? setSex({ ...c }, id) : { ...c, [key]: many ? [...new Set([...c.marks, id])] : id }; return `<button class="th${on ? " on" : ""}" data-k="${key}" data-v="${id}" aria-pressed="${on}"><svg viewBox="${typeof box === "function" ? box(t) : box}" aria-hidden="true">${draw(t, who)}</svg><span>${tr((key !== "sex" && c.sex === "f" && nf) || n)}</span></button>`; }).join("")}</div>`;
+/* Man or woman, witch or troglodyte: two whole characters to choose from. */
+const swap = () => `<div class="things" style="grid-template-columns:repeat(2,1fr)">${[["hero", "Hombre: héroe"], ["heroine", "Mujer: heroína"], ["witch", "Mujer: bruja"], ["trog", "Hombre: troglodita"]].filter(([r]) => r === who || r === PAIR[who]).map(([r, n]) => `<button class="th${r === who ? " on" : ""}" data-swap="${r}" aria-pressed="${r === who}"><svg viewBox="-140 -140 280 410" aria-hidden="true">${stand(people[r], r, 0, 262, .95)}</svg><span>${tr(n)}</span></button>`).join("")}</div>`;
+const POWERS = [["push", "Empujar", "Bloquea una puerta con un mueble."], ["slide", "Deslizarse", "Pega un acelerón en calcetines."]];
+const powers = () => POWERS.map(([id, n, t]) => `<button class="power${people[who].power === id ? " on" : ""}" data-k="power" data-v="${id}" aria-pressed="${people[who].power === id}"><b>${tr(n)}</b>${tr(t)}</button>`).join("");
+/* The player's own families. They are only in the browser: none comes with the game. */
+const MOST = 6, copy = (p) => clean(JSON.parse(JSON.stringify(p))), same = (a, b) => JSON.stringify(clean(a)) === JSON.stringify(clean(b));
+const adults = (p) => [p.hero.on ? "hero" : "heroine", p.witch.on ? "witch" : "trog"], nameOf = (p) => adults(p).map((r) => p[r].name.trim() || tr(TITLE[r])).join(` ${tr("y")} `);
+/* Where to save these people: over the saved family with the same names, or in a new place. */
+const place = () => { const named = adults(people).some((r) => people[r].name.trim()), i = named ? families.findIndex((f) => nameOf(f) === nameOf(people)) : -1; return i < 0 ? families.length : i; };
+function shelf() {
+  const done = families.some((f) => same(f, people)), at = place(), full = at >= MOST;
+  return `<div class="fams"><b>${tr("Mis familias:")}</b>${families.map((f, i) => `<span><button data-fam="${i}" aria-pressed="${same(f, people)}">${esc(nameOf(f))}</button><button data-del="${i}" aria-label="${tr("Borrar")}: ${esc(nameOf(f))}">✕</button></span>`).join("")}<button data-keep="${at}"${done || full ? " disabled" : ""}>${done ? tr("✓ Guardada") : full ? tr("Borra una para guardar otra") : at < families.length ? tr("💾 Guardar los cambios") : tr("💾 Guardar esta familia")}</button>${undo ? `<button data-undo="1">${tr("↶ Deshacer")}</button>` : ""}</div>`;
+}
+/* What a child does in the house depends on the toy. */
+const howOf = (c) => (c.sex === "dog" ? "lead" : { osito: "ride", bici: "bump", patinete: "bump" }[c.hand] || "hug");
+const DOES = { hug: "Corre a abrazarte y te frena. Se cansa pronto.", ride: "Gatea por debajo de las mesas y se te sube a caballito.", bump: "Toca el timbre y se lanza contra ti a toda velocidad.", lead: "Sigue tu rastro y te enreda con la correa. Se para a oler los cafés." };
+const years = (n) => tr(n === 1 ? "1 año" : `${n} años`);
+const TALE = { witch: "La bruja aparece con una lista de tareas: platos, basura, cena y deberes.", trog: "El troglodita no encuentra nada y lo pide todo: la cena, la ropa, el móvil…" };
+const colours = (key, list, same) => `<div class="sws">${same ? `<button class="sw same${people[who][key] ? "" : " on"}" data-k="${key}" data-v="" aria-pressed="${!people[who][key]}">${tr(same)}</button>` : ""}${list.map((h, i) => `<button class="sw${people[who][key] === h ? " on" : ""}" style="background:${h}" data-k="${key}" data-v="${h}" aria-label="${tr(`Color ${i + 1}`)}" aria-pressed="${people[who][key] === h}"></button>`).join("")}</div>`;
+const row = (t, body) => `<div class="row"><h3>${tr(t)}</h3>${body}</div>`, line = (t, body) => `<div class="line"><h3>${tr(t)}</h3>${body}</div>`;
+function panel() {
+  const c = people[who], dg = isDog(who), whole = (t) => { const F = feetOf(t, who); return dg ? "-160 -60 300 250" : `-140 -80 280 ${F + 90}`; }, trunk = (t) => (dg ? "-160 -60 300 250" : `-125 -52 250 ${feetOf(t, who) + 58}`), head = dg ? dogHead : HEAD, cats = catsOf(who);
+  if (!cats.some(([id]) => id === cat)) cat = "pelo";
+  $("#cats").innerHTML = cats.map(([id, n]) => `<button class="cat${id === cat ? " on" : ""}" data-cat="${id}" aria-pressed="${id === cat}">${tr(n)}</button>`).join("");
+  $("#opts").innerHTML = {
+    quien: () => !isKid(who) ? `<div class="pair"><div class="tall">${row(who === "hero" || who === "heroine" ? "¿Quién escapa?" : "¿Quién persigue?", swap())}</div><div>${who === "hero" || who === "heroine" ? row("Su poder", powers()) : row("Su historia", `<div class="tale">${tr(TALE[foeNow()])}</div>`)}</div></div>` + shelf()
+      : `<div class="tall">` + row("¿Quién es?", things("sex", [["m", "Niño"], ["f", "Niña"], ["dog", "Perro"]], (t) => (t.sex === "dog" ? "-160 -60 300 250" : "-140 -80 280 280"), 4)) + "</div>" + row("Edad", `<input type="range" id="age" min="1" max="12" value="${c.age}" aria-label="${tr("Edad")}"><span id="ageT">${years(c.age)}</span>`) + `<div class="tale"><b>${tr("En la casa")}</b>${tr(DOES[howOf(c)])}${dg ? "" : " " + tr("Cambia con el juguete.")}</div>`,
+    pelo: () => (dg ? row("Orejas", things("ears", EARS, head)) + row("Manchas", things("coat", COAT, whole)) + row("Color", colours("fur", FURS)) : row("Peinado", things("hair", HAIR, "-105 -100 210 210", 8)) + `<div style="display:flex;gap:0;flex-direction:column">${line("Color", colours("hairC", HAIRS))}${line("Piel", colours("skin", who === "witch" ? [...SKINS, ...ODD] : SKINS))}</div>`),
+    barba: () => row("Barba", things("beard", BEARD, "-80 -60 160 200", 8)) + row("Color de la barba", colours("beardC", HAIRS, "Como el pelo")),
+    cuerpo: () => `<div class="tall">${row("Cuerpo", things("body", BODY, whole))}</div>`,
+    ropa: () => row("Ropa", things("wear", WEAR, trunk, 7)) + line("Color", colours("c1", DYES)) + line("Detalles", colours("c2", DYES)),
+    otros: () => line("Sombrero", things("hat", HAT, head, 9)) + line("Gafas", things("eyes", EYES, dg ? "-120 -30 160 110" : "-80 -50 160 115")) + line("Cara", things("marks", dg ? MARKS.slice(0, 2) : MARKS, dg ? "-120 -10 160 110" : "-80 -38 160 115")) + line(isKid(who) ? "Juguete" : "En la mano", things("hand", toysOf(who), dg ? whole : (t) => `-140 -110 280 ${feetOf(t, who) + 120}`)),
+  }[cat]();
+  if (dg && cat === "ropa") $("#opts").innerHTML = `<div class="tall">${row("Ropa", things("dogwear", DOGWEAR, whole, 4))}</div>` + line("Color", colours("c1", DYES)) + line("Detalles", colours("c2", DYES));
+}
+function view() { const c = people[who]; $("#view").innerHTML = `<ellipse cx="0" cy="244" rx="120" ry="16" fill="#0004"/>` + stand(c, who, 0, 246, feetOf(c, who) > 262 ? .92 : 1); }
+function paint() {
+  const c = people[who], f = document.activeElement, was = f && f.dataset && (f.dataset.k ? `[data-k="${f.dataset.k}"][data-v="${f.dataset.v}"]` : f.dataset.cat ? `[data-cat="${f.dataset.cat}"]` : f.dataset.swap ? `[data-swap="${f.dataset.swap}"]` : f.dataset.who ? `[data-who="${f.dataset.who}"]` : "");
+  slots(); $("#left").hidden = $("#right").hidden = !c.on; $("#add").hidden = c.on; $("#drop").hidden = !isKid(who);
+  if (c.on) { view(); panel(); if ($("#nm").value !== c.name) $("#nm").value = c.name; $("#nm").placeholder = tr({ hero: "Nombre del héroe", heroine: "Nombre de la heroína", witch: "Nombre de la bruja", trog: "Nombre del troglodita" }[who] || "Nombre"); }
+  if (was && $(was)) $(was).focus({ preventScroll: true });
+}
+function setSex(c, sex) {
+  const was = c.sex; c.sex = sex; if (sex === "f" && ["corto", "punta"].includes(c.hair)) c.hair = c.hair === "corto" ? "trenzas" : "coleta"; if (sex === "m" && was === "f" && ["trenzas", "coleta"].includes(c.hair)) c.hair = c.hair === "trenzas" ? "corto" : "punta";
+  if (!(sex === "dog" ? DOGTOY : TOY).some(([id]) => id === c.hand)) c.hand = "no";
+  if (sex === "dog" && was !== "dog") c.marks = [];
+  return c;
+}
+function random(r) {
+  const c = people[r], any = (l) => l[Math.floor(Math.random() * l.length)], id = (l) => any(l)[0], some = (l, p) => (Math.random() < p ? id(l.slice(1)) : l[0][0]);
+  Object.assign(c, { hair: id(HAIR), hairC: any(HAIRS), skin: any(r === "witch" ? [...SKINS, ...ODD] : SKINS), beard: some(BEARD, r === "hero" ? .6 : r === "trog" ? .85 : .08), beardC: "", body: id(BODY), wear: Math.random() < .6 && { witch: "bruja", trog: "piel" }[r] || id(WEAR), c1: any(DYES), hat: r === "witch" && Math.random() < .7 ? "bruja" : some(HAT, .4), eyes: some(EYES, .45), marks: MARKS.map(([m]) => m).filter(() => Math.random() < .25), hand: some(toysOf(r), .7), ears: id(EARS), coat: id(COAT), fur: any(FURS), dogwear: id(DOGWEAR) });
+  c.c2 = any(DYES.filter((d) => d !== c.c1)); if (isKid(r)) c.age = 1 + Math.floor(Math.random() * 12);
+}
+const change = () => { onChange(); paint(); };
+$("#s-hero").addEventListener("click", (e) => {
+  const b = e.target.closest("button"), d = b && b.dataset; if (!b) return; const c = people[who];
+  if (d.who) { who = d.who; cat = "quien"; paint(); }
+  else if (d.swap) { // the witch chases the hero and the troglodyte the heroine, until the player chooses another pair
+    const on = (r) => { people[r].on = true; people[PAIR[r]].on = false; }; if (d.swap !== who) { who = d.swap; on(who); if (FOE[who]) on(FOE[who]); } change(); }
+  else if (d.fam || d.del) { // both can be undone
+    undo = d.fam ? { people, families } : { families }; if (d.fam) { people = copy(families[d.fam]); who = heroNow(); } else families = families.filter((f, i) => i !== Number(d.del)); change(); }
+  else if (d.undo) { ({ people = people, families } = undo); undo = null; who = heroNow(); change(); }
+  else if (d.keep) { families = families.slice(); families[place()] = copy(people); undo = null; change(); }
+  else if (d.cat) { cat = d.cat; paint(); }
+  else if (d.add) { c.on = true; setSex(c, d.add); cat = "quien"; change(); }
+  else if (d.k === "marks") { c.marks = c.marks.includes(d.v) ? c.marks.filter((m) => m !== d.v) : [...c.marks, d.v]; change(); }
+  else if (d.k === "sex") { setSex(c, d.v); change(); }
+  else if (d.k) { c[d.k] = d.v; change(); }
+  else if (b.id === "dice") { random(who); change(); }
+  else if (b.id === "reset") { people[who] = { ...START[who], on: true, marks: [...START[who].marks] }; change(); }
+  else if (b.id === "drop") { c.on = false; change(); }
+});
+$("#nm").addEventListener("input", (e) => { people[who].name = e.target.value.slice(0, 12); onChange(); slots(); if (cat === "quien") panel(); });
+$("#opts").addEventListener("input", (e) => { if (e.target.id !== "age") return; const c = people[who]; c.age = Number(e.target.value); $("#ageT").textContent = years(c.age); onChange(); view(); slots(); });
+  /* What the rest of the game uses. */
+  const theName = (r) => people[r].name.trim(), SMALL = { m: "el niño", f: "la niña", dog: "el perro" };
+  return {
+    clean, person, dog, stand, frame, feetOf, sizeOf,
+    MOST, get people() { return people; }, set people(p) { people = p; }, get families() { return families; }, set families(f) { families = f; },
+    /* Everybody who plays, as the rules and the texts need them. */
+    team() { const hero = heroNow(), foe = foeNow(), kids = ["kid1", "kid2"].filter((r) => people[r].on); return { hero, foe, heroName: theName(hero), foeName: theName(foe), power: people[hero].power, roles: kids, dogs: kids.map(isDog), names: kids.map((r) => theName(r) || SMALL[people[r].sex]), kids: kids.map((r) => howOf(people[r])), toys: kids.map((r) => (isDog(r) ? "dog" : people[r].hand)) }; },
+    open(changed) { onChange = changed; who = heroNow(); cat = "quien"; undo = null; paint(); },
+  };
+})();
+
+/* Who plays now. T: the team; L: what they say. dress() renews both and the drawings. */
+let T = null, L = null, level = 1, run = 0;
+/* The way to win that the player chose last. */
+let mode = "list";
+/* A text in the language of the player. The same text comes back in Spanish, or when it is already in English.
+   In EN, {b} is who chases in the middle of a sentence, {w} at the start, {k} without the article and {c} the call to the hero. */
+const foeName = (start) => `${T.foe === "trog" ? "caveman" : "witch"}${T.foeName ? " " + T.foeName : ""}`.replace(/^./, (a) => (T.foeName ? a.toUpperCase() : (start ? "The " : "the ") + a));
+function tr(es) {
+  if (save.lang !== "en") return es;
+  const n = [], number = (t) => t.replace(/\d+/g, (d) => (n.push(d), "{n}")); let en = EN[es] || EN[number(es)];
+  if (!en) { n.length = 0; en = EN[number(es.replace(L.dear, "{c}").replaceAll(L.B, "{b}").replaceAll(L.Bn, "{w}").replaceAll(L.kind + (T.foeName ? " " + T.foeName : ""), "{k}"))]; }
+  return en ? en.replace(/\{(\w)\}/g, (all, k) => (k === "n" ? n.shift() : k === "c" ? (T.heroName || "Honey") + "!" : foeName(k === "w"))) : es;
+}
+
+/* The voices to choose from: name and explanation. The first three are recorded, in bruja/voces/<id>.js. */
+const CASTS = {
+  supertonic: ["Supertonic", "Grabada. Una voz para cada personaje."],
+  kokoro: ["Kokoro", "Grabada, con otras voces."],
+  piper: ["Piper", "Grabada, con voces de España."],
+  edge: ["Voces naturales de Edge", "Necesita Edge e internet. Dice los nombres."],
+  windows: ["Voz de Windows", "La de antes, la del robot."],
+};
+
+/* ---------- saved records ---------- */
+const KEY = "que-viene-la-bruja-v1", RETRIES = 4;
+/* A record for each power and chaser. */
+const record = () => `${T.power}-${T.foe}`;
+let save = clean({}), stored = null;
+/* Old or broken saves must open too, so every field is checked here. */
+function clean(s) {
+  const o = s && typeof s === "object" ? s : {}, best = {}, time = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(60, v)) : 0);
+  // the first versions kept the records under the names of their two heroes: the first one pushed and the second one slid, always in this order
+  const heroes = Object.keys(o.best || {}), now = (h) => ["push-witch", "slide-witch"][heroes.indexOf(h)] || h;
+  ["push-witch", "slide-witch"].forEach((h, n) => { const old = (o.best || {})[heroes[n]]; best[h] = [0, 1, 2].map((i) => time(old && old[i])); });
+  // `best` are the seconds of the first version of the game, when a round was one minute: kept, but not shown. `times` are the fastest wins, for each kind of team (record())
+  const times = {}; for (const m of ["list", "door"]) { times[m] = {}; const all = (o.times && o.times[m]) || {}; for (const h of Object.keys(all)) if (/^[a-z-]{1,20}$/.test(h) && Array.isArray(all[h])) times[m][now(h)] = [0, 1, 2].map((i) => (all[h][i] > 0 && Number.isFinite(all[h][i]) ? all[h][i] : 0)); }
+  return { best, times, people: MAKER.clean(o.people), families: (Array.isArray(o.families) ? o.families : []).slice(0, MAKER.MOST).map(MAKER.clean), mode: o.mode === "door" ? "door" : "list", music: o.music !== false, voice: o.voice !== false, lang: o.lang === "en" ? "en" : "es", cast: typeof o.cast === "string" && Object.hasOwn(CASTS, o.cast) ? o.cast : "supertonic" };
+}
+try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage, while the real save is still there.
+   So if nothing is found, reload up to 4 times before starting new. The count is in the address (#retry1). */
+const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
+if (!stored && location.protocol === "file:" && retry < RETRIES) { location.replace(`#retry${retry + 1}`); location.reload(); } else if (retry) location.replace("#");
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+mode = save.mode;
+const fastest = (m, h) => save.times[m][h] || [0, 0, 0];
+/* With two open tabs, keep the best of both, and the last characters and families. */
+function sync() { try { const kept = localStorage.getItem(KEY); if (!kept) return; const s = clean(JSON.parse(kept)); save.families = s.families; if (now === "hero") { MAKER.families = s.families; } if (["title", "level"].includes(now) && JSON.stringify(s.people) !== JSON.stringify(save.people)) { save.people = s.people; dress(); if (now === "level") levels(); } for (const h in save.best) save.best[h] = save.best[h].map((v, i) => Math.max(v, s.best[h][i])); for (const m in s.times) for (const h in s.times[m]) save.times[m][h] = fastest(m, h).map((v, i) => (v && s.times[m][h][i] ? Math.min(v, s.times[m][h][i]) : v || s.times[m][h][i])); } catch (e) { /* keep ours */ } }
+for (const e of ["storage", "focus"]) addEventListener(e, sync);
+
+/* ---------- sound: original tunes, effects and the voice ---------- */
+const TUNES = {
+  calm: { t: .29, b: [45, 0, 0, 52, 0, 0, 51, 0, 45, 0, 0, 48, 0, 47, 0, 0], m: [0, 0, 69, 0, 72, 0, 0, 71, 0, 0, 64, 0, 0, 0, 68, 0] },
+  chase: { t: .15, b: [45, 45, 52, 45, 48, 45, 51, 50, 45, 45, 52, 45, 56, 55, 53, 51, 43, 43, 50, 43, 47, 43, 50, 49, 44, 44, 51, 44, 52, 51, 48, 47], m: [69, 0, 72, 0, 76, 75, 0, 72, 69, 0, 68, 0, 64, 68, 71, 0, 67, 0, 71, 0, 74, 73, 0, 71, 68, 0, 71, 0, 76, 74, 71, 68] },
+  party: { t: .17, b: [48, 0, 55, 0, 52, 0, 55, 0, 53, 0, 57, 0, 55, 0, 59, 0], m: [72, 76, 0, 79, 0, 76, 72, 0, 77, 0, 81, 79, 0, 74, 71, 0] },
+  mop: { t: .2, b: [41, 0, 0, 48, 41, 0, 48, 0, 39, 0, 0, 46, 43, 0, 46, 0], m: [65, 0, 68, 0, 0, 67, 65, 0, 63, 0, 67, 0, 0, 65, 62, 0] },
+};
+let ac = null, beat = 0, next = 0, tune = "calm", tempo = 1, talk = 0;
+const hz = (n) => 440 * 2 ** ((n - 69) / 12);
+function tone(n, at, d, type, v, to) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(hz(n), at); if (to) o.frequency.exponentialRampToValueAtTime(hz(to), at + d); g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(.001, at + d); o.connect(g).connect(ac.destination); o.start(at); o.stop(at + d); }
+function band() {
+  if (!ac || ac.state !== "running") return;
+  if (next < ac.currentTime) next = ac.currentTime + .05;
+  while (next < ac.currentTime + .25) {
+    const T = TUNES[tune], i = beat++ % T.b.length, v = performance.now() < talk ? .4 : 1;
+    if (save.music && !paused) { if (T.b[i]) tone(T.b[i], next, .3, "triangle", .16 * v); if (T.m[i]) tone(T.m[i], next, .22, "square", .028 * v); }
+    next += T.t * tempo;
+  }
+}
+/* Browsers allow sound only after a click or a key. */
+function wake() { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); setInterval(band, 80); } if (ac.state !== "running") ac.resume(); }
+document.addEventListener("pointerdown", wake); document.addEventListener("keydown", wake);
+/* No music from a phone in the pocket, or from a hidden tab. */
+document.addEventListener("visibilitychange", () => { if (!ac) return; if (document.hidden) { hush(); ac.suspend(); } else ac.resume(); });
+function noise(time, cut, v) { if (!ac || !save.voice) return; const n = ac.sampleRate * time, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = "lowpass"; f.frequency.value = cut; g.gain.value = v; s.buffer = b; s.connect(f).connect(g).connect(ac.destination); s.start(); }
+const thunder = () => noise(1.1, 260, .9);
+/* A little row of notes: [note, note to slide to]. */
+function fx(notes, step = .09, type = "square", v = .07) { if (ac && save.voice) notes.forEach((n, i) => { const [a, b] = [].concat(n); tone(a, ac.currentTime + i * step, step * 1.8, type, v, b); }); }
+const ping = (n) => fx([n], .2);
+/* Every line is on the screen too, because there may be no voice at all.
+   A recorded voice can only say what was recorded (bruja/record-voices.py), so it says every line without the names. */
+const RECORDED = ["supertonic", "kokoro", "piper"], files = {}, clips = {}; let playing = null, turn = 0;
+/* The file with the clips of a voice, one for each language. */
+const tape = (id) => (save.lang === "en" ? id + "-en" : id);
+/* Loads a recorded voice. A <script> works on file://, where fetch does not. */
+const load = (id) => (files[id] = files[id] || new Promise((ok) => { const e = document.createElement("script"); e.src = `bruja/voces/${id}.js`; e.onload = () => ok(!!(window.VOCES && window.VOCES[id])); e.onerror = () => ok(false); document.head.append(e); }));
+const plain = (t) => {
+  if (t === tr(L.foe.call)) t = t.replace(T.heroName || "?", save.lang === "en" ? "Honey" : "Cariño"); if (!T.foeName) return t;
+  return save.lang === "en" ? t.replaceAll(foeName(), (w, at) => (/(^|[.!?…] )$/.test(t.slice(0, at)) ? "The " : "the ") + (T.foe === "trog" ? "caveman" : "witch")) : t.replaceAll(`${L.kind} ${T.foeName}`, L.kind);
+};
+/* The clips for a line: one, or two in a row when the line is two recorded ones. */
+function cut(all, t) { if (all[t]) return [t]; const m = t.match(/^(.+?!) (.+)$/); return m && all[m[1]] && all[m[2]] ? [m[1], m[2]] : []; }
+const decode = (id, t) => (clips[id + t] = clips[id + t] || ac.decodeAudioData(Uint8Array.from(atob(window.VOCES[id][t]), (c) => c.charCodeAt(0)).buffer));
+async function playClips(voice, t, who) {
+  const me = ++turn, id = tape(voice); if (!(await load(id))) { if (me === turn) sayLive("windows", t, PITCH[who] || 1, 1.05); return; }
+  if (!ac || me !== turn) return;
+  try {
+    const list = await Promise.all(cut(window.VOCES[id], (who === "heroine" ? "f:" : "") + plain(t)).map((k) => decode(id, k))); if (me !== turn) return; if (!list.length) { talk = 0; return; }
+    let at = ac.currentTime; playing = list.map((b) => { const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(at); at += b.duration + .08; return s; }); talk = performance.now() + (at - ac.currentTime) * 1000;
+  } catch (e) { /* this browser can't play it: the line is on the screen */ }
+}
+/* The voices of the computer in the language of the player, first the ones from Spain or Britain. */
+const local = () => { const [any, best] = save.lang === "en" ? [/^en/i, /^en[-_]GB/i] : [/^es/i, /^es[-_]ES/i]; return "speechSynthesis" in window ? speechSynthesis.getVoices().filter((o) => any.test(o.lang)).sort((a, b) => best.test(b.lang) - best.test(a.lang)) : []; };
+const natural = () => local().filter((o) => /natural/i.test(o.name) && /^(es[-_]ES|en[-_](GB|US))/i.test(o.lang));
+/* The voices of the computer. The hero is the one with a low pitch. */
+function sayLive(id, t, pitch, rate) {
+  const all = id === "edge" ? natural() : local(), v = (id === "edge" && all.find((o) => (pitch < 1 ? /[aá]lvaro|ryan/i : /elvira|sonia/i).test(o.name))) || all[0]; if (!v) return;
+  const u = new SpeechSynthesisUtterance(t); u.lang = v.lang; u.voice = v; u.pitch = id === "edge" ? 1 : pitch; u.rate = rate; speechSynthesis.speak(u); talk = performance.now() + t.length * 75 + 500;
+}
+/* Without Edge or its voices, the first recorded voice is better than the robot. */
+const cast = () => (save.cast === "edge" && !natural().length ? "supertonic" : save.cast);
+/* Who speaks: "hero", "foe", or a number, the pitch of somebody else. */
+const PITCH = { hero: .7, heroine: 1.25, witch: 1.4, trog: .5 };
+function speak(line, by = 1, rate = 1.05, wait) {
+  const t = tr(line);
+  if (!save.voice || (wait && performance.now() < talk)) return;
+  hush(); talk = performance.now() + t.length * 75 + 500; const id = cast(), who = by === "hero" ? T.hero : by === "foe" ? T.foe : by; if (RECORDED.includes(id)) playClips(id, t, who); else sayLive(id, t, PITCH[who] || who, rate);
+}
+function hush() { talk = 0; turn++; if (playing) for (const s of playing) s.stop(); playing = null; if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+/* The menu to choose a voice. Choosing one plays a line with it. */
+function voiceMenu() {
+  const box = $("#v-list"), at = [...box.children].indexOf(document.activeElement); box.textContent = "";
+  for (const [id, [name, text]] of [...Object.entries(CASTS), ["none", ["Sin voz", "Tampoco suenan los efectos."]]]) {
+    const b = document.createElement("button"), s = document.createElement("small"), off = (id === "edge" && !natural().length) || (id === "windows" && !local().length);
+    b.textContent = TOUCH && id === "windows" ? tr("Voz del teléfono") : tr(name); s.textContent = tr(off ? (id === "edge" ? "No está en este navegador. Abre el juego en Edge, con internet." : TOUCH ? "Este teléfono no tiene voz en español." : "Este ordenador no tiene voz en español.") : text); b.append(s); b.disabled = off;
+    b.setAttribute("role", "radio"); b.setAttribute("aria-checked", id === (save.voice ? cast() : "none"));
+    b.onclick = () => { save.voice = id !== "none"; if (save.voice) save.cast = id; hush(); store(); soundButtons(); voiceMenu(); speak(L.foe.me, "foe", 1.12); };
+    box.append(b);
+  }
+  if (at >= 0) box.children[at].focus();
+}
+function openVoices(on) { $("#voices").hidden = !on; $("#voz").setAttribute("aria-expanded", on); if (on) { pause(true); voiceMenu(); $("#v-list [aria-checked=true]").focus(); } else $(paused ? "#go" : "#voz").focus(); }
+if ("speechSynthesis" in window) { speechSynthesis.getVoices(); speechSynthesis.addEventListener("voiceschanged", () => { if (!$("#voices").hidden) voiceMenu(); }); }
+if (RECORDED.includes(save.cast)) load(tape(save.cast));
+/* The rules open from the corner of the menus and from the pause. */
+/* They tell the story of the people that the player has now. */
+function openRules(on) { if (on && now === "hero") chosen(); $("#rules").hidden = !on; if (on) $("#r-close").focus(); else $(paused ? "#p-rules" : "#reglas").focus(); }
+$("#reglas").onclick = $("#p-rules").onclick = () => openRules(true); $("#r-close").onclick = () => openRules(false);
+document.addEventListener("keydown", (e) => { if ($("#rules").hidden) return; if (e.code === "Escape") openRules(false); if (e.code === "Escape" || e.code === "KeyP") e.stopImmediatePropagation(); });
+function soundButtons() { $("#mus").textContent = tr(save.music ? "🎵 Música" : "🎵 No"); $("#voz").textContent = tr(save.voice ? "🔊 Voz" : "🔇 No"); $("#mus").setAttribute("aria-pressed", save.music); }
+$("#mus").onclick = () => { save.music = !save.music; store(); soundButtons(); };
+$("#voz").onclick = () => openVoices($("#voices").hidden); $("#v-close").onclick = () => openVoices(false);
+document.addEventListener("pointerdown", (e) => { if (!$("#voices").hidden && !e.target.closest("#voices, #voz")) openVoices(false); });
+document.addEventListener("keydown", (e) => { if (e.code === "Escape" && !$("#voices").hidden) { e.stopImmediatePropagation(); openVoices(false); } });
+
+/* ---------- screens and intro ---------- */
+let now = "title", paused = false;
+/* Long names: the titles get smaller, so that they stay in one line and out of the corners. */
+function squeeze() {
+  for (const [id, w] of [["#lvh", 740], ["#pill", 770], ["#vn1", 570], ["#vn2", 630], ["#e-title", 740], ["#keys", 1200]]) {
+    const e = $(id), q = document.createRange(); e.style.fontSize = ""; q.selectNodeContents(e); const box = q.getBoundingClientRect(), now = (turned ? box.height : box.width) / zoom; if (now > w) e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * w / now + "px";
+  }
+}
+function show(id) { now = id; document.querySelectorAll(".scene").forEach((s) => s.classList.toggle("on", s.id === "s-" + id)); $("#skip").hidden = id !== "story"; $("#back").hidden = !(id === "hero" || id === "level"); $("#pausa").hidden = id !== "game"; $("#reglas").hidden = !["title", "hero", "level", "end"].includes(id); squeeze(); }
+/* A phone has no keys: its texts say the color of the button instead. */
+const button = (t, id) => (TOUCH ? t.replace(/^[^:]+/, () => ({ use: tr("Botón rojo"), hide: tr("Botón verde"), lie: tr("Botón marrón") })[id]) : t);
+/* The texts of the page that depend on who plays. */
+function words() {
+  const trog = T.foe === "trog", put = (id, t) => { $(id).textContent = t; }; $("#b-lie span").textContent = tr(L.hero.lie); $("#b-use span").textContent = tr(useName());
+  put("#r-list", trog ? tr("Dale todo lo que pide: 3, 5 o 7 cosas, según el nivel. Pide dos a la vez y tú eliges cuál va primero.") : tr("Haz todas las tareas de la lista: 3, 5 o 7, según el nivel. Hay dos a la vez y tú eliges cuál va primero."));
+  put("#r-late", trog ? tr("Si tardas demasiado, lo vuelve a pedir y el troglodita corre más.") : tr("Si tardas demasiado, la tarea vuelve a la lista y la bruja corre más."));
+  put("#r-help", trog ? tr("Ayudarle es opcional: si lo haces, el troglodita se para 4 segundos.") : tr("Las tareas son opcionales: si haces una, la bruja se para 4 segundos."));
+  put("#r-lives", trog ? tr("Tienes 3 vidas. Pierdes una cada vez que te pilla el troglodita.") : tr("Tienes 3 vidas. Pierdes una cada vez que te pilla la bruja."));
+  put("#r-use", button(T.power === "push" ? tr("Espacio: un mueble bloquea la puerta más cercana.") : tr("Espacio: te deslizas en calcetines."), "use"));
+  put("#r-hide", button(trog ? tr("E: esconderse en un círculo blanco, si el troglodita no te ve.") : tr("E: esconderse en un círculo blanco, si la bruja no te ve."), "hide"));
+  put("#r-lie", button(trog ? tr("Q: «¡Está donde siempre!». Una mentira por partida. Lo vuelve a pedir a los 5 segundos.") : tr("Q: «¡Ya lo he hecho!». Una mentira por partida. La tarea vuelve a los 5 segundos."), "lie"));
+  $("#r-kids").parentNode.hidden = !T.kids.length;
+}
+/* Draws everybody again: into the page as #c-<id>, and into pictures for the house. The feet are always at the same height: 246, and 190 for the children. */
+let dressed = Promise.resolve();
+function dress() {
+  const P = MAKER.people = save.people, box = $("#people"), adult = (r, more, c = P[r]) => `<g transform="translate(0 ${246 - MAKER.feetOf(c, r)})">${MAKER.person(c, r, more)}</g>`; T = MAKER.team(); L = lines({ ...T, kids: T.toys.map((k) => shout(k, T.hero)) });
+  const me = P[T.hero], busy = { ...me, hand: T.foe === "trog" ? "sarten" : "no" }, F = MAKER.frame(busy), wide = Math.max(F.w, F.h), glove = (x) => `<path transform="translate(${x} 0)" d="M-14 136 q0 -14 14 -14 h4 q12 0 12 14 v14 q-2 14 -16 14 q-14 0 -14 -14z" fill="#ff8fb8"/>`;
+  // dressed for the housework: an apron, and pink gloves or a frying pan
+  const apron = `<g ${LINE} transform="translate(0 ${246 - F.foot - 16})"><g transform="scale(${(wide / 38).toFixed(2)} 1)"><path d="M-24 66 L-30 84 M24 66 L30 84" stroke="#ff8fb8" stroke-width="7"/><path d="M-30 82 H30 L48 122 V190 q-12 12 -24 0 q-12 12 -24 0 q-12 12 -24 0 q-12 12 -24 0 V122Z" fill="#fff"/><path d="M-22 128 H22 V152 Q0 166 -22 152Z" fill="#ffd0e0"/><path d="M0 112 q-14 -14 -5 -20 q5 -2 5 5 q0 -7 5 -5 q9 6 -5 20z" fill="#ff5c8a" stroke-width="3"/></g>${glove(-wide - 15)}${T.foe === "trog" ? "" : glove(wide + 15)}</g>`;
+  const all = { hero: adult("hero"), heroine: adult("heroine"), witchF: `<g transform="rotate(8)">${adult("witch", { fly: true })}</g>`, me: adult(T.hero), meA: adult(T.hero, {}, busy) + apron, foe: adult(T.foe) };
+  all.foeF = T.foe === "witch" ? all.witchF : all.foe;
+  T.roles.forEach((r, i) => { all["kid" + (i + 1)] = MAKER.stand(P[r], r, 0, 190); });
+  box.innerHTML = Object.entries(all).map(([id, svg]) => `<g id="c-${id}">${svg}</g>`).join(""); stage.classList.toggle("trog", T.foe === "trog");
+  words();
+  dressed = Promise.all(Object.keys(CAST).filter((id) => all[id]).map(async (id) => { const s = CAST[id][0] * 1.5, from = id === "foe" ? "foeF" : id, xml = [$("#underhat"), $("#c-" + from)].map((e) => new XMLSerializer().serializeToString(e)); art[id] = await picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${BOX[2] * s}" height="${BOX[3] * s}" viewBox="${BOX.join(" ")}"><defs>${xml[0]}</defs>${xml[1]}</svg>`, Math.ceil(BOX[2] * s), Math.ceil(BOX[3] * s)); }));
+}
+const pic = (el, id) => el.setAttribute("href", "#c-" + id);
+const put = (id, x, y, s = 1) => { $(id).style.transform = `translate(${x}px,${y}px) scale(${s})`; };
+function say(t, x, y, witch, pitch, tail = "50%") { const b = $("#bub"); b.classList.remove("on"); b.textContent = tr(t); b.className = "bub" + (witch ? " w" : ""); b.style.left = x + "px"; b.style.top = y + "px"; b.style.setProperty("--t", tail); void b.offsetWidth; b.classList.add("on"); speak(t, pitch, witch ? 1.12 : 1.05); }
+const quiet = () => $("#bub").classList.remove("on");
+const cap = (t) => { $("#cap").textContent = tr(t); if (t) speak(t); };
+/* Who chases on this level: drawing, name and what the children shout. */
+const foes = () => [["foe", L.Bn], ...T.names.map((n, i) => ["kid" + (i + 1), n, L.kids[i]]).slice(0, level - 1)];
+const secs = (t) => (t > 0 ? "🏆 " + tr(`Récord: ${Math.floor(t)} s`) : tr("Sin récord todavía"));
+const asks = (n) => tr(mode === "list" ? `${SET.list.goal[n - 1]} tareas` : `${SET.door.goal[n - 1]} cosas`);
+function levels() {
+  const box = $("#levels"), old = level; box.textContent = ""; $("#lvh").textContent = tr(L.narrator.here); sync();
+  for (const b of $("#modes").children) b.setAttribute("aria-checked", b.dataset.m === mode);
+  for (let n = 1; n < 4; n++) {
+    level = n; const all = foes(), b = document.createElement("button"), names = all.map((q) => tr(q[1])), last = names.length > 1 ? ` ${tr("y")} ${names.pop()}` : "", faster = n - all.length; b.className = "card lv" + (T.foe === "trog" ? " v" : "");
+    const xs = [[185], [110, 275], [80, 200, 305]][all.length - 1];
+    b.innerHTML = `<svg viewBox="0 25 370 285" aria-hidden="true">${all.map((q, i) => { const k = i ? [0, .8, .66][all.length - 1] : .72; return `<use href="#c-${q[0]}" transform="translate(${xs[i]} ${306 - (i ? 190 : 246) * k}) scale(${k})"/>`; }).join("")}</svg><b>${tr(`Nivel ${n}`)}: ${asks(n)}</b><span></span><em>${secs(fastest(mode, record())[n - 1])}</em>`;
+    b.querySelector("span").textContent = names.join(", ") + last + (faster ? ". " + (faster > 1 ? tr("¡Corre mucho más!") : tr("¡Corre más!")) : "");
+    b.onclick = () => { whole(); level = n; story(); }; box.append(b);
+  }
+  level = old;
+}
+for (const b of $("#modes").children) b.onclick = () => { mode = save.mode = b.dataset.m; store(); levels(); };
+const useName = () => (T.power === "push" ? "Empujar" : "Deslizar");
+/* A pause inside the intro. It stops everything when the player skips or starts again. */
+const pauseFor = (me) => (ms) => new Promise((ok, no) => setTimeout(() => (me === run ? ok() : no("stop")), ms));
+async function story() {
+  const me = ++run, W = pauseFor(me), N = L.narrator, ME = L.hero, F = L.foe;
+  try {
+    tune = "calm"; tempo = 1; $("#dark").style.opacity = 0; $("#sofa").style.filter = ""; $("#door").style.transform = ""; $("#notes").textContent = ""; quiet(); $("#shk").className = ""; $("#b-hero").setAttribute("class", "");
+    $("#sofa").parentNode.insertBefore($("#a-hero"), $("#sofa"));
+    pic($("#u-hero"), "me"); pic($("#u-witch"), "foeF"); put("#a-hero", 450, 235); put("#a-witch", 1050, 300, .12); $("#a-witch").style.opacity = 0; put("#a-k1", 1500, 350); put("#a-k2", 1500, 350); pic($("#u-k1"), "kid1"); pic($("#u-k2"), "kid2");
+    show("story"); cap(N.calm); await W(2500);
+    say(ME.sofa, 300, 96, 0, "hero"); await W(3300); quiet(); cap(N.where); await W(3700);
+    $("#dark").style.opacity = .42; $("#sofa").style.filter = "brightness(.68)"; thunder(); $("#shk").className = "shake"; cap(""); await W(500); $("#door").style.transform = "scaleX(.12)"; $("#a-witch").style.opacity = 1; tune = "chase"; await W(500);
+    say(F.call, 850, 60, 1, "foe", "60%"); put("#a-witch", 1040, 270, .6); await W(1700); $("#shk").className = ""; say(ME.oh, 230, 110, 0, "hero", "48%"); await W(2700);
+    put("#a-witch", 980, 270, 1); say(F.me, 560, 20, 1, "foe", "82%"); await W(4000);
+    say(ME.answer, 360, 100, 0, "hero"); await W(1900); quiet(); if (F.more) { say(F.more, 560, 20, 1, "foe", "82%"); await W(3000); quiet(); }
+    const P = [[30, 84, -6], [330, 40, 3], [20, 190, 4], [500, 200, -3]];
+    for (let i = 0; i < 4; i++) { const e = document.createElement("div"); e.className = "note"; e.textContent = tr(F.notes[i]); e.style.left = P[i][0] + "px"; e.style.top = P[i][1] + "px"; e.style.transform = "translate(800px,100px) scale(.2)"; $("#notes").append(e); void e.offsetWidth; e.style.transform = `rotate(${P[i][2]}deg)`; speak(F.notes[i], "foe", 1.3); ping(60 + i * 3); await W(i > 1 || F.more ? 1900 : 1400); }
+    $("#notes").textContent = ""; put("#a-hero", 450, 120); await W(350); $("#b-hero").setAttribute("class", "run"); $("#a-hero").parentNode.insertBefore($("#sofa"), $("#a-hero")); put("#a-hero", 600, 300);
+    say(ME.flee, 250, 110, 0, "hero", "66%"); await W(3500); quiet();
+    for (const [i, k] of foes().slice(1).entries()) { put("#a-k" + (i + 1), i ? 1130 : 890, 390, .9); say(k[2], i ? 860 : 700, i ? 200 : 140, 0, 1.8, i ? "76%" : "48%"); put("#a-hero", i ? 230 : 420, 300); put("#a-witch", i ? 620 : 640, i ? 210 : 200, .9); await W(2200); }
+    quiet(); put("#a-hero", -260, 300); put("#a-witch", -300, 240); put("#a-k1", -300, 380); put("#a-k2", -330, 400); await W(750); versus(me);
+  } catch (e) { if (e !== "stop") throw e; }
+}
+async function versus(me) {
+  const f = foes(), W = pauseFor(me), c = $("#count"); hush(); pic($("#v-hero"), "me"); $("#vn1").textContent = T.hero === "hero" ? (T.heroName ? "Hero " + T.heroName : tr("El héroe")) : (T.heroName ? `${tr("Heroína")} ${T.heroName}` : tr("La heroína")); $("#vn2").textContent = f.map((x) => tr(x[1])).join(" + "); $("#pill").textContent = tr(mode === "list" ? `Haz las ${SET.list.goal[level - 1]} tareas. ¡Que no te pille ${L.B}!` : `Coge tus ${SET.door.goal[level - 1]} cosas y sal por la puerta. ¡Que no te pille ${L.B}!`);
+  const xs = [[950], [830, 1100], [770, 985, 1165]][f.length - 1];
+  $("#v-foes").innerHTML = f.map((q, i) => { const s = (i ? 1.15 : 1.3) * [1, .92, .74][f.length - 1]; return `<use href="#c-${q[0]}" transform="translate(${xs[i]} ${500 - (i ? 190 : 246) * s}) scale(${s})"/>`; }).join("");
+  $("#keys").textContent = [TOUCH ? tr("Deja el dedo donde quieras ir") : tr("Corre con las flechas o con el dedo"), button(`${tr("Espacio")}: ${tr(useName()).toLowerCase()}`, "use"), button(tr("E: esconderse"), "hide"), button(`Q: «${tr(L.hero.lie)}»`, "lie")].join("  ·  ");
+  show("vs"); tune = "chase"; tempo = 1.1; c.textContent = "";
+  const big = (t) => { c.textContent = t; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); };
+  try { speak(L.narrator.ready); await W(2900); for (const t of ["3", "2", "1"]) { big(t); ping(69); await W(700); } c.textContent = ""; play(); } catch (e) { if (e !== "stop") throw e; }
+}
+const choose = () => { sync(); MAKER.people = save.people; MAKER.families = save.families; MAKER.open(() => { save.people = MAKER.people; save.families = MAKER.families; store(); }); show("hero"); }, chosen = () => { store(); dress(); };
+/* On a phone the game takes the whole screen, lying down. The browser allows it only after a tap, and not every browser can: then it goes on as it is. */
+async function whole() { if (!TOUCH || document.fullscreenElement) return; try { if (!matchMedia("(display-mode: fullscreen)").matches) await document.documentElement.requestFullscreen({ navigationUI: "hide" }); await screen.orientation.lock("landscape"); } catch (e) { /* play in the page */ } }
+$("#start").onclick = () => { whole(); choose(); }; $("#play").onclick = () => { chosen(); levels(); show("level"); speak(L.narrator.here); }; $("#skip").onclick = () => versus(++run); $("#back").onclick = () => { if (now === "level") choose(); else { chosen(); show("title"); } };
+
+/* ---------- pictures for the game ---------- */
+const canvas = $("#cv"), cx = canvas.getContext("2d", { alpha: false }), map = $("#map"), mc = map.getContext("2d");
+let px = 1, shrink = 1, house = null, small = null; const art = {};
+/* The drawing gets as many pixels as the window, up to 1.5 for each one of the stage. A slow computer gets fewer (`shrink`). */
+function sizeCanvas() { const k = Math.max(.6, Math.min(1.5, zoom * (window.devicePixelRatio || 1)) * shrink); if (Math.abs(k - px) < .02 && canvas.width > 300) return; px = k; canvas.width = Math.round(VIEW.w * k); canvas.height = Math.round(VIEW.h * k); }
+function picture(svg, w, h) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(i, 0, 0, w, h); ok(c); }; i.onerror = no; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); }); }
+/* size in the house, and how low the feet are in the drawing */
+const CAST = { me: [.46, 246], meA: [.46, 246], foe: [.46, 246], kid1: [.46, 190], kid2: [.46, 190] }, BOX = [-250, -185, 500, 455];
+/* The rooms have their names on the floor, so the house is drawn again for another language. */
+async function paintHouse() {
+  const svg = houseSvg(), at = (w) => picture(svg.replace('width="W" height="H"', `width="${w}" height="${Math.round(w * WORLD.h / WORLD.w)}"`), w, Math.round(w * WORLD.h / WORLD.w));
+  [house, small] = await Promise.all([at(3250), at(520)]);
+}
+let ready = paintHouse();
+
+/* ---------- playing ---------- */
+let g = null, cam = { x: 0, y: 0 }, last = 0, left = 0, frame = 0, slow = 0, clock = 0, puffs = [], shown = {}, finger = null, chat = 0;
+const held = new Set(), KEYS = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
+/* The speech bubbles in the house. Each one follows who is talking and stays on the screen. */
+const talks = {}; for (const id of ["witch", "other", "hero"]) { const e = document.createElement("div"); e.className = "bub play" + (id === "witch" ? " w" : ""); $("#s-game").append(e); talks[id] = { e, t: 0, who: null, w: 0, h: 0 }; }
+function bubble(id, text, o, time, pitch, must) { const b = talks[id]; text = tr(text); b.e.textContent = text; b.who = o; b.at = 0; b.t = time || Math.max(2.2, text.length * .075); b.w = b.e.offsetWidth; b.h = b.e.offsetHeight; b.e.classList.add("on"); if (pitch) speak(text, pitch, 1.12, !must); }
+async function play() {
+  const me = ++run; await ready; await dressed; if (me !== run) return; hush(); g = newRound(T, level, mode); window.game = g; held.clear(); finger = null; paused = false; $("#pause").hidden = true; puffs = []; shown = {}; chat = 9; left = 0; last = 0; slow = 0; frame = 0;
+  for (const k in talks) { talks[k].t = 0; talks[k].e.classList.remove("on"); }
+  cam = { x: g.hero.x - VIEW.w / 2, y: g.hero.y - VIEW.h / 2 };  document.activeElement && document.activeElement.blur();
+  tune = "chase"; tempo = 1.1; show("game"); bubble("hero", L.hero.start, g.hero, 2.6, "hero", true); $("#chores").textContent = ""; $("#big").textContent = ""; hud(true); requestAnimationFrame(loop);
+}
+const pickLine = (a) => a[Math.floor(Math.random() * a.length)];
+function react(e) {
+  const F = L.foe, me = g.hero, W = g.witch, foe = (t, time, must) => bubble("witch", t, W, time, "foe", must), mine = (t, time, must) => bubble("hero", t, me, time, "hero", must), up = (o, c, n = 10) => { for (let i = 0; i < n; i++) puffs.push({ x: o.x, y: o.y - 30, vx: (Math.random() - .5) * 220, vy: -Math.random() * 190, t: .7, c }); };
+  if (e.type === "start") { foe(F.start, 0); fx([50, 57, 62], .1, "sawtooth", .04); }
+  else if (e.type === "chore") { foe(e.again ? `${tr(F.again)} ${tr(e.c.say)}` : e.c.say, 3.6, true); fx([76, 72, 76, 72], .07); }
+  else if (e.type === "done") { foe(pickLine(F.done), 2, true); fx([72, 76, 79, 84], .08); up(e.c, "#ffe14d", 16); }
+  else if (e.type === "missed") { foe(g.mode === "list" ? F.missed : F.nag, 2.8, true); fx([60, 56, 52], .13, "sawtooth", .05); up(W, "#c56bff", 14); }
+  else if (e.type === "laugh") { foe(F.laugh, 1.9, true); fx([67, 71, 67, 71, 74], .07, "sawtooth", .04); }
+  else if (e.type === "circles") { foe(F.circles, 2.4, true); fx([81, 77, 81, 77], .08); }
+  else if (e.type === "fly") { fx([[55, 79]], .6, "sawtooth", .06); up(W, "#c56bff", 18); }
+  else if (e.type === "lie") { mine(L.hero.lie, 2, true); setTimeout(() => g && !g.over && bubble("witch", L.silent.check, W, 2.6), 900); }
+  else if (e.type === "hide") { fx([[72, 60]], .25, "sine", .1); foe(F.hide, 2.8, true); }
+  else if (e.type === "seen") { foe(F.seen, 1.8); fx([52, 48], .1); }
+  else if (e.type === "sneeze") { mine(L.hero.sneeze, 1.6, true); noise(.3, 2400, .25); up(me, "#d8f0ff", 12); }
+  else if (e.type === "coffee") { mine(L.hero.coffee, 1.5); fx([64, 69, 73, 76, 81], .05); up(me, "#b9773f"); }
+  else if (e.type === "dash") { mine(L.hero.dash, 1.3); fx([[60, 88]], .35, "triangle", .12); up(me, "#fff", 14); }
+  else if (e.type === "block") { mine(L.hero.block, 1.8); noise(.25, 500, .5); up(g.block.door, "#d9a566", 16); }
+  else if (e.type === "comes") bubble("other", kidLine(e.id), kid(e.id), 2.4, 1.8);
+  else if (e.type === "bell") { bubble("other", L.silent.bell, kid(e.id), 1.2); fx([88, 91, 88, 91], .07, "sine", .1); }
+  else if (e.type === "sniff") bubble("other", L.silent.sniff, kid(e.id), 2);
+  else if (e.type === "caughtBy") { bubble("other", kidLine(e.id), kid(e.id), 2.2, e.how === "lead" ? 1 : 1.8, true); fx([76, 79, 76], .08, "triangle", .12); up(me, "#ff9fc0", 12); }
+  else if (e.type === "found") { if (g.got < g.goal) mine(e.t.say, 1.6, true); fx([79, 84, 91], .07); up(e.t, "#7fd8ff", 16); }
+  else if (e.type === "last") { mine(g.mode === "list" ? L.hero.last : L.hero.ready, 2.4, true); fx([72, 76, 79, 84, 88], .08); }
+  else if (e.type === "hit") {
+    const c = $("#big"), round = g; c.textContent = "💔"; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); setTimeout(() => { if (g === round) c.textContent = ""; }, 1100);
+    foe(F.hit, 2, true); if (g.hearts === 1) setTimeout(() => g === round && !g.over && now === "game" && mine(L.hero.life, 2), 1300); fx([[72, 48]], .4, "sawtooth", .07); up(me, "#ff5d7a", 18);
+  }
+  else if (e.type === "win" || e.type === "caught") end(e.type === "win");
+}
+const kid = (id) => g.others.find((o) => o.id === id), kidLine = (id) => L.kids[id === "kid1" ? 0 : 1];
+/* Where the player wants to go: keys first, then the finger or the mouse. The hero finds the way to the finger round the furniture. */
+function wish() {
+  let x = 0, y = 0; for (const k of held) { x += KEYS[k][0]; y += KEYS[k][1]; }
+  if (x || y) return [x, y];
+  if (!finger) return [0, 0];
+  const tx = Math.max(34, Math.min(WORLD.w - 34, cam.x + finger.x)), ty = Math.max(34, Math.min(WORLD.h - 34, cam.y + finger.y)), m = g.hero;
+  if (Math.hypot(tx - m.x, ty - m.y) < 24) return [0, 0];
+  if (!finger.far || g.tick - finger.tick >= 8) { finger.far = spread(GRID, tx, ty, g.shut); finger.tick = g.tick; }
+  if (finger.far[cellOf(m.x, m.y)] < 7) return [0, 0];
+  const [dx, dy] = follow(finger.far, m.x, m.y, tx, ty, g.block ? [...SOLID, g.block.box] : SOLID), l = Math.hypot(dx, dy); return l < 12 ? [0, 0] : [dx / l, dy / l];
+}
+function loop(t) {
+  if (now !== "game" || !g) return;
+  if (paused) { last = 0; return void requestAnimationFrame(loop); }
+  const dt = last ? Math.min(.1, (t - last) / 1000) : 1 / 60; if (last) { frame++; if (t - last > 24) slow++; if (frame >= 90) { if (slow > 50 && shrink > .55) { shrink *= .8; sizeCanvas(); } frame = slow = 0; } } last = t; left += dt; clock += dt;
+  while (left >= 1 / 60 && !g.over) { left -= 1 / 60; const [x, y] = wish(); g.step(1 / 60, x, y); for (const e of g.events.splice(0)) react(e); }
+  if (now !== "game") return;
+  chat -= dt; if (chat < 0 && !g.over) { chat = 9; if (talks.witch.t <= 0 && g.witch.stop <= 0) bubble("witch", pickLine(L.foe.idle), g.witch, 0, "foe"); }
+  tempo = Math.max(.68, 1.35 - g.witch.speed * .5 - (g.closing() ? .15 : 0));
+  const k = 1 - Math.exp(-dt * 7), ax = Math.max(-120, Math.min(WORLD.w + 120 - VIEW.w, g.hero.x + g.hero.vx * .22 - VIEW.w / 2)), ay = Math.max(-135, Math.min(WORLD.h + 90 - VIEW.h, g.hero.y - 20 + g.hero.vy * .15 - VIEW.h / 2)); cam.x += (ax - cam.x) * k; cam.y += (ay - cam.y) * k;
+  draw(dt); hud(false, dt); requestAnimationFrame(loop);
+}
+
+/* ---------- drawing ---------- */
+function sprite(id, o, more = {}) {
+  const [s, feet] = CAST[id], a = art[id], w = BOX[2] * s, h = BOX[3] * s, v = Math.hypot(o.vx, o.vy), hop = calm ? 0 : more.float ? Math.sin(clock * 5) * 5 - 6 : v > 20 ? Math.abs(Math.sin(clock * 13 + o.x * .01)) * 8 : 0, lean = calm ? 0 : more.float ? o.face * .06 : v > 20 ? Math.sin(clock * 13) * .06 : 0;
+  cx.fillStyle = "#0004"; cx.beginPath(); cx.ellipse(o.x, o.y + 14, 34 * s / .46, 9, 0, 0, 7); cx.fill();
+  cx.save(); cx.globalAlpha = more.alpha || 1; cx.translate(o.x, o.y + 14 - hop - (more.lift || 0)); cx.rotate(lean); cx.scale(more.flip ? more.flip * o.face || 1 : 1, 1); cx.drawImage(a, BOX[0] * s, -(feet - BOX[1]) * s, w, h); cx.restore();
+}
+function text(t, x, y, size, color = "#fff", line = "#2a2140") { cx.font = `bold ${size}px "Trebuchet MS","Segoe UI",sans-serif`; cx.textAlign = "center"; cx.lineJoin = "round"; if (line) { cx.lineWidth = size / 4; cx.strokeStyle = line; cx.strokeText(t, x, y); } cx.fillStyle = color; cx.fillText(t, x, y); }
+function draw(dt) {
+  const m = g.hero, W = g.witch, wave = Math.sin(clock * 6);
+  cx.setTransform(px, 0, 0, px, 0, 0); cx.fillStyle = "#1b1538"; cx.fillRect(0, 0, VIEW.w, VIEW.h); cx.translate(-Math.round(cam.x * px) / px, -Math.round(cam.y * px) / px);
+  const k = house.width / WORLD.w, sx = Math.max(0, cam.x - 2), sy = Math.max(0, cam.y - 2), sw = Math.min(WORLD.w - sx, VIEW.w + 4), sh = Math.min(WORLD.h - sy, VIEW.h + 4); cx.drawImage(house, sx * k, sy * k, sw * k, sh * k, sx, sy, sw, sh);
+  // rooms with a chore, and the place to stand
+  for (const c of g.chores) { const [x, y, w, h] = ROOMS[c.c.room].box; cx.fillStyle = `rgba(150,60,230,${.2 + .07 * wave})`; cx.fillRect(x, y, w, h); }
+  HIDES.forEach((h, i) => { if (g.hides[i]) return; const near = Math.hypot(h.x - m.x, h.y - m.y) < SET.hide.near; cx.setLineDash([10, 8]); cx.lineWidth = near ? 6 : 3; cx.strokeStyle = near ? "#fff" : "#fffa"; cx.beginPath(); cx.ellipse(h.x, h.y, 40, 20, 0, 0, 7); cx.stroke(); cx.setLineDash([]); if (near) text(TOUCH ? "🟢" : "E", h.x, h.y + 9, 24); });
+  for (const c of g.chores) {
+    cx.fillStyle = `rgba(255,225,77,${.35 + .15 * wave})`; cx.strokeStyle = "#ffe14d"; cx.lineWidth = 5; cx.beginPath(); cx.ellipse(c.c.x, c.c.y, SET.chores.near, SET.chores.near * .62, 0, 0, 7); cx.fill(); cx.stroke();
+    if (g.hero.work !== c) text(c.c.icon, c.c.x, c.c.y + 12 + wave * 5, 40, "#fff", null);
+  }
+  for (const t of g.got < g.goal ? g.things : g.mode === "door" ? [g.exit] : []) {
+    cx.fillStyle = `rgba(127,216,255,${.4 + .15 * wave})`; cx.strokeStyle = "#7fd8ff"; cx.lineWidth = 5; cx.beginPath(); cx.ellipse(t.c.x, t.c.y, SET.door.near, SET.door.near * .62, 0, 0, 7); cx.fill(); cx.stroke();
+    if (m.work !== t) text(t.c.icon, t.c.x, t.c.y + 12 + wave * 5, 40, "#fff", null);
+  }
+  for (const c of g.coffee) { const y = c.y + wave * 4; cx.fillStyle = "#0003"; cx.beginPath(); cx.ellipse(c.x, c.y + 20, 20, 6, 0, 0, 7); cx.fill(); cx.fillStyle = "#fff"; cx.strokeStyle = "#2a2140"; cx.lineWidth = 4; cx.beginPath(); cx.arc(c.x + 17, y, 9, 0, 7); cx.stroke(); cx.beginPath(); cx.roundRect(c.x - 17, y - 14, 34, 32, [3, 3, 14, 14]); cx.fill(); cx.stroke(); cx.fillStyle = "#7b4a25"; cx.beginPath(); cx.ellipse(c.x, y - 11, 13, 4, 0, 0, 7); cx.fill(); cx.strokeStyle = "#fffc"; cx.lineWidth = 3; for (const s of [-6, 6]) { cx.beginPath(); cx.moveTo(c.x + s, y - 20); cx.quadraticCurveTo(c.x + s + 6 * wave, y - 28, c.x + s, y - 36); cx.stroke(); } }
+  const d = T.power === "push" && !g.block && m.ready <= 0 && g.door(); if (d || g.plan) { const q = g.plan ? g.plan.door : d; cx.setLineDash([12, 8]); cx.strokeStyle = "#fff"; cx.lineWidth = 4; cx.strokeRect(q.x - q.w / 2, q.y - q.h / 2, q.w, q.h); cx.setLineDash([]); }
+  if (g.block) { const b = g.block.box, wide = b.w > b.h; cx.fillStyle = "#8f5a34"; cx.strokeStyle = "#2a2140"; cx.lineWidth = 5; cx.beginPath(); cx.roundRect(b.x + 3, b.y, b.w - 6, b.h, 8); cx.fill(); cx.stroke(); cx.fillStyle = "#b97a48"; for (let i = 0; i < 2; i++) { cx.beginPath(); cx.roundRect(b.x + 12 + (wide ? i * (b.w / 2 - 6) : 0), b.y + 9 + (wide ? 0 : i * (b.h / 2 - 5)), wide ? b.w / 2 - 18 : b.w - 24, wide ? b.h - 18 : b.h / 2 - 14, 5); cx.fill(); cx.stroke(); } }
+  // everybody, the nearest ones last
+  const cast = [...g.others.map((o) => [o.y, () => { sprite(o.id, o, { flip: o.how === "lead" ? -1 : 0, alpha: o.under ? .55 : 1 }); if (o.mode === "rest") text("¡Uf, uf!", o.x, o.y - 100, 20); if (o.mode === "away") text("💛", o.x, o.y - 88, 24, "#fff", null); }])];
+  if (W.fly <= 0) cast.push([W.y, witch]);
+  if (!m.hidden) cast.push([m.y + .1, () => {
+    if (m.dash > 0) for (let i = 3; i > 0; i--) { cx.globalAlpha = .12 * (4 - i); cx.drawImage(art.me, m.x - m.vx * .03 * i + BOX[0] * .46, m.y - m.vy * .03 * i + 14 - (246 - BOX[1]) * .46, BOX[2] * .46, BOX[3] * .46); cx.globalAlpha = 1; }
+    sprite(g.chores.includes(m.work) ? "meA" : "me", m, { alpha: m.grace > 0 ? .6 : 1 });
+    if (m.slow && m.slow.how === "lead") { cx.strokeStyle = "#e2503f"; cx.lineWidth = 6; for (const y of [-4, -16, -28]) { cx.beginPath(); cx.ellipse(m.x, m.y + y, 24, 7, 0, 0, 7); cx.stroke(); } }
+  }]);
+  cast.sort((a, b) => a[0] - b[0]); for (const [, f] of cast) f(); if (W.fly > 0) witch();
+  function witch() {
+    if (W.burst > 0 || W.fly > 0 || W.warn > 0) { cx.fillStyle = `rgba(255,70,160,${.28 + .1 * wave})`; cx.beginPath(); cx.arc(W.x, W.y - 40, 74 + wave * 5, 0, 7); cx.fill(); }
+    sprite("foe", W, { float: T.foe === "witch", flip: 1, lift: T.foe === "trog" && W.fly > 0 ? 34 + 10 * Math.sin(clock * 9) : 0 });
+    if (W.stop > 0) for (let i = 0; i < 3; i++) text("⭐", W.x + Math.cos(clock * 4 + i * 2.1) * 42, W.y - 124 + Math.sin(clock * 4 + i * 2.1) * 10, 22, "#fff", null);
+  }
+  if (m.hidden) { const h = HIDES[g.hide]; text("👀", h.x, h.y - 50, 40, "#fff", null); text(Math.ceil(m.hidden), h.x, h.y - 96, 30); }
+  if (m.work) { const p = m.work.done / m.work.need, y = m.y - 128; cx.lineWidth = 13; cx.strokeStyle = "#2a2140"; cx.beginPath(); cx.arc(m.x, y, 30, 0, 7); cx.stroke(); cx.fillStyle = "#fff"; cx.fill(); cx.lineWidth = 8; cx.strokeStyle = "#4fc36b"; cx.beginPath(); cx.arc(m.x, y, 30, -1.571, -1.571 + p * 6.283); cx.stroke(); cx.save(); cx.translate(m.x, y); cx.rotate(calm ? 0 : Math.sin(clock * 16) * .25); text(m.work.c.icon, 0, 11, 30, "#fff", null); cx.restore(); text(tr(m.work.c.do), Math.max(cam.x + 230, Math.min(cam.x + VIEW.w - 230, m.x)), m.y + 52, 22); }
+  puffs = puffs.filter((p) => (p.t -= dt) > 0); for (const p of puffs) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 380 * dt; cx.globalAlpha = Math.min(1, p.t * 2); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, 7, 0, 7); cx.fill(); } cx.globalAlpha = 1;
+  // on the glass: the end of the night, and arrows to what can't be seen
+  cx.setTransform(px, 0, 0, px, 0, 0);
+  if (g.closing()) { cx.fillStyle = `rgba(40,10,90,${calm ? .2 : .2 + .14 * Math.sin(clock * 7)})`; cx.fillRect(0, 0, VIEW.w, VIEW.h); }
+  if (finger && !held.size) { cx.strokeStyle = "#fffb"; cx.lineWidth = 5; cx.beginPath(); cx.arc(finger.x, finger.y, 26 + wave * 3, 0, 7); cx.stroke(); }
+  for (const c of g.chores) arrow(c.c.x, c.c.y, "#ffe14d", c.c.icon); if (g.mode === "door") for (const t of g.got < g.goal ? g.things : [g.exit]) arrow(t.c.x, t.c.y, "#7fd8ff", t.c.icon); if (!m.hidden || W) arrow(W.x, W.y - 40, T.foe === "trog" ? "#ffb35c" : "#c56bff", T.foe === "trog" ? "🦴" : "🧹");
+}
+function arrow(x, y, color, icon) {
+  const sx = x - cam.x, sy = y - cam.y; if (sx > 0 && sx < VIEW.w && sy > 70 && sy < VIEW.h) return;
+  const mx = VIEW.w / 2, my = VIEW.h / 2, a = Math.atan2(sy - my, sx - mx), k = Math.min((mx - 54) / Math.abs(Math.cos(a) || 1e-6), (my - 150) / Math.abs(Math.sin(a) || 1e-6)), ex = mx + Math.cos(a) * k, ey = my + 20 + Math.sin(a) * k;
+  cx.save(); cx.translate(ex, ey); cx.rotate(a); cx.fillStyle = color; cx.strokeStyle = "#2a2140"; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(48, 0); cx.lineTo(24, -19); cx.arc(0, 0, 30, -.68, .68, true); cx.lineTo(24, 19); cx.closePath(); cx.fill(); cx.stroke(); cx.restore(); text(icon, ex, ey + 10, 28, "#fff", null);
+}
+const set = (k, el, prop, v) => { if (shown[k] !== v) { shown[k] = v; if (prop[0] === "-") el.style.setProperty(prop, v); else el[prop] = v; } };
+function hud(all, dt = 0) {
+  if (all) shown = {}; const m = g.hero, hearts = "❤️".repeat(g.hearts) + "🖤".repeat(SET.hearts - g.hearts);
+  $("#fill").style.transform = `scaleX(${g.got / g.goal})`; set("t", $("#clock"), "textContent", g.time < SET.headStart ? tr(`¡Escóndete o corre! ${Math.ceil(SET.headStart - g.time)}`) : `${tr(g.mode === "list" ? `Tareas: ${g.got} de ${g.goal}` : g.got < g.goal ? `Cosas: ${g.got} de ${g.goal}` : "¡Corre a la puerta!")}   ${hearts}`);
+  const busy = m.ready / SET.ability.cooldown; set("u", $("#b-use"), "--p", (100 - busy * 100).toFixed(0) + "%"); set("ud", $("#b-use"), "disabled", !g.canUse()); const hide = g.hidePlace() >= 0 && !m.hidden; set("hd", $("#b-hide"), "disabled", !hide); set("ld", $("#b-lie"), "disabled", !g.canLie());
+  const box = $("#chores"); for (const c of g.chores) { if (!c.el) { c.el = document.createElement("div"); c.el.className = "chore pop"; c.el.innerHTML = "<i></i><b></b><u><s></s></u>"; c.el.children[0].textContent = c.c.icon; c.el.children[1].textContent = `${tr(c.c.say)} ${tr(`En ${ROOMS[c.c.room].n}.`)}`; box.append(c.el); } c.el.querySelector("s").style.transform = `scaleX(${Math.max(0, c.left / SET.chores.limit)})`; c.el.classList.toggle("late", c.left < 4); }
+  for (const e of [...box.children]) if (!g.chores.some((c) => c.el === e)) e.remove();
+  if (frame % 3 === 0 || all) { const s = map.width / WORLD.w; mc.drawImage(small, 0, 0, map.width, map.height); for (const c of g.chores) { const [x, y, w, h] = ROOMS[c.c.room].box; mc.fillStyle = "rgba(150,40,240,.55)"; mc.fillRect(x * s, y * s, w * s, h * s); dot(c.c.x, c.c.y, 6, "#ffe14d"); } for (const c of g.coffee) dot(c.x, c.y, 4, "#7b4a25"); if (g.mode === "door") for (const t of g.got < g.goal ? g.things : [g.exit]) dot(t.c.x, t.c.y, 7, "#7fd8ff"); for (const o of g.others) dot(o.x, o.y, 5, "#ff8fb8"); dot(g.witch.x, g.witch.y, 8, "#8a2fc0"); if (!m.hidden) dot(m.x, m.y, 8, save.people[T.hero].c1); function dot(x, y, r, c) { mc.beginPath(); mc.arc(x * s, y * s, r * 2, 0, 7); mc.fillStyle = c; mc.fill(); mc.lineWidth = 3; mc.strokeStyle = "#fff"; mc.stroke(); } }
+  const placed = g.chores.length ? [{ x: 390, y: 58, w: 500, h: box.offsetHeight }] : [];
+  for (const o of m.hidden ? [g.witch] : [m, g.witch]) placed.push({ x: o.x - cam.x - 45, y: o.y - cam.y - 118, w: 90, h: 135 });
+  for (const id in talks) { const b = talks[id]; if (b.t <= 0) continue; b.t -= dt; if (b.t <= 0) { b.e.classList.remove("on"); continue; } const o = b.who, ox = o.x - cam.x, oy = o.y - cam.y, up = oy - 146 - b.h, side = [ox - b.w - 60, ox + 60];
+    // the first place where it covers neither the hero, the witch nor another bubble
+    const places = [[ox - b.w / 2, id === "hero" ? oy + 30 : up], [side[0], up], [side[1], up], [side[0], oy - 60], [side[1], oy - 60], [ox - b.w / 2, oy + 30], [20, 250], [VIEW.w - b.w - 20, 250]].map(([x, y]) => ({ x: Math.max(20, Math.min(VIEW.w - b.w - 20, x)), y: Math.max(116, Math.min(VIEW.h - b.h - 145, y)), w: b.w, h: b.h }));
+    const old = b.at && places[b.at - 1], free = (p) => placed.every((q) => p.x >= q.x + q.w || q.x >= p.x + p.w || p.y >= q.y + q.h + 4 || q.y >= p.y + p.h + 4), k = old && free(old) ? b.at - 1 : Math.max(0, places.findIndex(free)), { x, y } = places[k];
+    b.at = k + 1; placed.push(places[k]); b.e.style.translate = `${Math.round(x)}px ${Math.round(y)}px`; }
+}
+/* ---------- keys, finger and mouse ---------- */
+const act = { use: () => g.use(), hide: () => g.hideNow(), lie: () => g.lieNow() };
+const live = () => now === "game" && g && !g.over && !paused;
+document.addEventListener("keydown", (e) => {
+  if (now !== "game" || !g) return;
+  if (e.code === "Escape" || e.code === "KeyP") { e.preventDefault(); if (!e.repeat) pause(!paused); return; }
+  if (!live()) return; if (KEYS[e.code]) { e.preventDefault(); held.add(e.code); finger = null; } else if (["Space", "KeyE", "KeyQ"].includes(e.code)) { e.preventDefault(); if (!e.repeat) act[{ Space: "use", KeyE: "hide", KeyQ: "lie" }[e.code]](); }
+});
+document.addEventListener("keyup", (e) => { held.delete(e.code); if (now === "game" && e.code === "Space" && !paused) e.preventDefault(); });
+const spot = (e) => { const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / zoom, y = (e.clientY - r.top) / zoom; return turned ? { x: y, y: VIEW.h - x } : { x, y }; };
+canvas.addEventListener("pointerdown", (e) => { if (!live()) return; e.preventDefault(); finger = { id: e.pointerId, ...spot(e) }; try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* a finger that has already gone */ } });
+canvas.addEventListener("pointermove", (e) => { if (finger && finger.id === e.pointerId) Object.assign(finger, spot(e)); });
+for (const t of ["pointerup", "pointercancel"]) canvas.addEventListener(t, (e) => { if (finger && finger.id === e.pointerId) finger = null; });
+/* On pointerdown and not on click, so they work while another finger is running. */
+for (const [id, k] of [["#b-use", "use"], ["#b-hide", "hide"], ["#b-lie", "lie"]]) $(id).addEventListener("pointerdown", (e) => { e.preventDefault(); if (live()) act[k](); });
+stage.addEventListener("contextmenu", (e) => e.preventDefault());
+function pause(on) { if (now !== "game" || !g || g.over) return; paused = on; held.clear(); finger = null; $("#pause").hidden = !on; if (on) { hush(); $("#go").focus(); } else document.activeElement.blur(); }
+$("#pausa").onclick = () => pause(true); $("#go").onclick = () => pause(false); $("#quit").onclick = () => { paused = false; $("#pause").hidden = true; g = null; tune = "calm"; tempo = 1; levels(); show("level"); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) pause(true); else sync(); }); addEventListener("blur", () => pause(true));
+
+/* ---------- the end of a round ---------- */
+function end(win) {
+  sync(); const R = record(), list = g.mode === "list", t = Math.round(g.time * 10) / 10, old = fastest(g.mode, R)[level - 1], best = win && (!old || t < old);
+  if (best) { save.times[g.mode][R] = fastest(g.mode, R).map((v, i) => (i === level - 1 ? t : v)); store(); }
+  const all = foes(), me = ++run; for (const k in talks) talks[k].t = 0; tune = win ? "party" : "mop"; tempo = 1; hush();
+  $("#e-title").textContent = tr(win ? (list ? L.narrator.list : L.narrator.win) : L.narrator.lose);
+  $("#e-text").textContent = [win ? `Nivel ${level} en ${Math.floor(t)} segundos.` : list ? `Has hecho ${g.got} de ${g.goal} tareas.` : g.got < g.goal ? `Has encontrado ${g.got} de ${g.goal} cosas.` : "¡Solo te faltaba la puerta!", best ? "¡Récord!" : old ? `Tu récord: ${Math.floor(old)} s.` : ""].map(tr).join(" ");
+  const seat = (id, x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${c}"><use href="#c-${id}"/></g></g>`, row = [[880, 222, .85], [1000, 235, .8]];
+  const street = () => `<rect width="1280" height="620" fill="#2b2352"/><g fill="#fff"><circle cx="820" cy="120" r="3"/><circle cx="960" cy="200" r="2"/><circle cx="1060" cy="90" r="3"/><circle cx="1220" cy="230" r="2"/></g><circle cx="1130" cy="190" r="44" fill="#ffeeb5"/><rect y="470" width="1280" height="150" fill="#4b4566"/><path d="M0 548H1280" stroke="#ffe9b8" stroke-width="8" stroke-dasharray="70 50"/>
+    <g ${LINE}><path d="M0 60 H640 V474 H0Z" fill="#59478f"/><path d="M215 474 V190 H485 V474Z" fill="#ffe9b8"/><path d="M485 474 V190 L580 214 V500Z" fill="#8a4b2b"/><circle cx="562" cy="350" r="8" fill="#ffd23f"/><rect x="40" y="210" width="120" height="120" fill="#ffd76a"/><path d="M100 210V330M40 270H160"/><path d="M180 474 H520 L550 500 H150Z" fill="#8a80b0"/></g>
+    ${seat("foe", 350, 226, .95, "bob")}${all.slice(1).map((q, i) => seat(q[0], 195 + i * 320, 365, .7, "bob late")).join("")}${seat("me", 860, 250, 1.05, "run")}`;
+  $("#e-pic").innerHTML = win && !list ? street() : win
+    ? `<rect width="1280" height="620" fill="#e9c98f"/><rect y="430" width="1280" height="190" fill="#a86f42"/><g ${LINE}><path d="M290 480 V290 Q290 250 335 250 H1010 Q1060 250 1060 290 V480Z" fill="#c94d5e"/></g>${seat("me", 500, 210, .95, "bob")}${seat("foe", 700, 206, .95, "bob late")}${all.slice(1).map((q, i) => seat(q[0], ...row[i], "bob")).join("")}<g ${LINE}><path d="M310 392 H1040 V482 H310Z" fill="#e0697a"/><path d="M250 380 Q250 346 290 346 Q328 346 328 380 V492 H250Z M1022 380 Q1022 346 1062 346 Q1100 346 1100 380 V492 H1022Z" fill="#b53f50"/><path d="M520 430 L700 430 L724 474 H496Z" fill="#d9a566"/><ellipse cx="610" cy="450" rx="84" ry="16" fill="#f2b84b"/><g fill="#d8412f" stroke-width="3"><circle cx="575" cy="448" r="7"/><circle cx="612" cy="444" r="7"/><circle cx="648" cy="451" r="7"/><circle cx="600" cy="457" r="6"/></g></g>`
+    : `<rect width="1280" height="620" fill="#ffe9bd"/><path d="M0 0H1280V430H0Z" fill="#c9f0ea"/><path d="M0 70H1280M0 140H1280M0 210H1280M0 280H1280M0 350H1280M90 0V430M230 0V430M370 0V430M510 0V430M650 0V430M790 0V430M930 0V430M1070 0V430M1210 0V430" stroke="#a9dfd7" stroke-width="5"/><g fill="#b57be0" opacity=".55"><circle cx="420" cy="470" r="80"/><circle cx="520" cy="500" r="70"/><circle cx="640" cy="480" r="86"/><circle cx="330" cy="500" r="56"/></g><g transform="translate(520 200)"><g class="mop">${T.foe === "trog" ? "" : `<g ${LINE}><path d="M96 -20 V250" stroke-width="14"/><path d="M96 -20 V250" stroke="#a5713d" stroke-width="7"/><path d="M62 244 q34 -18 68 0 l12 42 q-12 10 -20 0 q-10 12 -20 0 q-10 12 -20 0 q-10 12 -20 0 q-10 8 -14 0z" fill="#fff"/></g>`}<use href="#c-meA" transform="scale(1.05)"/></g></g>${seat("foe", 860, 190, 1.05, "bob")}${all.slice(1).map((q, i) => seat(q[0], 1040 + i * 130, 300, .8, "bob late")).join("")}`;
+  $("#e-bub").textContent = tr(win ? (list ? L.foe.win : L.foe.bye) : pickLine(L.foe.lose)); $("#e-bub").style.left = win ? (list ? "560px" : "200px") : "660px"; $("#e-bub").style.top = win ? "112px" : "104px"; 
+  $("#e-next").hidden = !win || level === 3; $("#e-next").textContent = tr(`¡Al nivel ${level + 1}!`); show("end"); if (win) fx([72, 76, 79, 84, 79, 84, 88], .11); else fx([[72, 40]], .7, "sawtooth", .07);
+  speak(`${$("#e-title").textContent}`, 1); setTimeout(() => { if (me === run && now === "end") speak($("#e-bub").textContent, "foe"); }, 3000);
+}
+$("#again").onclick = play; $("#e-next").onclick = () => { level++; versus(++run); }; $("#other").onclick = () => { run++; hush(); tune = "calm"; choose(); };
+
+/* ---------- the language ---------- */
+/* The texts written in the page above, with their Spanish. The other screens write their own texts each time they open. */
+const fixed = []; { const w = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, es = n.data.trim(); if (es) fixed.push((t) => { n.data = t(es); }); } }
+for (const a of ["aria-label", "title"]) for (const e of stage.querySelectorAll(`[${a}]`)) { const es = e.getAttribute(a); fixed.push((t) => e.setAttribute(a, t(es))); }
+function language() {
+  document.documentElement.lang = save.lang; document.title = tr("¡Que viene la bruja!"); for (const f of fixed) f(tr); soundButtons(); words();
+  for (const b of $("#lang").children) b.setAttribute("aria-checked", b.dataset.l === save.lang);
+}
+for (const b of $("#lang").children) b.onclick = () => { if (b.dataset.l === save.lang) return; save.lang = b.dataset.l; store(); hush(); language(); if (!$("#voices").hidden) voiceMenu(); if (RECORDED.includes(save.cast)) load(tape(save.cast)); ready = ready.then(paintHouse); };
+addEventListener("resize", fit); dress(); fit(); language();
+
+/* From a web link (not from a file) the game can be installed on a phone, and after the first time it opens without internet: see sw.js. */
+if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator && window === top) {
+  const link = (rel, href) => document.head.append(Object.assign(document.createElement("link"), { rel, href }));
+  link("manifest", "bruja.webmanifest"); link("icon", "bruja/icon-192.png"); link("apple-touch-icon", "bruja/icon-192.png"); navigator.serviceWorker.register("sw.js").catch(() => { /* play with internet */ });
+}
+</script></body></html>

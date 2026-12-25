@@ -1,0 +1,16 @@
+# ¡Que viene la bruja!
+
+A chase game for adults, in Spanish and English. Make your own characters and run around a big house with a witch or a troglodyte behind you.
+
+## Play
+
+Open the link of this page's website, on a phone or a computer. On an Android phone, Chrome's menu has «Añadir a pantalla de inicio» / "Add to Home screen": the game then opens like an app, and works without internet after the first time.
+
+- **Phone**: hold it on its side and keep a finger where you want to go. The red button is your power, the green one hides and the brown one lies.
+- **Computer**: arrow keys or WASD to run, or hold the mouse. Space is your power, E hides and Q lies.
+
+Names, characters and records stay in your browser. Nothing is sent anywhere.
+
+## Credits
+
+The recorded voices are made by a computer, with the free models [Supertonic 3](https://github.com/supertone-inc/supertonic) (OpenRAIL-M licence), [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) and [Piper](https://github.com/OHF-Voice/piper1-gpl). Piper's speakers come from the [Sharvard corpus](https://datashare.ed.ac.uk/handle/10283/574) (CC BY 3.0) and davefx (CC0), and in English from the [VCTK corpus](https://datashare.ed.ac.uk/handle/10283/3443) (CC BY 4.0).
