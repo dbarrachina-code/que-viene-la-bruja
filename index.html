@@ -130,6 +130,8 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
 #cover{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(16px,2vh);padding:12px 24px;background:linear-gradient(#1b1538,#6a3f98);text-align:center;font-size:18px;line-height:1.35}
 #cover svg{width:70vw;height:36vh;flex:0 1 auto;min-height:60px}#cover>:not(svg){flex:none}#cover .logo{position:static;font-size:min(17vw,84px)}#cover p{margin:0}#cover .big{padding:14px 56px}#cover a{color:#ffe9b8;padding:10px}
 #cover .lang{display:flex}#cover .lang button{padding:10px 20px;font-size:17px;background:#463a7d;border:3px solid #fff}#cover .lang button:first-child{border-radius:20px 0 0 20px}#cover .lang button:last-child{border-radius:0 20px 20px 0;border-left:0}#cover .lang button[aria-checked=true]{background:#ff9f2e;color:#2a2140;font-weight:bold}
+#repaint{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(16px,3vh);padding:12px 24px;background:#1b1538;text-align:center;font-size:18px;line-height:1.35}
+#repaint b{font-size:24px}#repaint p{margin:0;max-width:520px}#repaint a{padding:12px 30px;border:3px solid #fff;border-radius:20px;background:#ff9f2e;color:#2a2140;font-size:22px;font-weight:bold;text-decoration:none}#repaint button{padding:8px 22px;font-size:17px;background:#463a7d;border:3px solid #fff}
 #turn{position:fixed;left:50%;top:50%;padding:12px 22px;border-radius:30px;background:#2a2140;border:3px solid #ffb52e;font-size:20px;font-weight:bold;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);animation:gone .5s 3.5s forwards}@keyframes gone{to{opacity:0;visibility:hidden}}
 .touch #keys{margin:0 20px;white-space:nowrap}
 .touch .act small{display:none}
@@ -218,7 +220,8 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
 </div>
 <div id="turn" hidden>🔄 Gira el teléfono</div>
 <div id="cover" hidden><svg viewBox="-170 -140 340 400" aria-hidden="true"><circle cy="60" r="165" fill="#ffeeb5"/><use href="#c-witchF" transform="translate(6 22) scale(.72)"/></svg><div class="logo"><small>¡Que viene</small>la bruja!</div>
- <button class="big" id="go-in">Jugar</button><p>🔄 Se juega con el teléfono tumbado.</p><div class="lang" role="radiogroup" aria-label="Idioma / Language"><button role="radio" data-l="es" lang="es">Español</button><button role="radio" data-l="en" lang="en">English</button></div><a id="chrome" hidden>¿Se ve mal? Abrir en Chrome</a></div>
+ <button class="big" id="go-in">Jugar</button><p>🔄 Se juega con el teléfono tumbado.</p><div class="lang" role="radiogroup" aria-label="Idioma / Language"><button role="radio" data-l="es" lang="es">Español</button><button role="radio" data-l="en" lang="en">English</button></div><a class="chrome" hidden>¿Se ve mal? Abrir en Chrome</a></div>
+<div id="repaint" hidden><b>Este navegador cambia los colores</b><p>Su modo oscuro repinta el juego. En Chrome se ve con sus colores.</p><a class="chrome">Abrir en Chrome</a><p>También puedes quitar el modo oscuro de este navegador y volver a abrir el juego.</p><button id="as-is">Jugar así</button></div>
 <script>
 "use strict";
 /* ---------- settings: change these to make the game easier or harder ----------
@@ -701,6 +704,7 @@ const EN = {
   "¡Papá, juega conmigo!": "Daddy, play with me!", "¡A caballito!": "Piggyback!", "¡Guau, guau!": "Woof, woof!",
   "Haz las {n} tareas. ¡Que no te pille {b}!": "Do the {n} chores. Don't let {b} catch you!", "Coge tus {n} cosas y sal por la puerta. ¡Que no te pille {b}!": "Grab your {n} things and get out the front door. Don't let {b} catch you!", "¡Que no te pille {b}!": "Don't let {b} catch you!",
   "🔄 Gira el teléfono": "🔄 Turn your phone", "Jugar": "Play", "🔄 Se juega con el teléfono tumbado.": "🔄 You play with the phone on its side.", "¿Se ve mal? Abrir en Chrome": "Does it look wrong? Open in Chrome",
+  "Este navegador cambia los colores": "This browser changes the colors", "Su modo oscuro repinta el juego. En Chrome se ve con sus colores.": "Its dark mode repaints the game. Chrome shows its real colors.", "Abrir en Chrome": "Open in Chrome", "También puedes quitar el modo oscuro de este navegador y volver a abrir el juego.": "You can also turn off this browser's dark mode and open the game again.", "Jugar así": "Play anyway",
   "Deja el dedo donde quieras ir": "Hold your finger where you want to go", "Botón rojo": "Red button", "Botón verde": "Green button", "Botón marrón": "Brown button", "Voz del teléfono": "Phone voice", "Este teléfono no tiene voz en español.": "This phone has no English voice.",
   "Corre con las flechas o con el dedo": "Run with the arrow keys or your finger", "Espacio": "Space", "E: esconderse": "E: hide",
   // the house
@@ -1580,7 +1584,7 @@ $("#again").onclick = play; $("#e-next").onclick = () => { level++; versus(++run
 
 /* ---------- the language ---------- */
 /* The texts written in the page above, with their Spanish. The other screens write their own texts each time they open. */
-const fixed = []; for (const part of [stage, $("#turn"), $("#cover")]) { const w = document.createTreeWalker(part, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, es = n.data.trim(); if (es) fixed.push((t) => { n.data = t(es); }); } }
+const fixed = []; for (const part of [stage, $("#turn"), $("#cover"), $("#repaint")]) { const w = document.createTreeWalker(part, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, es = n.data.trim(); if (es) fixed.push((t) => { n.data = t(es); }); } }
 for (const a of ["aria-label", "title"]) for (const e of stage.querySelectorAll(`[${a}]`)) { const es = e.getAttribute(a); fixed.push((t) => e.setAttribute(a, t(es))); }
 function language() {
   document.documentElement.lang = save.lang; document.title = tr("¡Que viene la bruja!"); for (const f of fixed) f(tr); soundButtons(); words();
@@ -1589,9 +1593,19 @@ function language() {
 for (const b of document.querySelectorAll(".lang button")) b.onclick = () => { if (b.dataset.l === save.lang) return; save.lang = b.dataset.l; store(); hush(); language(); if (!$("#voices").hidden) voiceMenu(); if (RECORDED.includes(save.cast)) load(tape(save.cast)); ready = ready.then(paintHouse); };
 addEventListener("resize", fit); dress(); fit(); language();
 
+/* The dark mode of Samsung Internet repaints every page, also one that asks it not to, and drawings, pictures and canvases too. But it repaints the drawing before the page reads it back,
+   so a drawing of the moon that comes back in another color gives it away. The margin is for browsers that change the colors a little to protect the player. */
+async function repainted() {
+  try {
+    const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = c.height = 20; x.drawImage(await picture('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="#ffeeb5"/></svg>', 20, 20), 0, 0);
+    const [red, green, blue] = x.getImageData(10, 10, 1, 1).data; return Math.abs(red - 255) + Math.abs(green - 238) + Math.abs(blue - 181) > 60;
+  } catch (e) { return false; }
+}
 /* A link tapped in another app can open in a small browser of that app, and its name does not always say so. So on Android there is always a way to Chrome: an intent: address asks for it. */
 if (/^https?:$/.test(location.protocol) && /Android/.test(navigator.userAgent)) {
-  $("#chrome").href = `intent://${location.host}${location.pathname}#Intent;scheme=${location.protocol.slice(0, -1)};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.origin + location.pathname)};end`; $("#chrome").hidden = false;
+  const chrome = `intent://${location.host}${location.pathname}#Intent;scheme=${location.protocol.slice(0, -1)};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.origin + location.pathname)};end`;
+  for (const a of document.querySelectorAll("a.chrome")) { a.href = chrome; a.hidden = false; }
+  $("#as-is").onclick = () => { $("#repaint").hidden = true; }; repainted().then((yes) => { $("#repaint").hidden = !yes; });
 }
 
 /* From a web link (not from a file) the game can be installed on a phone, and after the first time it opens without internet: see sw.js. */
