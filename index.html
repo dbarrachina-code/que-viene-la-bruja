@@ -852,8 +852,8 @@ function fit() {
 }
 /* The button to install the game, on the first screen. The browser says when it can open its install window (`install`), and a phone without it gets the steps.
    Not in a browser that repaints the colors: there the game offers Chrome, and it is better to install it from Chrome. */
-let install = null, badColors = false;
-const offer = () => { const can = /^https?:$/.test(location.protocol) && !save.installed && !badColors && (install || (TOUCH && !/; wv\)/.test(navigator.userAgent))); for (const b of document.querySelectorAll(".install")) b.hidden = !can || now !== "title"; };
+let install = null, badColors = false, asApp = false;
+const offer = () => { const can = /^https?:$/.test(location.protocol) && !asApp && !badColors && (install || (TOUCH && !/; wv\)/.test(navigator.userAgent))); for (const b of document.querySelectorAll(".install")) b.hidden = !can || now !== "title"; };
 /* An upright phone starts with a screen made for it, and then is told to turn if the browser could not do it. */
 const hint = () => { $("#cover").hidden = !turned || now !== "title"; $("#turn").hidden = !turned || now !== "hero"; offer(); };
 
@@ -1195,7 +1195,7 @@ function clean(s) {
   ["push-witch", "slide-witch"].forEach((h, n) => { const old = (o.best || {})[heroes[n]]; best[h] = [0, 1, 2].map((i) => time(old && old[i])); });
   // `best` are the seconds of the first version of the game, when a round was one minute: kept, but not shown. `times` are the fastest wins, for each kind of team (record())
   const times = {}; for (const m of ["list", "door"]) { times[m] = {}; const all = (o.times && o.times[m]) || {}; for (const h of Object.keys(all)) if (/^[a-z-]{1,20}$/.test(h) && Array.isArray(all[h])) times[m][now(h)] = [0, 1, 2].map((i) => (all[h][i] > 0 && Number.isFinite(all[h][i]) ? all[h][i] : 0)); }
-  return { best, times, people: MAKER.clean(o.people), families: (Array.isArray(o.families) ? o.families : []).slice(0, MAKER.MOST).map(MAKER.clean), mode: o.mode === "door" ? "door" : "list", installed: o.installed === true, music: o.music !== false, voice: o.voice !== false, lang: o.lang === "en" ? "en" : "es", cast: typeof o.cast === "string" && Object.hasOwn(CASTS, o.cast) ? o.cast : "supertonic" };
+  return { best, times, people: MAKER.clean(o.people), families: (Array.isArray(o.families) ? o.families : []).slice(0, MAKER.MOST).map(MAKER.clean), mode: o.mode === "door" ? "door" : "list", music: o.music !== false, voice: o.voice !== false, lang: o.lang === "en" ? "en" : "es", cast: typeof o.cast === "string" && Object.hasOwn(CASTS, o.cast) ? o.cast : "supertonic" };
 }
 try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
 /* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage, while the real save is still there.
@@ -1617,9 +1617,9 @@ if (/^https?:$/.test(location.protocol) && /Android/.test(navigator.userAgent)) 
   $("#as-is").onclick = () => { $("#repaint").hidden = true; }; repainted().then((yes) => { $("#repaint").hidden = !yes; badColors = yes; offer(); });
 }
 
-/* The game has been installed when it opens as an app, or when the browser says so. If the browser offers to install it again, the player has taken it away. */
+/* The button is hidden only while the game runs as an app, or right after installing it. Do not save that it was installed: a page can't see that the player has taken it away. */
 {
-  const done = (yes) => { if (save.installed !== yes) { save.installed = yes; store(); } offer(); }, steps = (on) => { $("#steps").hidden = !on; if (on) $("#s-close").focus(); };
+  const done = (yes) => { asApp = yes; offer(); }, steps = (on) => { $("#steps").hidden = !on; if (on) $("#s-close").focus(); };
   if (/^https?:$/.test(location.protocol) && ["fullscreen", "standalone"].some((m) => matchMedia(`(display-mode: ${m})`).matches) && !document.fullscreenElement) done(true);
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); install = e; done(false); }); addEventListener("appinstalled", () => { install = null; done(true); });
   const iphone = /iPhone|iPad/.test(navigator.userAgent); $("#s-android").hidden = iphone; $("#s-iphone").hidden = !iphone;
