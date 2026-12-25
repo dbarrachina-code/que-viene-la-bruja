@@ -108,7 +108,7 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
 #pause{position:absolute;inset:0;z-index:10;background:#1b1538e6;text-align:center;padding-top:60px}
 #pause ul{display:inline-block;text-align:left;font-size:22px;line-height:1.5;margin:14px 0 22px;padding-left:24px;max-width:900px}
 .big.alt{background:#fff}
-#reglas{right:16px;top:62px;height:36px}
+#reglas{right:16px;top:62px;height:36px}#install{right:16px;top:106px;height:36px}
 #modes{display:flex;justify-content:center;margin-top:10px}
 #modes button{height:46px;padding:0 24px;font-size:21px;font-weight:bold;background:#463a7d;border:3px solid #fff}#modes button:first-child{border-radius:23px 0 0 23px}#modes button:last-child{border-radius:0 23px 23px 0;border-left:0}
 #modes button[aria-checked=true]{background:#ff9f2e;color:#2a2140}
@@ -125,13 +125,14 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
 #e-box{position:absolute;left:0;right:0;bottom:14px;text-align:center}#e-box .big{margin:10px 8px 6px}
 .late{animation-delay:-.6s}
 /* On a phone everything is half the size: the small buttons at the top answer to a finger a little above and below too. */
-.touch .corner:after,.touch #lang button:after{content:"";position:absolute;inset:-17px -5px}.touch #lang button{position:relative}.touch #back:after,.touch #lang button:after{bottom:0}.touch #reglas:after{top:0}
+.touch .corner:after,.touch #lang button:after{content:"";position:absolute;inset:-17px -5px}.touch #lang button{position:relative}.touch #back:after,.touch #lang button:after{bottom:0}.touch #reglas:after,.touch #install:after{top:0}
 /* Out of the stage, so that they stay upright when it is turned: the first screen of an upright phone, and a reminder to turn it. */
 #cover{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(16px,2vh);padding:12px 24px;background:linear-gradient(#1b1538,#6a3f98);text-align:center;font-size:18px;line-height:1.35}
 #cover svg{width:70vw;height:36vh;flex:0 1 auto;min-height:60px}#cover>:not(svg){flex:none}#cover .logo{position:static;font-size:min(17vw,84px)}#cover p{margin:0}#cover .big{padding:14px 56px}#cover a{color:#ffe9b8;padding:10px}
 #cover .lang{display:flex}#cover .lang button{padding:10px 20px;font-size:17px;background:#463a7d;border:3px solid #fff}#cover .lang button:first-child{border-radius:20px 0 0 20px}#cover .lang button:last-child{border-radius:0 20px 20px 0;border-left:0}#cover .lang button[aria-checked=true]{background:#ff9f2e;color:#2a2140;font-weight:bold}
-#repaint{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(16px,3vh);padding:12px 24px;background:#1b1538;text-align:center;font-size:18px;line-height:1.35}
-#repaint b{font-size:24px}#repaint p{margin:0;max-width:520px}#repaint a{padding:12px 30px;border:3px solid #fff;border-radius:20px;background:#ff9f2e;color:#2a2140;font-size:22px;font-weight:bold;text-decoration:none}#repaint button{padding:8px 22px;font-size:17px;background:#463a7d;border:3px solid #fff}
+.panel{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(16px,3vh);padding:12px 24px;background:#1b1538;text-align:center;font-size:18px;line-height:1.35}
+.panel b{font-size:24px}.panel p{margin:0;max-width:520px}.panel a{padding:12px 30px;border:3px solid #fff;border-radius:20px;background:#ff9f2e;color:#2a2140;font-size:22px;font-weight:bold;text-decoration:none}.panel button{padding:8px 22px;font-size:17px;background:#463a7d;border:3px solid #fff}
+.panel ol{margin:0;padding-left:24px;max-width:520px;text-align:left}.panel li{margin-bottom:6px}#cover .second{padding:9px 28px;font-size:20px;background:#fff}
 #turn{position:fixed;left:50%;top:50%;padding:12px 22px;border-radius:30px;background:#2a2140;border:3px solid #ffb52e;font-size:20px;font-weight:bold;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);animation:gone .5s 3.5s forwards}@keyframes gone{to{opacity:0;visibility:hidden}}
 .touch #keys{margin:0 20px;white-space:nowrap}
 .touch .act small{display:none}
@@ -200,7 +201,7 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
  <div class="scene" id="s-end"><svg id="e-pic" viewBox="0 0 1280 620" aria-hidden="true"></svg><div id="e-top"><h2 id="e-title"></h2></div><div class="bub w on" id="e-bub" style="--t:60%;font-size:26px"></div>
   <div id="e-box"><p id="e-text"></p><br><button class="big" id="e-next"></button><button class="big" id="again">¡Otra vez!</button><button class="big alt" id="other">Cambiar personajes</button></div></div>
 
- <button class="corner" id="reglas">❓ Reglas</button>
+ <button class="corner" id="reglas">❓ Reglas</button><button class="corner install" id="install" hidden>📲 Instalar</button>
  <div id="rules" role="dialog" aria-label="Cómo se juega" hidden><h2>Cómo se juega</h2>
   <div class="ways"><div><h3>📋 Acabar la lista</h3><p id="r-list"></p><p id="r-late"></p></div>
    <div><h3>🚪 Escapar por la puerta</h3><p>Busca tus cosas por la casa: 3, 4 o 5, según el nivel. Después, corre a la puerta de la entrada.</p><p id="r-help"></p></div></div>
@@ -220,8 +221,10 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
 </div>
 <div id="turn" hidden>🔄 Gira el teléfono</div>
 <div id="cover" hidden><svg viewBox="-170 -140 340 400" aria-hidden="true"><circle cy="60" r="165" fill="#ffeeb5"/><use href="#c-witchF" transform="translate(6 22) scale(.72)"/></svg><div class="logo"><small>¡Que viene</small>la bruja!</div>
- <button class="big" id="go-in">Jugar</button><p>🔄 Se juega con el teléfono tumbado.</p><div class="lang" role="radiogroup" aria-label="Idioma / Language"><button role="radio" data-l="es" lang="es">Español</button><button role="radio" data-l="en" lang="en">English</button></div><a class="chrome" hidden>¿Se ve mal? Abrir en Chrome</a></div>
-<div id="repaint" hidden><b>Este navegador cambia los colores</b><p>Su modo oscuro repinta el juego. En Chrome se ve con sus colores.</p><a class="chrome">Abrir en Chrome</a><p>También puedes quitar el modo oscuro de este navegador y volver a abrir el juego.</p><button id="as-is">Jugar así</button></div>
+ <button class="big" id="go-in">Jugar</button><button class="big second install" hidden>📲 Instalar</button><p>🔄 Se juega con el teléfono tumbado.</p><div class="lang" role="radiogroup" aria-label="Idioma / Language"><button role="radio" data-l="es" lang="es">Español</button><button role="radio" data-l="en" lang="en">English</button></div><a class="chrome" hidden>¿Se ve mal? Abrir en Chrome</a></div>
+<div id="repaint" class="panel" hidden><b>Este navegador cambia los colores</b><p>Su modo oscuro repinta el juego. En Chrome se ve con sus colores.</p><a class="chrome">Abrir en Chrome</a><p>También puedes quitar el modo oscuro de este navegador y volver a abrir el juego.</p><button id="as-is">Jugar así</button></div>
+<div id="steps" class="panel" role="dialog" aria-label="Instalar el juego" hidden><b>Instalar el juego</b><p>Tendrás un icono en el teléfono, y se abre en toda la pantalla y sin internet.</p>
+ <ol id="s-android"><li>Abre el menú del navegador (⋮ o ☰).</li><li>Elige «Añadir a pantalla de inicio» o «Instalar».</li><li>Abre el juego desde su icono.</li></ol><ol id="s-iphone"><li>Toca el botón de compartir del navegador.</li><li>Elige «Añadir a pantalla de inicio».</li><li>Abre el juego desde su icono.</li></ol><button id="s-close">Cerrar</button></div>
 <script>
 "use strict";
 /* ---------- settings: change these to make the game easier or harder ----------
@@ -704,6 +707,8 @@ const EN = {
   "¡Papá, juega conmigo!": "Daddy, play with me!", "¡A caballito!": "Piggyback!", "¡Guau, guau!": "Woof, woof!",
   "Haz las {n} tareas. ¡Que no te pille {b}!": "Do the {n} chores. Don't let {b} catch you!", "Coge tus {n} cosas y sal por la puerta. ¡Que no te pille {b}!": "Grab your {n} things and get out the front door. Don't let {b} catch you!", "¡Que no te pille {b}!": "Don't let {b} catch you!",
   "🔄 Gira el teléfono": "🔄 Turn your phone", "Jugar": "Play", "🔄 Se juega con el teléfono tumbado.": "🔄 You play with the phone on its side.", "¿Se ve mal? Abrir en Chrome": "Does it look wrong? Open in Chrome",
+  "📲 Instalar": "📲 Install", "Instalar el juego": "Install the game", "Tendrás un icono en el teléfono, y se abre en toda la pantalla y sin internet.": "You get an icon on your phone, and it opens in the whole screen and without internet.",
+  "Abre el menú del navegador (⋮ o ☰).": "Open the browser's menu (⋮ or ☰).", "Elige «Añadir a pantalla de inicio» o «Instalar».": "Choose “Add to Home screen” or “Install”.", "Abre el juego desde su icono.": "Open the game from its icon.", "Toca el botón de compartir del navegador.": "Tap the browser's share button.", "Elige «Añadir a pantalla de inicio».": "Choose “Add to Home Screen”.",
   "Este navegador cambia los colores": "This browser changes the colors", "Su modo oscuro repinta el juego. En Chrome se ve con sus colores.": "Its dark mode repaints the game. Chrome shows its real colors.", "Abrir en Chrome": "Open in Chrome", "También puedes quitar el modo oscuro de este navegador y volver a abrir el juego.": "You can also turn off this browser's dark mode and open the game again.", "Jugar así": "Play anyway",
   "Deja el dedo donde quieras ir": "Hold your finger where you want to go", "Botón rojo": "Red button", "Botón verde": "Green button", "Botón marrón": "Brown button", "Voz del teléfono": "Phone voice", "Este teléfono no tiene voz en español.": "This phone has no English voice.",
   "Corre con las flechas o con el dedo": "Run with the arrow keys or your finger", "Espacio": "Space", "E: esconderse": "E: hide",
@@ -845,8 +850,12 @@ function fit() {
   const { clientWidth: w, clientHeight: h } = document.documentElement; turned = TOUCH && h > w;
   zoom = turned ? Math.min(h / VIEW.w, w / VIEW.h) : Math.min(w / VIEW.w, h / VIEW.h); stage.style.transform = `${turned ? "rotate(90deg) " : ""}scale(${zoom}) translate(-50%,-50%)`; sizeCanvas(); hint();
 }
+/* The button to install the game, on the first screen. The browser says when it can open its install window (`install`), and a phone without it gets the steps.
+   Not in a browser that repaints the colors: there the game offers Chrome, and it is better to install it from Chrome. */
+let install = null, badColors = false;
+const offer = () => { const can = /^https?:$/.test(location.protocol) && !save.installed && !badColors && (install || (TOUCH && !/; wv\)/.test(navigator.userAgent))); for (const b of document.querySelectorAll(".install")) b.hidden = !can || now !== "title"; };
 /* An upright phone starts with a screen made for it, and then is told to turn if the browser could not do it. */
-const hint = () => { $("#cover").hidden = !turned || now !== "title"; $("#turn").hidden = !turned || now !== "hero"; };
+const hint = () => { $("#cover").hidden = !turned || now !== "title"; $("#turn").hidden = !turned || now !== "hero"; offer(); };
 
 const LINE = 'stroke="#2a2140" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
 /* ---------- the characters: what can be chosen, how they are drawn and the screen to choose ----------
@@ -1186,7 +1195,7 @@ function clean(s) {
   ["push-witch", "slide-witch"].forEach((h, n) => { const old = (o.best || {})[heroes[n]]; best[h] = [0, 1, 2].map((i) => time(old && old[i])); });
   // `best` are the seconds of the first version of the game, when a round was one minute: kept, but not shown. `times` are the fastest wins, for each kind of team (record())
   const times = {}; for (const m of ["list", "door"]) { times[m] = {}; const all = (o.times && o.times[m]) || {}; for (const h of Object.keys(all)) if (/^[a-z-]{1,20}$/.test(h) && Array.isArray(all[h])) times[m][now(h)] = [0, 1, 2].map((i) => (all[h][i] > 0 && Number.isFinite(all[h][i]) ? all[h][i] : 0)); }
-  return { best, times, people: MAKER.clean(o.people), families: (Array.isArray(o.families) ? o.families : []).slice(0, MAKER.MOST).map(MAKER.clean), mode: o.mode === "door" ? "door" : "list", music: o.music !== false, voice: o.voice !== false, lang: o.lang === "en" ? "en" : "es", cast: typeof o.cast === "string" && Object.hasOwn(CASTS, o.cast) ? o.cast : "supertonic" };
+  return { best, times, people: MAKER.clean(o.people), families: (Array.isArray(o.families) ? o.families : []).slice(0, MAKER.MOST).map(MAKER.clean), mode: o.mode === "door" ? "door" : "list", installed: o.installed === true, music: o.music !== false, voice: o.voice !== false, lang: o.lang === "en" ? "en" : "es", cast: typeof o.cast === "string" && Object.hasOwn(CASTS, o.cast) ? o.cast : "supertonic" };
 }
 try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
 /* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage, while the real save is still there.
@@ -1584,8 +1593,8 @@ $("#again").onclick = play; $("#e-next").onclick = () => { level++; versus(++run
 
 /* ---------- the language ---------- */
 /* The texts written in the page above, with their Spanish. The other screens write their own texts each time they open. */
-const fixed = []; for (const part of [stage, $("#turn"), $("#cover"), $("#repaint")]) { const w = document.createTreeWalker(part, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, es = n.data.trim(); if (es) fixed.push((t) => { n.data = t(es); }); } }
-for (const a of ["aria-label", "title"]) for (const e of stage.querySelectorAll(`[${a}]`)) { const es = e.getAttribute(a); fixed.push((t) => e.setAttribute(a, t(es))); }
+const fixed = []; for (const part of [stage, $("#turn"), $("#cover"), $("#repaint"), $("#steps")]) { const w = document.createTreeWalker(part, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, es = n.data.trim(); if (es) fixed.push((t) => { n.data = t(es); }); } }
+for (const a of ["aria-label", "title"]) for (const e of document.body.querySelectorAll(`[${a}]`)) { const es = e.getAttribute(a); fixed.push((t) => e.setAttribute(a, t(es))); }
 function language() {
   document.documentElement.lang = save.lang; document.title = tr("¡Que viene la bruja!"); for (const f of fixed) f(tr); soundButtons(); words();
   for (const b of document.querySelectorAll(".lang button")) b.setAttribute("aria-checked", b.dataset.l === save.lang);
@@ -1605,7 +1614,17 @@ async function repainted() {
 if (/^https?:$/.test(location.protocol) && /Android/.test(navigator.userAgent)) {
   const chrome = `intent://${location.host}${location.pathname}#Intent;scheme=${location.protocol.slice(0, -1)};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.origin + location.pathname)};end`;
   for (const a of document.querySelectorAll("a.chrome")) { a.href = chrome; a.hidden = false; }
-  $("#as-is").onclick = () => { $("#repaint").hidden = true; }; repainted().then((yes) => { $("#repaint").hidden = !yes; });
+  $("#as-is").onclick = () => { $("#repaint").hidden = true; }; repainted().then((yes) => { $("#repaint").hidden = !yes; badColors = yes; offer(); });
+}
+
+/* The game has been installed when it opens as an app, or when the browser says so. If the browser offers to install it again, the player has taken it away. */
+{
+  const done = (yes) => { if (save.installed !== yes) { save.installed = yes; store(); } offer(); }, steps = (on) => { $("#steps").hidden = !on; if (on) $("#s-close").focus(); };
+  if (/^https?:$/.test(location.protocol) && ["fullscreen", "standalone"].some((m) => matchMedia(`(display-mode: ${m})`).matches) && !document.fullscreenElement) done(true);
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); install = e; done(false); }); addEventListener("appinstalled", () => { install = null; done(true); });
+  const iphone = /iPhone|iPad/.test(navigator.userAgent); $("#s-android").hidden = iphone; $("#s-iphone").hidden = !iphone;
+  for (const b of document.querySelectorAll(".install")) b.onclick = () => { if (!install) return steps(true); install.prompt(); install = null; offer(); };
+  $("#s-close").onclick = () => steps(false); document.addEventListener("keydown", (e) => { if (e.code === "Escape") steps(false); }); offer();
 }
 
 /* From a web link (not from a file) the game can be installed on a phone, and after the first time it opens without internet: see sw.js. */
