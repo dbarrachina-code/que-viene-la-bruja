@@ -696,7 +696,7 @@ const EN = {
   "¡Que viene la bruja!": "Here comes the witch!", "¡Que viene": "Here comes", "la bruja!": "the witch!", "Empezar": "Start", "← Volver": "← Back", "Saltar ⏭": "Skip ⏭", "Pausa": "Pause",
   "🎵 Música": "🎵 Music", "🎵 No": "🎵 Off", "🔊 Voz": "🔊 Voice", "🔇 No": "🔇 Off", "Elige la voz": "Choose the voice", "Cerrar": "Close",
   "Grabada. Una voz para cada personaje.": "Recorded. One voice for each character.", "Grabada, con otras voces.": "Recorded, with other voices.", "Grabada, con voces de España.": "Recorded, with British voices.",
-  "Voces naturales de Edge": "Edge natural voices", "Necesita Edge e internet. Dice los nombres.": "Needs Edge and internet. Says the names.", "Voz de Windows": "Windows voice", "La de antes, la del robot.": "The old one, the robot.",
+  "Voces naturales de Edge": "Edge natural voices", "Con internet. Dice los nombres: Microsoft recibe las frases.": "Needs internet. Says the names: Microsoft receives the lines.", "Con internet. Dice los nombres: el navegador envía las frases.": "Needs internet. Says the names: the browser sends the lines out.", "Voz de Windows": "Windows voice", "La de antes, la del robot.": "The old one, the robot.",
   "Sin voz": "No voice", "Tampoco suenan los efectos.": "No sound effects either.", "No está en este navegador. Abre el juego en Edge, con internet.": "Not in this browser. Open the game in Edge, with internet.", "Este ordenador no tiene voz en español.": "This computer has no English voice.",
   // choosing the hero and the level
  
@@ -1178,7 +1178,7 @@ const CASTS = {
   supertonic: ["Supertonic", "Grabada. Una voz para cada personaje."],
   kokoro: ["Kokoro", "Grabada, con otras voces."],
   piper: ["Piper", "Grabada, con voces de España."],
-  edge: ["Voces naturales de Edge", "Necesita Edge e internet. Dice los nombres."],
+  edge: ["Voces naturales de Edge", "Con internet. Dice los nombres: Microsoft recibe las frases."],
   windows: ["Voz de Windows", "La de antes, la del robot."],
 };
 
@@ -1279,12 +1279,13 @@ function speak(line, by = 1, rate = 1.05, wait) {
   hush(); talk = performance.now() + t.length * 75 + 500; const id = cast(), who = by === "hero" ? T.hero : by === "foe" ? T.foe : by; if (RECORDED.includes(id)) playClips(id, t, who); else sayLive(id, t, PITCH[who] || who, rate);
 }
 function hush() { talk = 0; turn++; if (playing) for (const s of playing) s.stop(); playing = null; if ("speechSynthesis" in window) speechSynthesis.cancel(); }
-/* The menu to choose a voice. Choosing one plays a line with it. */
+/* The menu to choose a voice. Choosing one plays a line with it.
+   A voice of the computer can work online (`localService`): then somebody else gets the lines, with the names, and the menu says so. */
 function voiceMenu() {
   const box = $("#v-list"), at = [...box.children].indexOf(document.activeElement); box.textContent = "";
   for (const [id, [name, text]] of [...Object.entries(CASTS), ["none", ["Sin voz", "Tampoco suenan los efectos."]]]) {
     const b = document.createElement("button"), s = document.createElement("small"), off = (id === "edge" && !natural().length) || (id === "windows" && !local().length);
-    b.textContent = TOUCH && id === "windows" ? tr("Voz del teléfono") : tr(name); s.textContent = tr(off ? (id === "edge" ? "No está en este navegador. Abre el juego en Edge, con internet." : TOUCH ? "Este teléfono no tiene voz en español." : "Este ordenador no tiene voz en español.") : text); b.append(s); b.disabled = off;
+    b.textContent = TOUCH && id === "windows" ? tr("Voz del teléfono") : tr(name); s.textContent = tr(off ? (id === "edge" ? "No está en este navegador. Abre el juego en Edge, con internet." : TOUCH ? "Este teléfono no tiene voz en español." : "Este ordenador no tiene voz en español.") : id === "windows" && !local()[0].localService ? "Con internet. Dice los nombres: el navegador envía las frases." : text); b.append(s); b.disabled = off;
     b.setAttribute("role", "radio"); b.setAttribute("aria-checked", id === (save.voice ? cast() : "none"));
     b.onclick = () => { save.voice = id !== "none"; if (save.voice) save.cast = id; hush(); store(); soundButtons(); voiceMenu(); speak(L.foe.me, "foe", 1.12); };
     box.append(b);

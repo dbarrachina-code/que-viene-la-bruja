@@ -9,7 +9,7 @@ Open the link of this page's website, on a phone or a computer. On a phone, pres
 - **Phone**: hold it on its side and keep a finger where you want to go. The red button is your power, the green one hides and the brown one lies.
 - **Computer**: arrow keys or WASD to run, or hold the mouse. Space is your power, E hides and Q lies.
 
-Names, characters and records stay in your browser. Nothing is sent anywhere.
+Names, characters and records stay in your browser. The game sends nothing anywhere, unless you choose a voice that works online in the «Voz» / "Voice" menu, such as the natural voices of Edge: then the lines that it says, with the names in them, go to the company that makes the voice (Microsoft, for Edge). The menu says which voices do. The recorded voices, which the game starts with, never do.
 
 ## Credits
 
