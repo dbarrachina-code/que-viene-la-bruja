@@ -4,7 +4,7 @@ A chase game for adults, in Spanish and English. Make your own characters and ru
 
 ## Play
 
-Open the link of this page's website, on a phone or a computer. On an Android phone, Chrome's menu has «Añadir a pantalla de inicio» / "Add to Home screen": the game then opens like an app, and works without internet after the first time.
+Open the link of this page's website, on a phone or a computer. On a phone, press «Instalar» / "Install" on the first screen: the game then opens like an app, and works without internet after the first time.
 
 - **Phone**: hold it on its side and keep a finger where you want to go. The red button is your power, the green one hides and the brown one lies.
 - **Computer**: arrow keys or WASD to run, or hold the mouse. Space is your power, E hides and Q lies.
