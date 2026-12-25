@@ -136,6 +136,9 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
 #turn{position:fixed;left:50%;top:50%;padding:12px 22px;border-radius:30px;background:#2a2140;border:3px solid #ffb52e;font-size:20px;font-weight:bold;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);animation:gone .5s 3.5s forwards}@keyframes gone{to{opacity:0;visibility:hidden}}
 .touch #keys{margin:0 20px;white-space:nowrap}
 .touch .act small{display:none}
+/* On a phone the left thumb has the stick, so the three buttons are under the right one. A finger beside the stage must not move the page. */
+.playing{touch-action:none}
+.touch #b-use{left:auto;right:18px;width:132px;height:132px}.touch #b-hide{right:164px}.touch #b-lie{right:32px;bottom:164px}
 .mop{animation:mop .5s ease-in-out infinite alternate;transform-origin:40px 240px}@keyframes mop{from{transform:translateX(-46px) rotate(-9deg)}to{transform:translateX(46px) rotate(9deg)}}
 @media (prefers-reduced-motion:reduce){.shake,.bob,.run,.pop{animation:none}}
 </style></head><body>
@@ -208,7 +211,7 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
   <ul>
    <li><i>❤️</i><span id="r-lives"></span></li>
    <li><i>⭕</i><span>Quédate en el círculo de la tarea o de la cosa hasta que se llene el reloj.</span></li>
-   <li><i>🏃</i><span>Corre con las flechas, o deja el dedo o el ratón apretado donde quieras ir.</span></li>
+   <li><i>🏃</i><span id="r-run"></span></li>
    <li><i>🔁</i><span>Da vueltas a las mesas, pero no más de 6 segundos a la misma.</span></li>
    <li><i>💪</i><span id="r-use"></span></li>
    <li><i>🙈</i><span id="r-hide"></span></li>
@@ -710,7 +713,7 @@ const EN = {
   "📲 Instalar": "📲 Install", "Instalar el juego": "Install the game", "Tendrás un icono en el teléfono, y se abre en toda la pantalla y sin internet.": "You get an icon on your phone, and it opens in the whole screen and without internet.",
   "Abre el menú del navegador (⋮ o ☰).": "Open the browser's menu (⋮ or ☰).", "Elige «Añadir a pantalla de inicio» o «Instalar».": "Choose “Add to Home screen” or “Install”.", "Abre el juego desde su icono.": "Open the game from its icon.", "Toca el botón de compartir del navegador.": "Tap the browser's share button.", "Elige «Añadir a pantalla de inicio».": "Choose “Add to Home Screen”.",
   "Este navegador cambia los colores": "This browser changes the colors", "Su modo oscuro repinta el juego. En Chrome se ve con sus colores.": "Its dark mode repaints the game. Chrome shows its real colors.", "Abrir en Chrome": "Open in Chrome", "También puedes quitar el modo oscuro de este navegador y volver a abrir el juego.": "You can also turn off this browser's dark mode and open the game again.", "Jugar así": "Play anyway",
-  "Deja el dedo donde quieras ir": "Hold your finger where you want to go", "Botón rojo": "Red button", "Botón verde": "Green button", "Botón marrón": "Brown button", "Voz del teléfono": "Phone voice", "Este teléfono no tiene voz en español.": "This phone has no English voice.",
+  "Corre con el pulgar izquierdo": "Run with your left thumb", "Botón rojo": "Red button", "Botón verde": "Green button", "Botón marrón": "Brown button", "Voz del teléfono": "Phone voice", "Este teléfono no tiene voz en español.": "This phone has no English voice.",
   "Corre con las flechas o con el dedo": "Run with the arrow keys or your finger", "Espacio": "Space", "E: esconderse": "E: hide",
   // the house
   "COCINA": "KITCHEN", "COMEDOR": "DINING ROOM", "SALÓN": "LIVING ROOM", "LAVADERO": "LAUNDRY", "BAÑO": "BATHROOM", "ENTRADA": "ENTRANCE", "NIÑO": "KID'S ROOM", "DORMITORIO": "BEDROOM", "TERRAZA": "TERRACE", "PASILLO": "HALLWAY",
@@ -735,6 +738,7 @@ const EN = {
   "¡Dijiste cinco minutos hace tres horas!": "You said five minutes three hours ago!", "¡No me pasa nada!": "I'm fine. Everything is fine!", "¡Corre, corre, que {b} vuela!": "Run, run, {b} can fly!", "¡A {b} no se le escapa ni una!": "{w} never misses a thing!",
   // the screen of the game and the pause
   "La casa vista desde arriba": "The house seen from above", "Empujar": "Push", "Deslizar": "Slide", "Esconder": "Hide", "¡Escóndete o corre! {n}": "Hide or run! {n}", "Tareas: {n} de {n}": "Chores: {n} of {n}", "Cosas: {n} de {n}": "Things: {n} of {n}", "¡Corre a la puerta!": "Run to the front door!",
+  "Pon el pulgar izquierdo en la pantalla y muévelo hacia donde quieras correr.": "Put your left thumb on the screen and move it the way you want to run.",
   "Corre con las flechas, o deja el dedo o el ratón apretado donde quieras ir.": "Run with the arrow keys, or hold your finger or the mouse where you want to go.",
   "Da vueltas a las mesas, pero no más de 6 segundos a la misma.": "Run around the tables, but no more than 6 seconds around the same one.",
   "E: esconderse en un círculo blanco, si la bruja no te ve.": "E: hide in a white circle, if the witch can't see you.",
@@ -1314,12 +1318,13 @@ function squeeze() {
     const e = $(id), q = document.createRange(); e.style.fontSize = ""; q.selectNodeContents(e); const box = q.getBoundingClientRect(), now = (turned ? box.height : box.width) / zoom; if (now > w) e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * w / now + "px";
   }
 }
-function show(id) { now = id; hint(); document.querySelectorAll(".scene").forEach((s) => s.classList.toggle("on", s.id === "s-" + id)); $("#skip").hidden = id !== "story"; $("#back").hidden = !(id === "hero" || id === "level"); $("#pausa").hidden = id !== "game"; $("#reglas").hidden = !["title", "hero", "level", "end"].includes(id); squeeze(); }
+function show(id) { now = id; hint(); document.body.classList.toggle("playing", id === "game"); document.querySelectorAll(".scene").forEach((s) => s.classList.toggle("on", s.id === "s-" + id)); $("#skip").hidden = id !== "story"; $("#back").hidden = !(id === "hero" || id === "level"); $("#pausa").hidden = id !== "game"; $("#reglas").hidden = !["title", "hero", "level", "end"].includes(id); squeeze(); }
 /* A phone has no keys: its texts say the color of the button instead. */
 const button = (t, id) => (TOUCH ? t.replace(/^[^:]+/, () => ({ use: tr("Botón rojo"), hide: tr("Botón verde"), lie: tr("Botón marrón") })[id]) : t);
 /* The texts of the page that depend on who plays. */
 function words() {
   const trog = T.foe === "trog", put = (id, t) => { $(id).textContent = t; }; $("#b-lie span").textContent = tr(L.hero.lie); $("#b-use span").textContent = tr(useName());
+  put("#r-run", TOUCH ? tr("Pon el pulgar izquierdo en la pantalla y muévelo hacia donde quieras correr.") : tr("Corre con las flechas, o deja el dedo o el ratón apretado donde quieras ir."));
   put("#r-list", trog ? tr("Dale todo lo que pide: 3, 5 o 7 cosas, según el nivel. Pide dos a la vez y tú eliges cuál va primero.") : tr("Haz todas las tareas de la lista: 3, 5 o 7, según el nivel. Hay dos a la vez y tú eliges cuál va primero."));
   put("#r-late", trog ? tr("Si tardas demasiado, lo vuelve a pedir y el troglodita corre más.") : tr("Si tardas demasiado, la tarea vuelve a la lista y la bruja corre más."));
   put("#r-help", trog ? tr("Ayudarle es opcional: si lo haces, el troglodita se para 4 segundos.") : tr("Las tareas son opcionales: si haces una, la bruja se para 4 segundos."));
@@ -1392,7 +1397,7 @@ async function versus(me) {
   const f = foes(), W = pauseFor(me), c = $("#count"); hush(); pic($("#v-hero"), "me"); $("#vn1").textContent = T.hero === "hero" ? (T.heroName ? "Hero " + T.heroName : tr("El héroe")) : (T.heroName ? `${tr("Heroína")} ${T.heroName}` : tr("La heroína")); $("#vn2").textContent = f.map((x) => tr(x[1])).join(" + "); $("#pill").textContent = tr(mode === "list" ? `Haz las ${SET.list.goal[level - 1]} tareas. ¡Que no te pille ${L.B}!` : `Coge tus ${SET.door.goal[level - 1]} cosas y sal por la puerta. ¡Que no te pille ${L.B}!`);
   const xs = [[950], [830, 1100], [770, 985, 1165]][f.length - 1];
   $("#v-foes").innerHTML = f.map((q, i) => { const s = (i ? 1.15 : 1.3) * [1, .92, .74][f.length - 1]; return `<use href="#c-${q[0]}" transform="translate(${xs[i]} ${500 - (i ? 190 : 246) * s}) scale(${s})"/>`; }).join("");
-  $("#keys").textContent = [TOUCH ? tr("Deja el dedo donde quieras ir") : tr("Corre con las flechas o con el dedo"), button(`${tr("Espacio")}: ${tr(useName()).toLowerCase()}`, "use"), button(tr("E: esconderse"), "hide"), button(`Q: «${tr(L.hero.lie)}»`, "lie")].join("  ·  ");
+  $("#keys").textContent = [TOUCH ? tr("Corre con el pulgar izquierdo") : tr("Corre con las flechas o con el dedo"), button(`${tr("Espacio")}: ${tr(useName()).toLowerCase()}`, "use"), button(tr("E: esconderse"), "hide"), button(`Q: «${tr(L.hero.lie)}»`, "lie")].join("  ·  ");
   show("vs"); tune = "chase"; tempo = 1.1; c.textContent = "";
   const big = (t) => { c.textContent = t; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); };
   try { speak(L.narrator.ready); await W(2900); for (const t of ["3", "2", "1"]) { big(t); ping(69); await W(700); } c.textContent = ""; play(); } catch (e) { if (e !== "stop") throw e; }
@@ -1460,11 +1465,28 @@ function react(e) {
   else if (e.type === "win" || e.type === "caught") end(e.type === "win");
 }
 const kid = (id) => g.others.find((o) => o.id === id), kidLine = (id) => L.kids[id === "kid1" ? 0 : 1];
-/* Where the player wants to go: keys first, then the finger or the mouse. The hero finds the way to the finger round the furniture. */
+/* The stick of a phone. It appears where the left thumb touches (`bx`, `by`), and its center follows a thumb that goes too far, so that turning back is always quick.
+   Sizes in stage pixels: nothing moves up to `dead`, and from `full` on the hero runs at full speed. `rest` is where it waits. */
+const STICK = { size: 78, dead: 12, full: 42, rest: [140, 480] };
+function stick() {
+  const x = finger.x - finger.bx, y = finger.y - finger.by, d = Math.hypot(x, y); if (d < STICK.dead) return [0, 0];
+  const k = Math.min(1, .4 + .6 * (d - STICK.dead) / (STICK.full - STICK.dead)), [ux, uy] = around(x / d, y / d); return [ux * k, uy * k];
+}
+/* A thumb is not exact: a hero who runs straight into the edge of a door or of a thing goes to the side, if there is a free way close to it. */
+function around(ux, uy) {
+  const m = g.hero, solids = g.block ? [...SOLID, g.block.box] : SOLID, free = (x, y, l) => clear(x, y, x + ux * l, y + uy * l, BODY - 1, solids);
+  if (free(m.x, m.y, 14)) return [ux, uy];
+  const x = m.x + ux * 6, y = m.y + uy * 6, t = solids.reduce((a, b) => (gap(b, x, y) < gap(a, x, y) ? b : a));
+  if ((gap(t, m.x, m.y) - gap(t, m.x + ux, m.y + uy)) < .8) return [ux, uy]; // at an angle: the hero already slides along it
+  for (let o = 6; o <= 48; o += 6) for (const s of [1, -1]) { const sx = -uy * s, sy = ux * s; if (free(m.x + sx * o, m.y + sy * o, 60) && clear(m.x, m.y, m.x + sx * o, m.y + sy * o, BODY - 2, solids)) return [sx, sy]; }
+  return [ux, uy];
+}
+/* Where the player wants to go: keys first, then the stick of a phone, or the finger or the mouse on a computer. There the hero finds the way to the finger round the furniture. */
 function wish() {
   let x = 0, y = 0; for (const k of held) { x += KEYS[k][0]; y += KEYS[k][1]; }
   if (x || y) return [x, y];
   if (!finger) return [0, 0];
+  if (TOUCH) return stick();
   const tx = Math.max(34, Math.min(WORLD.w - 34, cam.x + finger.x)), ty = Math.max(34, Math.min(WORLD.h - 34, cam.y + finger.y)), m = g.hero;
   if (Math.hypot(tx - m.x, ty - m.y) < 24) return [0, 0];
   if (!finger.far || g.tick - finger.tick >= 8) { finger.far = spread(GRID, tx, ty, g.shut); finger.tick = g.tick; }
@@ -1528,7 +1550,10 @@ function draw(dt) {
   // on the glass: the end of the night, and arrows to what can't be seen
   cx.setTransform(px, 0, 0, px, 0, 0);
   if (g.closing()) { cx.fillStyle = `rgba(40,10,90,${calm ? .2 : .2 + .14 * Math.sin(clock * 7)})`; cx.fillRect(0, 0, VIEW.w, VIEW.h); }
-  if (finger && !held.size) { cx.strokeStyle = "#fffb"; cx.lineWidth = 5; cx.beginPath(); cx.arc(finger.x, finger.y, 26 + wave * 3, 0, 7); cx.stroke(); }
+  if (TOUCH) {
+    const [x, y] = finger ? [finger.bx, finger.by] : STICK.rest, tx = finger ? finger.x : x, ty = finger ? finger.y : y; cx.globalAlpha = finger ? .9 : .6; cx.lineWidth = 5; cx.strokeStyle = "#fff";
+    cx.fillStyle = "#2a214088"; cx.beginPath(); cx.arc(x, y, STICK.size, 0, 7); cx.fill(); cx.stroke(); cx.fillStyle = "#ff9f2e"; cx.beginPath(); cx.arc(tx, ty, 34, 0, 7); cx.fill(); cx.stroke(); cx.globalAlpha = 1;
+  } else if (finger && !held.size) { cx.strokeStyle = "#fffb"; cx.lineWidth = 5; cx.beginPath(); cx.arc(finger.x, finger.y, 26 + wave * 3, 0, 7); cx.stroke(); }
   for (const c of g.chores) arrow(c.c.x, c.c.y, "#ffe14d", c.c.icon); if (g.mode === "door") for (const t of g.got < g.goal ? g.things : [g.exit]) arrow(t.c.x, t.c.y, "#7fd8ff", t.c.icon); if (!m.hidden || W) arrow(W.x, W.y - 40, T.foe === "trog" ? "#ffb35c" : "#c56bff", T.foe === "trog" ? "🦴" : "🧹");
 }
 function arrow(x, y, color, icon) {
@@ -1544,7 +1569,7 @@ function hud(all, dt = 0) {
   const box = $("#chores"); for (const c of g.chores) { if (!c.el) { c.el = document.createElement("div"); c.el.className = "chore pop"; c.el.innerHTML = "<i></i><b></b><u><s></s></u>"; c.el.children[0].textContent = c.c.icon; c.el.children[1].textContent = `${tr(c.c.say)} ${tr(`En ${ROOMS[c.c.room].n}.`)}`; box.append(c.el); } c.el.querySelector("s").style.transform = `scaleX(${Math.max(0, c.left / SET.chores.limit)})`; c.el.classList.toggle("late", c.left < 4); }
   for (const e of [...box.children]) if (!g.chores.some((c) => c.el === e)) e.remove();
   if (frame % 3 === 0 || all) { const s = map.width / WORLD.w; mc.drawImage(small, 0, 0, map.width, map.height); for (const c of g.chores) { const [x, y, w, h] = ROOMS[c.c.room].box; mc.fillStyle = "rgba(150,40,240,.55)"; mc.fillRect(x * s, y * s, w * s, h * s); dot(c.c.x, c.c.y, 6, "#ffe14d"); } for (const c of g.coffee) dot(c.x, c.y, 4, "#7b4a25"); if (g.mode === "door") for (const t of g.got < g.goal ? g.things : [g.exit]) dot(t.c.x, t.c.y, 7, "#7fd8ff"); for (const o of g.others) dot(o.x, o.y, 5, "#ff8fb8"); dot(g.witch.x, g.witch.y, 8, "#8a2fc0"); if (!m.hidden) dot(m.x, m.y, 8, save.people[T.hero].c1); function dot(x, y, r, c) { mc.beginPath(); mc.arc(x * s, y * s, r * 2, 0, 7); mc.fillStyle = c; mc.fill(); mc.lineWidth = 3; mc.strokeStyle = "#fff"; mc.stroke(); } }
-  const placed = g.chores.length ? [{ x: 390, y: 58, w: 500, h: box.offsetHeight }] : [];
+  const placed = g.chores.length ? [{ x: 390, y: 58, w: 500, h: box.offsetHeight }] : []; if (TOUCH) placed.push({ x: 1144, y: 352, w: 104, h: 104 }); // #b-lie
   for (const o of m.hidden ? [g.witch] : [m, g.witch]) placed.push({ x: o.x - cam.x - 45, y: o.y - cam.y - 118, w: 90, h: 135 });
   for (const id in talks) { const b = talks[id]; if (b.t <= 0) continue; b.t -= dt; if (b.t <= 0) { b.e.classList.remove("on"); continue; } const o = b.who, ox = o.x - cam.x, oy = o.y - cam.y, up = oy - 146 - b.h, side = [ox - b.w - 60, ox + 60];
     // the first place where it covers neither the hero, the witch nor another bubble
@@ -1552,7 +1577,7 @@ function hud(all, dt = 0) {
     const old = b.at && places[b.at - 1], free = (p) => placed.every((q) => p.x >= q.x + q.w || q.x >= p.x + p.w || p.y >= q.y + q.h + 4 || q.y >= p.y + p.h + 4), k = old && free(old) ? b.at - 1 : Math.max(0, places.findIndex(free)), { x, y } = places[k];
     b.at = k + 1; placed.push(places[k]); b.e.style.translate = `${Math.round(x)}px ${Math.round(y)}px`; }
 }
-/* ---------- keys, finger and mouse ---------- */
+/* ---------- keys, stick, finger and mouse ---------- */
 const act = { use: () => g.use(), hide: () => g.hideNow(), lie: () => g.lieNow() };
 const live = () => now === "game" && g && !g.over && !paused;
 document.addEventListener("keydown", (e) => {
@@ -1562,9 +1587,16 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("keyup", (e) => { held.delete(e.code); if (now === "game" && e.code === "Space" && !paused) e.preventDefault(); });
 const spot = (e) => { const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / zoom, y = (e.clientY - r.top) / zoom; return turned ? { x: y, y: VIEW.h - x } : { x, y }; };
-canvas.addEventListener("pointerdown", (e) => { if (!live()) return; e.preventDefault(); finger = { id: e.pointerId, ...spot(e) }; try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* a finger that has already gone */ } });
-canvas.addEventListener("pointermove", (e) => { if (finger && finger.id === e.pointerId) Object.assign(finger, spot(e)); });
-for (const t of ["pointerup", "pointercancel"]) canvas.addEventListener(t, (e) => { if (finger && finger.id === e.pointerId) finger = null; });
+/* On a phone the left half is for the stick, also the black edge beside the stage, where the thumb of a long phone rests. */
+document.addEventListener("pointerdown", (e) => {
+  if (!live() || (e.target !== canvas && !(TOUCH && e.target === document.body))) return; const { x, y } = spot(e); if (TOUCH && x > VIEW.w / 2) return;
+  e.preventDefault(); finger = { id: e.pointerId, x, y, bx: x, by: y }; try { e.target.setPointerCapture(e.pointerId); } catch (x) { /* a finger that has already gone */ }
+});
+document.addEventListener("pointermove", (e) => {
+  if (!finger || finger.id !== e.pointerId) return; Object.assign(finger, spot(e));
+  const x = finger.x - finger.bx, y = finger.y - finger.by, far = Math.hypot(x, y) - STICK.size; if (far > 0) { finger.bx += x * far / (far + STICK.size); finger.by += y * far / (far + STICK.size); }
+});
+for (const t of ["pointerup", "pointercancel"]) document.addEventListener(t, (e) => { if (finger && finger.id === e.pointerId) finger = null; });
 /* On pointerdown and not on click, so they work while another finger is running. */
 for (const [id, k] of [["#b-use", "use"], ["#b-hide", "hide"], ["#b-lie", "lie"]]) $(id).addEventListener("pointerdown", (e) => { e.preventDefault(); if (live()) act[k](); });
 stage.addEventListener("contextmenu", (e) => e.preventDefault());
