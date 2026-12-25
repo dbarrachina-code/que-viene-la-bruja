@@ -1,6 +1,7 @@
 /* Lets the game open without internet when it comes from a web link. Opened as a file, the game never uses this.
    There the page is called index.html (README.md, "Put it on the web"), and it is saved as "./".
-   It answers with the saved copy at once and looks for a new one meanwhile, so a change is seen the second time that the game opens. */
+   The page comes from the web, or from the saved copy when there is no internet or it takes more than 3 seconds.
+   The rest comes from the saved copy at once, and a new one is saved for the next time. */
 const CACHE = "bruja-1";
 const FIRST = ["./", "bruja.webmanifest", "bruja/icon-192.png", "bruja/icon-512.png", "bruja/voces/supertonic.js"];
 
@@ -12,6 +13,7 @@ self.addEventListener("fetch", (e) => {
     const cache = await caches.open(CACHE), key = url.origin + url.pathname, kept = await cache.match(key);
     const fresh = fetch(e.request).then(async (r) => { if (r.ok && !r.redirected) await cache.put(key, r.clone()); return r; });
     if (!kept) return fresh;
+    if (e.request.mode === "navigate") return Promise.race([fresh, new Promise((_, no) => setTimeout(no, 3000))]).catch(() => kept);
     e.waitUntil(fresh.catch(() => { /* no internet */ })); return kept;
   })());
 });

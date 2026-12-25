@@ -2,10 +2,10 @@
 <!-- A chase game for adults, in Spanish and English.
      To make it easier or harder, change the numbers in SET, at the start of the script. -->
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1b1538"><title>¡Que viene la bruja!</title>
+<meta name="theme-color" content="#1b1538"><meta name="color-scheme" content="dark"><title>¡Que viene la bruja!</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#1b1538;overscroll-behavior:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b1538;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* `relative` keeps the big stage inside the page. Without it, a phone makes the page as wide as the stage and cuts it off. */
 body{position:relative;-webkit-tap-highlight-color:transparent;font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;color:#fff;user-select:none}
 #stage{position:absolute;left:50%;top:50%;width:1280px;height:620px;transform-origin:0 0;overflow:hidden;background:#2b2352}
@@ -124,6 +124,10 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
 .late{animation-delay:-.6s}
 /* On a phone everything is half the size: the small buttons at the top answer to a finger a little above and below too. */
 .touch .corner:after,.touch #lang button:after{content:"";position:absolute;inset:-17px -5px}.touch #lang button{position:relative}.touch #back:after,.touch #lang button:after{bottom:0}.touch #reglas:after{top:0}
+/* These two stay upright when the stage is turned, so they are out of it. */
+#turn{position:fixed;left:50%;top:73%;transform:translate(-50%,-50%);padding:10px 20px;border-radius:30px;background:#2a2140;border:3px solid #ffb52e;font-size:20px;font-weight:bold;white-space:nowrap;pointer-events:none}
+#inapp{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 24px;background:#1b1538;text-align:center;font-size:18px;line-height:1.35}
+#inapp b{font-size:26px;color:#ffb52e}#inapp p{margin:0;max-width:460px}#inapp a{padding:12px 30px;border-radius:20px;background:#ff9f2e;color:#2a2140;font-size:22px;font-weight:bold;text-decoration:none}#inapp button{padding:8px 22px;font-size:17px;background:#463a7d;border:3px solid #fff}
 .touch #keys{margin:0 20px;white-space:nowrap}
 .touch .act small{display:none}
 .mop{animation:mop .5s ease-in-out infinite alternate;transform-origin:40px 240px}@keyframes mop{from{transform:translateX(-46px) rotate(-9deg)}to{transform:translateX(46px) rotate(9deg)}}
@@ -209,6 +213,8 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
   <button class="big" id="r-close">¡Entendido!</button></div>
 
 </div>
+<div id="turn" hidden>🔄 Gira el teléfono</div>
+<div id="inapp" hidden><b>Se ve mejor en Chrome</b><p>Has abierto el juego dentro de otra aplicación, y ahí no puede usar toda la pantalla.</p><a id="chrome">Abrir en Chrome</a><p>Si el botón no hace nada, busca «Abrir en el navegador» en el menú de arriba.</p><button id="stay">Jugar aquí</button></div>
 <script>
 "use strict";
 /* ---------- settings: change these to make the game easier or harder ----------
@@ -690,6 +696,7 @@ const EN = {
   "{c}": "{c}", "¡Ay, que viene {b}!": "Oh no, here comes {b}!", "¡Soy {b}! ¿Has limpiado los platos?": "It's {b}! Have you done the dishes?", "Eh… ¡casi!": "Er… almost!", "¡Corre, corre, que me pilla {b}!": "Run, run, {b} is catching me!",
   "¡Papá, juega conmigo!": "Daddy, play with me!", "¡A caballito!": "Piggyback!", "¡Guau, guau!": "Woof, woof!",
   "Haz las {n} tareas. ¡Que no te pille {b}!": "Do the {n} chores. Don't let {b} catch you!", "Coge tus {n} cosas y sal por la puerta. ¡Que no te pille {b}!": "Grab your {n} things and get out the front door. Don't let {b} catch you!", "¡Que no te pille {b}!": "Don't let {b} catch you!",
+  "🔄 Gira el teléfono": "🔄 Turn your phone", "Se ve mejor en Chrome": "It looks better in Chrome", "Has abierto el juego dentro de otra aplicación, y ahí no puede usar toda la pantalla.": "You opened the game inside another app, and there it can't use the whole screen.", "Abrir en Chrome": "Open in Chrome", "Si el botón no hace nada, busca «Abrir en el navegador» en el menú de arriba.": "If the button does nothing, look for “Open in browser” in the menu at the top.", "Jugar aquí": "Play here",
   "Deja el dedo donde quieras ir": "Hold your finger where you want to go", "Botón rojo": "Red button", "Botón verde": "Green button", "Botón marrón": "Brown button", "Voz del teléfono": "Phone voice", "Este teléfono no tiene voz en español.": "This phone has no English voice.",
   "Corre con las flechas o con el dedo": "Run with the arrow keys or your finger", "Espacio": "Space", "E: esconderse": "E: hide",
   // the house
@@ -827,8 +834,10 @@ let zoom = 1, turned = false;
    The size comes from the page and not from innerWidth, which a phone can make as big as what sticks out. */
 function fit() {
   const { clientWidth: w, clientHeight: h } = document.documentElement; turned = TOUCH && h > w;
-  zoom = turned ? Math.min(h / VIEW.w, w / VIEW.h) : Math.min(w / VIEW.w, h / VIEW.h); stage.style.transform = `${turned ? "rotate(90deg) " : ""}scale(${zoom}) translate(-50%,-50%)`; sizeCanvas();
+  zoom = turned ? Math.min(h / VIEW.w, w / VIEW.h) : Math.min(w / VIEW.w, h / VIEW.h); stage.style.transform = `${turned ? "rotate(90deg) " : ""}scale(${zoom}) translate(-50%,-50%)`; sizeCanvas(); hint();
 }
+/* Tells to turn the phone, on the first screen. */
+const hint = () => { $("#turn").hidden = !turned || now !== "title"; };
 
 const LINE = 'stroke="#2a2140" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
 /* ---------- the characters: what can be chosen, how they are drawn and the screen to choose ----------
@@ -1286,7 +1295,7 @@ function squeeze() {
     const e = $(id), q = document.createRange(); e.style.fontSize = ""; q.selectNodeContents(e); const box = q.getBoundingClientRect(), now = (turned ? box.height : box.width) / zoom; if (now > w) e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * w / now + "px";
   }
 }
-function show(id) { now = id; document.querySelectorAll(".scene").forEach((s) => s.classList.toggle("on", s.id === "s-" + id)); $("#skip").hidden = id !== "story"; $("#back").hidden = !(id === "hero" || id === "level"); $("#pausa").hidden = id !== "game"; $("#reglas").hidden = !["title", "hero", "level", "end"].includes(id); squeeze(); }
+function show(id) { now = id; hint(); document.querySelectorAll(".scene").forEach((s) => s.classList.toggle("on", s.id === "s-" + id)); $("#skip").hidden = id !== "story"; $("#back").hidden = !(id === "hero" || id === "level"); $("#pausa").hidden = id !== "game"; $("#reglas").hidden = !["title", "hero", "level", "end"].includes(id); squeeze(); }
 /* A phone has no keys: its texts say the color of the button instead. */
 const button = (t, id) => (TOUCH ? t.replace(/^[^:]+/, () => ({ use: tr("Botón rojo"), hide: tr("Botón verde"), lie: tr("Botón marrón") })[id]) : t);
 /* The texts of the page that depend on who plays. */
@@ -1565,7 +1574,7 @@ $("#again").onclick = play; $("#e-next").onclick = () => { level++; versus(++run
 
 /* ---------- the language ---------- */
 /* The texts written in the page above, with their Spanish. The other screens write their own texts each time they open. */
-const fixed = []; { const w = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, es = n.data.trim(); if (es) fixed.push((t) => { n.data = t(es); }); } }
+const fixed = []; for (const part of [stage, $("#turn"), $("#inapp")]) { const w = document.createTreeWalker(part, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, es = n.data.trim(); if (es) fixed.push((t) => { n.data = t(es); }); } }
 for (const a of ["aria-label", "title"]) for (const e of stage.querySelectorAll(`[${a}]`)) { const es = e.getAttribute(a); fixed.push((t) => e.setAttribute(a, t(es))); }
 function language() {
   document.documentElement.lang = save.lang; document.title = tr("¡Que viene la bruja!"); for (const f of fixed) f(tr); soundButtons(); words();
@@ -1573,6 +1582,12 @@ function language() {
 }
 for (const b of $("#lang").children) b.onclick = () => { if (b.dataset.l === save.lang) return; save.lang = b.dataset.l; store(); hush(); language(); if (!$("#voices").hidden) voiceMenu(); if (RECORDED.includes(save.cast)) load(tape(save.cast)); ready = ready.then(paintHouse); };
 addEventListener("resize", fit); dress(); fit(); language();
+
+/* A link tapped in WhatsApp can open inside WhatsApp, in a small browser without the whole screen ("; wv" in its name on Android). An intent: address asks Android for Chrome. */
+if (TOUCH && /^https?:$/.test(location.protocol) && /Android/.test(navigator.userAgent) && (/; wv\)/.test(navigator.userAgent) || !document.fullscreenEnabled) && window === top) {
+  $("#chrome").href = `intent://${location.host}${location.pathname}#Intent;scheme=${location.protocol.slice(0, -1)};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.origin + location.pathname)};end`;
+  $("#stay").onclick = () => { $("#inapp").hidden = true; }; $("#inapp").hidden = false;
+}
 
 /* From a web link (not from a file) the game can be installed on a phone, and after the first time it opens without internet: see sw.js. */
 if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator && window === top) {
