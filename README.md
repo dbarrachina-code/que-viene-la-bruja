@@ -4,7 +4,7 @@ A chase game for adults, in Spanish and English. Make your own characters and ru
 
 ## Play
 
-Open the link of this page's website, on a phone or a computer. On a phone, press «Instalar» / "Install" on the first screen: the game then opens like an app, and works without internet after the first time.
+**[Play it in the browser](https://dbarrachina-code.github.io/que-viene-la-bruja/)**, on a phone or a computer. On a phone, press «Instalar» / "Install" on the first screen: the game then opens like an app, and works without internet after the first time.
 
 - **Phone**: hold it on its side. Put your left thumb on the left half of the screen and move it the way you want to run. The buttons are under your right thumb: the red one is your power, the green one hides and the brown one lies.
 - **Computer**: arrow keys or WASD to run, or hold the mouse. Space is your power, E hides and Q lies.
