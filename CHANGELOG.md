@@ -2,6 +2,10 @@
 
 What changed in the game, newest first.
 
+## 2026-12-27
+
+- «Acerca de» / "About" on the first screen: who made the game and how it can be used.
+
 ## 2026-12-25
 
 - On a phone, run with a stick under your left thumb. The three buttons are under the right one.
