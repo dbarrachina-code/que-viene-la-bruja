@@ -1,8 +1,3 @@
-/* Lets the game open without internet when it comes from a web link. Opened as a file, the game never uses this.
-   There the page is called index.html (README.md, "Put it on the web"), and it is saved as "./".
-   The page comes from the web, or from the saved copy when there is no internet or it takes more than 3 seconds.
-   `no-cache` asks the web if there is a change: without it, the browser itself can keep an old page for some minutes (GitHub Pages: 10).
-   The rest comes from the saved copy at once, and a new one is saved for the next time. */
 const CACHE = "bruja-1";
 const FIRST = ["./", "bruja.webmanifest", "bruja/icon-192.png", "bruja/icon-512.png", "bruja/voces/supertonic.js"];
 
