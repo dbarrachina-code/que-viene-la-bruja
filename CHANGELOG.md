@@ -4,6 +4,7 @@ What changed in the game, newest first.
 
 ## 2026-12-27
 
+- The game opens in Spanish if your browser is in Spanish, and in English otherwise. If you pick a language on the first screen, the game remembers it. If you play in Spanish in a browser in another language, pick Spanish once more.
 - «Acerca de» / "About" on the first screen: who made the game and how it can be used.
 
 ## 2026-12-25

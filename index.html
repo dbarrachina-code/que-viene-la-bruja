@@ -1091,12 +1091,14 @@ const CASTS = {
 const KEY = "que-viene-la-bruja-v1", RETRIES = 4;
 const record = () => `${T.power}-${T.foe}`;
 let save = clean({}), stored = null;
+function spoken() { return /^es\b/i.test(navigator.language || "") ? "es" : "en"; }
 function clean(s) {
   const o = s && typeof s === "object" ? s : {}, best = {}, time = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(60, v)) : 0);
   const heroes = Object.keys(o.best || {}), now = (h) => ["push-witch", "slide-witch"][heroes.indexOf(h)] || h;
   ["push-witch", "slide-witch"].forEach((h, n) => { const old = (o.best || {})[heroes[n]]; best[h] = [0, 1, 2].map((i) => time(old && old[i])); });
   const times = {}; for (const m of ["list", "door"]) { times[m] = {}; const all = (o.times && o.times[m]) || {}; for (const h of Object.keys(all)) if (/^[a-z-]{1,20}$/.test(h) && Array.isArray(all[h])) times[m][now(h)] = [0, 1, 2].map((i) => (all[h][i] > 0 && Number.isFinite(all[h][i]) ? all[h][i] : 0)); }
-  return { best, times, people: MAKER.clean(o.people), families: (Array.isArray(o.families) ? o.families : []).slice(0, MAKER.MOST).map(MAKER.clean), mode: o.mode === "door" ? "door" : "list", music: o.music !== false, voice: o.voice !== false, lang: o.lang === "en" ? "en" : "es", cast: typeof o.cast === "string" && Object.hasOwn(CASTS, o.cast) ? o.cast : "supertonic" };
+  const picked = typeof o.picked === "boolean" ? o.picked : o.lang === "en";
+  return { best, times, people: MAKER.clean(o.people), families: (Array.isArray(o.families) ? o.families : []).slice(0, MAKER.MOST).map(MAKER.clean), mode: o.mode === "door" ? "door" : "list", music: o.music !== false, voice: o.voice !== false, picked, lang: !picked ? spoken() : o.lang === "en" ? "en" : "es", cast: typeof o.cast === "string" && Object.hasOwn(CASTS, o.cast) ? o.cast : "supertonic" };
 }
 try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
 const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
@@ -1483,7 +1485,7 @@ function language() {
   document.documentElement.lang = save.lang; document.title = tr("¡Que viene la bruja!"); for (const f of fixed) f(tr); soundButtons(); words();
   for (const b of document.querySelectorAll(".lang button")) b.setAttribute("aria-checked", b.dataset.l === save.lang);
 }
-for (const b of document.querySelectorAll(".lang button")) b.onclick = () => { if (b.dataset.l === save.lang) return; save.lang = b.dataset.l; store(); hush(); language(); if (!$("#voices").hidden) voiceMenu(); if (RECORDED.includes(save.cast)) load(tape(save.cast)); ready = ready.then(paintHouse); };
+for (const b of document.querySelectorAll(".lang button")) b.onclick = () => { const same = b.dataset.l === save.lang; save.lang = b.dataset.l; save.picked = true; store(); if (same) return; hush(); language(); if (!$("#voices").hidden) voiceMenu(); if (RECORDED.includes(save.cast)) load(tape(save.cast)); ready = ready.then(paintHouse); };
 addEventListener("resize", fit); dress(); fit(); language();
 
 async function repainted() {
