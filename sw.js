@@ -1,5 +1,5 @@
 const CACHE = "bruja-1";
-const FIRST = ["./", "bruja.webmanifest", "bruja/icon-192.png", "bruja/icon-512.png", "bruja/voces/supertonic.js"];
+const FIRST = ["./", "bruja.webmanifest", "bruja/icon-192.png", "bruja/icon-512.png", /^es\b/i.test(navigator.language || "") ? "bruja/voces/supertonic.js" : "bruja/voces/supertonic-en.js"];
 
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FIRST.map((url) => new Request(url, { cache: "no-cache" }))))); });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
