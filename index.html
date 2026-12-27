@@ -1,14 +1,10 @@
 <!DOCTYPE html>
-<!-- A chase game for adults, in Spanish and English.
-     To make it easier or harder, change the numbers in SET, at the start of the script. -->
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1b1538"><meta name="color-scheme" content="dark"><title>¡Que viene la bruja!</title>
 <style>
-/* The game has its own dark colors. This, with the <meta> above, asks a browser in dark mode not to change them. */
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1538;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-/* `relative` keeps the big stage inside the page. Without it, a phone makes the page as wide as the stage and cuts it off. */
 body{position:relative;-webkit-tap-highlight-color:transparent;font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;color:#fff;user-select:none}
 #stage{position:absolute;left:50%;top:50%;width:1280px;height:620px;transform-origin:0 0;overflow:hidden;background:#2b2352}
 .scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
@@ -124,9 +120,7 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
 #e-text{display:inline-block;margin:0;padding:12px 26px;font-size:23px;font-weight:bold;background:#2a2140;border-radius:24px}
 #e-box{position:absolute;left:0;right:0;bottom:14px;text-align:center}#e-box .big{margin:10px 8px 6px}
 .late{animation-delay:-.6s}
-/* On a phone everything is half the size: the small buttons at the top answer to a finger a little above and below too. */
 .touch .corner:after,.touch #lang button:after{content:"";position:absolute;inset:-17px -5px}.touch #lang button{position:relative}.touch #back:after,.touch #lang button:after{bottom:0}.touch #reglas:after,.touch #install:after{top:0}
-/* Out of the stage, so that they stay upright when it is turned: the first screen of an upright phone, and a reminder to turn it. */
 #cover{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(16px,2vh);padding:12px 24px;background:linear-gradient(#1b1538,#6a3f98);text-align:center;font-size:18px;line-height:1.35}
 #cover svg{width:70vw;height:36vh;flex:0 1 auto;min-height:60px}#cover>:not(svg){flex:none}#cover .logo{position:static;font-size:min(17vw,84px)}#cover p{margin:0}#cover .big{padding:14px 56px}#cover a{color:#ffe9b8;padding:10px}
 #cover .lang{display:flex}#cover .lang button{padding:10px 20px;font-size:17px;background:#463a7d;border:3px solid #fff}#cover .lang button:first-child{border-radius:20px 0 0 20px}#cover .lang button:last-child{border-radius:0 20px 20px 0;border-left:0}#cover .lang button[aria-checked=true]{background:#ff9f2e;color:#2a2140;font-weight:bold}
@@ -136,7 +130,6 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
 #turn{position:fixed;left:50%;top:50%;padding:12px 22px;border-radius:30px;background:#2a2140;border:3px solid #ffb52e;font-size:20px;font-weight:bold;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);animation:gone .5s 3.5s forwards}@keyframes gone{to{opacity:0;visibility:hidden}}
 .touch #keys{margin:0 20px;white-space:nowrap}
 .touch .act small{display:none}
-/* On a phone the left thumb has the stick, so the three buttons are under the right one. A finger beside the stage must not move the page. */
 .playing{touch-action:none}
 .touch #b-use{left:auto;right:18px;width:132px;height:132px}.touch #b-hide{right:164px}.touch #b-lie{right:32px;bottom:164px}
 .mop{animation:mop .5s ease-in-out infinite alternate;transform-origin:40px 240px}@keyframes mop{from{transform:translateX(-46px) rotate(-9deg)}to{transform:translateX(46px) rotate(9deg)}}
@@ -230,34 +223,30 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
  <ol id="s-android"><li>Abre el menú del navegador (⋮ o ☰).</li><li>Elige «Añadir a pantalla de inicio» o «Instalar».</li><li>Abre el juego desde su icono.</li></ol><ol id="s-iphone"><li>Toca el botón de compartir del navegador.</li><li>Elige «Añadir a pantalla de inicio».</li><li>Abre el juego desde su icono.</li></ol><button id="s-close">Cerrar</button></div>
 <script>
 "use strict";
-/* ---------- settings: change these to make the game easier or harder ----------
-   Speeds are a part of the hero's speed: 0.8 is 80%. Times are in seconds, sizes in house pixels (the screen shows 1280 x 620). */
 const SET = {
   heroSpeed: 320,
-  hearts: 3, caught: 3,                            // lives, and how long the witch waits after each catch
-  headStart: 3,                                    // the witch waits this long
-  /* The two ways to win. The rules screen (#rules) tells these numbers too. `goal` is how many chores or things each level asks for, and `speed` is the witch's, from the start to the last one. */
+  hearts: 3, caught: 3,
+  headStart: 3,
   list: { goal: [3, 5, 7], open: 2, speed: [.7, .84] },
   door: { goal: [3, 4, 5], speed: [.78, .9], search: 1.2, near: 62, chores: [6, 14], amazed: 4 }, // a chore at second 6 and then every 14
-  missedChore: .06, fastest: .9,                   // added to her speed for every chore of the list not done in time, up to `fastest`, until one is done
+  missedChore: .06, fastest: .9,
   burst: { from: 20, every: 9, warn: .7, time: 1, extra: .22 },
   chores: { from: 4, pause: 2, limit: 12, work: 1.5, near: 62, amazed: 2, minPath: 450, maxPath: 2100 },
-  lie: { back: 5 },                                // "¡Ya lo he hecho!": the chore comes back after this
+  lie: { back: 5 },
   circle: { time: 6, warn: 1, fly: 1.7, speed: 1.2, near: 125 }, // going round one thing for too long
   hide: { time: 3, near: 85, grace: .9 },
   coffee: { every: 15, time: 3, speed: 1.25 },
   ability: { cooldown: 12, block: 4, reach: 230, dash: .5, dashSpeed: 2.1 },
-  away: 8,                                         // a boy or the dog leaves you alone for this long
-  peace: 2,                                        // and nobody else slows you down for this long
-  kidStart: [5, 9],                                // when each of the two comes
-  alone: .06,                                     // added to the chaser's speed for each child that a level has no one for
+  away: 8,
+  peace: 2,
+  kidStart: [5, 9],
+  alone: .06,
   hug: { speed: .95, run: 4, rest: 3, slow: .5, time: 2 },
   ride: { speed: .55, slow: .7, time: 3 },
   bump: { speed: .5, charge: 1.15, bell: .9, chargeTime: 1.7, slow: .5, time: 2 },
   lead: { speed: .9, sniff: 3, slow: 0, time: 1 },
 };
 
-/* ---------- the house: walls, things and rooms ---------- */
 const WORLD = { w: 2600, h: 1250 };
 const ROOMS = {
   cocina: { n: "la cocina", box: [0, 0, 600, 500] }, comedor: { n: "el comedor", box: [600, 0, 650, 500] }, salon: { n: "el salón", box: [1250, 0, 850, 500] },
@@ -265,7 +254,6 @@ const ROOMS = {
   entrada: { n: "la entrada", box: [780, 680, 400, 570] }, nino: { n: "el cuarto del niño", box: [1180, 680, 440, 570] }, dormitorio: { n: "el dormitorio", box: [1620, 680, 480, 570] },
   terraza: { n: "la terraza", box: [2100, 0, 500, 1250] },
 };
-/* [direction, position, from, to, doors] */
 const WALLS = [
   ["h", 0, 0, 2600, []], ["h", 1250, 0, 2600, []], ["v", 0, 0, 1250, []], ["v", 2600, 0, 1250, []],
   ["h", 500, 0, 2100, [[90, 210], [420, 540], [860, 990], [1340, 1470], [1880, 2010]]],
@@ -274,7 +262,6 @@ const WALLS = [
   ["v", 380, 680, 1250, [[900, 1020]]], ["v", 780, 680, 1250, []], ["v", 1180, 680, 1250, [[900, 1020]]], ["v", 1620, 680, 1250, [[900, 1020]]],
 ];
 const WALL = 13;
-/* Solid things: x, y, w, h and how round the corners are. `ring` marks the ones you can run around; `low` ones a small boy can crawl under. */
 const THINGS = [
   { x: 20, y: 20, w: 470, h: 70, r: 6 }, { x: 500, y: 20, w: 80, h: 90, r: 6 },
   { x: 180, y: 220, w: 240, h: 168, r: 30, ring: "la isla de la cocina", low: 1 },
@@ -297,7 +284,6 @@ const THINGS = [
 ];
 const RINGS = THINGS.filter((t) => t.ring);
 const DOORS = WALLS.flatMap(([d, q, , , gaps]) => gaps.map(([a, b]) => (d === "h" ? { x: (a + b) / 2, y: q, w: b - a, h: 60 } : { x: q, y: (a + b) / 2, w: 60, h: b - a })));
-/* What the witch orders. `do` is what the hero does; x and y are where he has to stand. */
 const CHORES = [
   { say: "¡Limpia los platos!", room: "cocina", x: 95, y: 130, icon: "🍽️", do: "Fregando una torre de platos…" },
   { say: "¡Se ha de hacer la cena!", room: "cocina", x: 330, y: 130, icon: "🍳", do: "Dando la vuelta a la tortilla…" },
@@ -311,7 +297,6 @@ const CHORES = [
   { say: "¡Esos calcetines no van a ir andando al cesto!", room: "salon", x: 1900, y: 330, icon: "🧦", do: "Recogiendo calcetines sin respirar…" },
   { say: "¡Riega las plantas, que piden auxilio!", room: "terraza", x: 2480, y: 350, icon: "🌻", do: "Regando las plantas y los pies…" },
 ];
-/* What the troglodyte asks for, in the same places. */
 const ASKS = [
   { say: "¿Qué hay de cena?", icon: "🍳", do: "Mirando la nevera. Hay medio limón…" },
   { say: "¿Dónde está el abrelatas?", icon: "🥫", do: "En el cajón. Como siempre." },
@@ -329,7 +314,6 @@ const HIDES = [
   { n: "el armario", x: 1750, y: 1148 }, { n: "la tienda de campaña", x: 1400, y: 1092 }, { n: "la bañera", x: 585, y: 1172 },
 ];
 const COFFEES = [[540, 440], [1090, 100], [1300, 440], [2030, 440], [60, 850], [420, 1200], [1130, 740], [1560, 1190], [2050, 1200], [2160, 850], [2530, 880], [300, 590], [1600, 590]];
-/* What the hero needs before going out, and the front door. */
 const THINGS_OUT = [
   { say: "¡Las llaves!", icon: "🔑", do: "Mirando debajo de todo…" }, { say: "¡La cartera!", icon: "👛", do: "Aquí hay de todo menos la cartera…" }, { say: "¡El móvil!", icon: "📱", do: "Si sonara, sería más fácil…" },
   { say: "¡La chaqueta!", icon: "🧥", do: "Esta no. Esta tampoco…" }, { say: "¡Las gafas!", icon: "👓", do: "Buscando las gafas sin gafas…" },
@@ -337,7 +321,6 @@ const THINGS_OUT = [
 const EXIT = { x: 980, y: 1190, icon: "🚪", do: "¿Cuál es la llave buena?" };
 const START = { hero: [1960, 230], witch: [980, 780], kid1: [190, 850], kid2: [430, 860] };
 
-/* ---------- distances and ways through the house ---------- */
 const SOLID = [];
 for (const [d, q, a, z, gaps] of WALLS) {
   let p = a;
@@ -345,7 +328,6 @@ for (const [d, q, a, z, gaps] of WALLS) {
 }
 const WALL_COUNT = SOLID.length;
 SOLID.push(...THINGS);
-/* How far a point is from the edge of a thing. Less than zero is inside. */
 function gap(t, x, y) {
   const qx = Math.abs(x - t.x - t.w / 2) - t.w / 2 + t.r, qy = Math.abs(y - t.y - t.h / 2) - t.h / 2 + t.r;
   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - t.r;
@@ -360,7 +342,6 @@ function makeGrid(crawl) {
 }
 const GRID = makeGrid(false), CRAWL = makeGrid(true);
 const STEPS = [[1, 0, 5], [-1, 0, 5], [0, 1, 5], [0, -1, 5], [1, 1, 7], [1, -1, 7], [-1, 1, 7], [-1, -1, 7]];
-/* Distance (4 pixels = 1) from every free cell to a point. `extra` can make some cells expensive. */
 function spread(grid, x, y, shut, extra) {
   const far = new Int32Array(COLS * ROWS).fill(1e9), lanes = Array.from({ length: 128 }, () => []);
   const closed = (c) => grid[c] || (shut && shut.has(c));
@@ -385,14 +366,12 @@ function spread(grid, x, y, shut, extra) {
   }
   return far;
 }
-/* True when nothing solid is between two points for a body of this size. */
 function clear(ax, ay, bx, by, body = BODY - 1, solids = SOLID) {
   const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 14);
   for (let i = 0; i <= n; i++) { const x = ax + (bx - ax) * i / (n || 1), y = ay + (by - ay) * i / (n || 1); for (const t of solids) if (gap(t, x, y) < body) return false; }
   return true;
 }
 const WALLS_ONLY = SOLID.slice(0, WALL_COUNT);
-/* The direction to walk from a point to where the distances get to zero. */
 function follow(far, x, y, tx, ty, solids) {
   if (clear(x, y, tx, ty, BODY - 1, solids)) return [tx - x, ty - y];
   let c = cellOf(x, y), goal = null;
@@ -413,10 +392,6 @@ function follow(far, x, y, tx, ty, solids) {
 }
 const roomAt = (x, y) => Object.keys(ROOMS).find((k) => { const [a, b, w, h] = ROOMS[k].box; return x >= a && x < a + w && y >= b && y < b + h; }) || "pasillo";
 
-/* ---------- one round ----------
-   No drawing and no sound here, so a test can play it. What happens goes to `events`.
-   The team: `power` of the hero (push or slide), who chases (`foe`: witch or trog) and what each child does (`kids`: hug, ride, bump or lead).
-   `g.witch` is whoever chases. `mode` is the way to win: "list" (do every chore of the list) or "door" (find the things and go out). */
 function newRound({ power, foe, kids }, level, mode = "list", random = Math.random) {
   const body = (id) => ({ id, x: START[id][0], y: START[id][1], vx: 0, vy: 0, face: -1 }), wanted = foe === "trog" ? ASKS : CHORES;
   const g = {
@@ -442,7 +417,6 @@ function newRound({ power, foe, kids }, level, mode = "list", random = Math.rand
     }
     o.x = Math.max(WALL + BODY, Math.min(WORLD.w - WALL - BODY, o.x)); o.y = Math.max(WALL + BODY, Math.min(WORLD.h - WALL - BODY, o.y));
   }
-  /* Small steps, so that nobody jumps over a wall. */
   function walk(o, vx, vy, dt, crawl) {
     const n = Math.max(1, Math.ceil(Math.hypot(vx, vy) * dt / 9)), x = o.x, y = o.y;
     for (let i = 0; i < n; i++) { o.x += vx * dt / n; o.y += vy * dt / n; push(o, crawl); }
@@ -456,10 +430,8 @@ function newRound({ power, foe, kids }, level, mode = "list", random = Math.rand
   }
   const go = (o, far, tx, ty, crawl) => { const [x, y] = follow(far, o.x, o.y, tx, ty, crawl ? solids().filter((t) => !t.low) : solids()), l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
 
-  /* One chore left, or only the front door. */
   g.closing = () => g.got >= g.goal - (mode === "list" ? 1 : 0);
 
-  /* ---------- the buttons ---------- */
   g.door = () => { let best = null, q = SET.ability.reach; for (const d of DOORS) { const e = near(d, H); if (e < q) { q = e; best = d; } } return best; };
   g.canUse = () => !g.over && H.ready <= 0 && !H.hidden && (power === "slide" || !!g.door());
   g.use = () => {
@@ -489,7 +461,6 @@ function newRound({ power, foe, kids }, level, mode = "list", random = Math.rand
     const c = list[Math.floor(random() * list.length)]; g.last.push(c.say); call(c); return true;
   }
 
-  /* ---------- the witch ---------- */
   function witchSpeed() {
     const [a, z] = SET[mode].speed, steps = mode === "list" ? g.goal - 1 : g.goal;
     return Math.min(SET.fastest, a + (z - a) * g.got / steps + W.missed * SET.missedChore) + (level - 1 - g.others.length) * SET.alone + (W.burst > 0 ? SET.burst.extra : 0);
@@ -525,7 +496,6 @@ function newRound({ power, foe, kids }, level, mode = "list", random = Math.rand
       W.speed = s / full; walk(W, vx, vy, dt);
     } else { W.speed = s / full; walk(W, dx * s, dy * s, dt); }
   }
-  /* Going round and round the same thing with the witch behind only works for a while. */
   function rings(dt) {
     let r = null, q = SET.circle.near;
     for (const t of RINGS) { const e = gap(t, H.x, H.y); if (e < q) { q = e; r = t; } }
@@ -535,7 +505,6 @@ function newRound({ power, foe, kids }, level, mode = "list", random = Math.rand
     if (g.ringTime >= SET.circle.time && W.warn <= 0 && W.fly <= 0) { W.warn = SET.circle.warn; g.ringTime = -SET.circle.fly; tell("circles", { ring: r && r.ring }); }
   }
 
-  /* ---------- the boys and the dog: they only want to play ---------- */
   function moveOther(o, dt) {
     const S = SET[o.how], v = full * S.speed;
     o.t -= dt;
@@ -569,7 +538,6 @@ function newRound({ power, foe, kids }, level, mode = "list", random = Math.rand
       const cup = g.coffee.find((c) => !o.sniffed.has(c) && near(o, c) < 190 && clear(o.x, o.y, c.x, c.y));
       if (o.mode === "sniff") { o.vx = o.vy = 0; if (o.t <= 0) o.mode = "chase"; return; }
       if (cup) { const l = near(o, cup); if (l < 34) { o.sniffed.add(cup); o.mode = "sniff"; o.t = S.sniff; tell("sniff", { id: o.id }); return; } walk(o, (cup.x - o.x) / l * v, (cup.y - o.y) / l * v, dt); } else {
-        // he follows the trail: where the hero was a moment ago
         let k = -1; for (let i = g.trail.length - 1; i >= 0; i--) if (Math.hypot(g.trail[i][0] - o.x, g.trail[i][1] - o.y) < 46) { k = i; break; }
         const next = k >= 0 && g.trail[k + 1];
         const [dx, dy] = next ? [next[0] - o.x, next[1] - o.y] : go(o, way("hero", GRID, H.x, H.y), H.x, H.y), l = Math.hypot(dx, dy) || 1;
@@ -583,14 +551,12 @@ function newRound({ power, foe, kids }, level, mode = "list", random = Math.rand
     const S = SET[o.how]; H.slow = { by: o.id, how: o.how, k: S.slow, t: S.time }; o.mode = "on"; tell("caughtBy", { id: o.id, how: o.how });
   }
 
-  /* ---------- one step. `mx` and `my` are where the player wants to go ---------- */
   g.step = (dt, mx = 0, my = 0) => {
     if (g.over) return;
     g.tick++; g.time += dt;
     const before = g.time - dt;
     if (before < SET.headStart && g.time >= SET.headStart) tell("start");
 
-    // the hero
     for (const k of ["ready", "coffee", "grace"]) H[k] = Math.max(0, H[k] - dt);
     g.peace = Math.max(0, g.peace - dt);
     if (H.slow && (H.slow.t -= dt) <= 0) { H.slow = null; g.peace = SET.peace; }
@@ -606,7 +572,6 @@ function newRound({ power, foe, kids }, level, mode = "list", random = Math.rand
       const t = g.trail[g.trail.length - 1]; if (!t || Math.hypot(t[0] - H.x, t[1] - H.y) > 24) { g.trail.push([H.x, H.y]); if (g.trail.length > 260) g.trail.shift(); }
     }
 
-    // a chest across a door
     if (g.plan) {
       const d = g.plan.door; g.plan.t -= dt;
       const box = { x: d.x - d.w / 2, y: d.y - d.h / 2, w: d.w, h: d.h, r: 4 };
@@ -617,7 +582,6 @@ function newRound({ power, foe, kids }, level, mode = "list", random = Math.rand
     }
     if (g.block && (g.block.t -= dt) <= 0) { g.block = null; g.shut = null; }
 
-    // chores
     if (g.time >= g.nextChore) {
       const open = g.chores.length + (g.lied ? 1 : 0), room = mode === "list" ? Math.min(SET.list.open, g.goal - g.got) : 1;
       if (open < room) newChore();
@@ -637,7 +601,6 @@ function newRound({ power, foe, kids }, level, mode = "list", random = Math.rand
       }
     }
 
-    // the things to take, and the front door
     if (mode === "door" && !H.hidden) {
       const all = g.got >= g.goal, t = (all ? [g.exit] : g.things).find((q) => near(q.c, H) < SET.door.near);
       if (t && !H.work) { t.done += dt; H.work = t; }
@@ -647,7 +610,6 @@ function newRound({ power, foe, kids }, level, mode = "list", random = Math.rand
       }
     }
 
-    // coffee
     if (g.time >= g.nextCoffee) { g.nextCoffee += SET.coffee.every; const free = COFFEES.filter(([x, y]) => near({ x, y }, H) > 260 && !g.things.some((t) => t.c.x === x && t.c.y === y)); const [x, y] = free[Math.floor(random() * free.length)]; g.coffee.push({ x, y }); if (g.coffee.length > 2) g.coffee.shift(); }
     for (const c of g.coffee) if (!H.hidden && near(c, H) < 46) { g.coffee.splice(g.coffee.indexOf(c), 1); H.coffee = SET.coffee.time; tell("coffee"); break; }
 
@@ -664,10 +626,6 @@ function newRound({ power, foe, kids }, level, mode = "list", random = Math.rand
   }
   return g;
 }
-/* ---------- what everybody says ----------
-   Every spoken line is here, and only here. Recorded voices say them without the names, so after a change
-   record the lines again (bruja/record-voices.py); the test checks that none is missing.
-   `t`: hero (hero or heroine), heroName, foe (witch or trog), foeName, kids: [what they shout]. */
 const SHOUTS = { no: "juega", pelota: "juega", globo: "¡Mira mi globo!", espada: "¡Yo te protejo!", osito: "¡A caballito!", bici: "¡Pi, pi! ¡Que paso!", patinete: "¡A que no me pillas!", dog: "¡Guau, guau!" };
 const shout = (toy, hero) => (SHOUTS[toy] === "juega" ? `¡${hero === "heroine" ? "Mamá" : "Papá"}, juega conmigo!` : SHOUTS[toy]);
 function lines(t) {
@@ -689,22 +647,15 @@ function lines(t) {
     silent: { check: trog ? `¿Seguro? ${Bn} va a mirar…` : `¿Seguro? ${Bn} lo va a comprobar…`, bell: "¡Ring, ring!", sniff: "Snif, snif…" },
   };
 }
-/* ---------- end of the rules ---------- */
 
-/* ---------- English ----------
-   The game is written in Spanish, and tr() looks up each text here. A new text needs a line here too: the test checks it.
-   {b} is who chases in the middle of a sentence and {w} at the start, {k} is the same without "el" or "la", {c} is the call to the hero, {n} a number. */
 const EN = {
-  // title, menus and voices
   "¡Que viene la bruja!": "Here comes the witch!", "¡Que viene": "Here comes", "la bruja!": "the witch!", "Empezar": "Start", "← Volver": "← Back", "Saltar ⏭": "Skip ⏭", "Pausa": "Pause",
   "🎵 Música": "🎵 Music", "🎵 No": "🎵 Off", "🔊 Voz": "🔊 Voice", "🔇 No": "🔇 Off", "Elige la voz": "Choose the voice", "Cerrar": "Close",
   "Grabada. Una voz para cada personaje.": "Recorded. One voice for each character.", "Grabada, con otras voces.": "Recorded, with other voices.", "Grabada, con voces de España.": "Recorded, with British voices.",
   "Voces naturales de Edge": "Edge natural voices", "Con internet. Dice los nombres: Microsoft recibe las frases.": "Needs internet. Says the names: Microsoft receives the lines.", "Con internet. Dice los nombres: el navegador envía las frases.": "Needs internet. Says the names: the browser sends the lines out.", "Voz de Windows": "Windows voice", "La de antes, la del robot.": "The old one, the robot.",
   "Sin voz": "No voice", "Tampoco suenan los efectos.": "No sound effects either.", "No está en este navegador. Abre el juego en Edge, con internet.": "Not in this browser. Open the game in Edge, with internet.", "Este ordenador no tiene voz en español.": "This computer has no English voice.",
-  // choosing the hero and the level
  
   "¡Que viene {b}!": "Here comes {b}!", "{w}": "{w}", "y": "and", "Nivel {n}": "Level {n}", "{n} tareas": "{n} chores", "{n} cosas": "{n} things", "Cómo se gana": "How you win", "📋 Acabar la lista": "📋 Finish the list", "🚪 Escapar por la puerta": "🚪 Escape through the front door", "Récord: {n} s": "Best: {n} s", "Sin récord todavía": "No record yet",
-  // the intro
   "Era una noche tranquila…": "It was a quiet night…", "Cinco minutitos más de sofá…": "Just five more minutes on the sofa…", "Demasiado tranquila. ¿Dónde está {b}?": "Too quiet. Where is {b}?",
   "{c}": "{c}", "¡Ay, que viene {b}!": "Oh no, here comes {b}!", "¡Soy {b}! ¿Has limpiado los platos?": "It's {b}! Have you done the dishes?", "Eh… ¡casi!": "Er… almost!", "¡Corre, corre, que me pilla {b}!": "Run, run, {b} is catching me!",
   "¡Papá, juega conmigo!": "Daddy, play with me!", "¡A caballito!": "Piggyback!", "¡Guau, guau!": "Woof, woof!",
@@ -715,18 +666,15 @@ const EN = {
   "Este navegador cambia los colores": "This browser changes the colors", "Su modo oscuro repinta el juego. En Chrome se ve con sus colores.": "Its dark mode repaints the game. Chrome shows its real colors.", "Abrir en Chrome": "Open in Chrome", "También puedes quitar el modo oscuro de este navegador y volver a abrir el juego.": "You can also turn off this browser's dark mode and open the game again.", "Jugar así": "Play anyway",
   "Corre con el pulgar izquierdo": "Run with your left thumb", "Botón rojo": "Red button", "Botón verde": "Green button", "Botón marrón": "Brown button", "Voz del teléfono": "Phone voice", "Este teléfono no tiene voz en español.": "This phone has no English voice.",
   "Corre con las flechas o con el dedo": "Run with the arrow keys or your finger", "Espacio": "Space", "E: esconderse": "E: hide",
-  // the house
   "COCINA": "KITCHEN", "COMEDOR": "DINING ROOM", "SALÓN": "LIVING ROOM", "LAVADERO": "LAUNDRY", "BAÑO": "BATHROOM", "ENTRADA": "ENTRANCE", "NIÑO": "KID'S ROOM", "DORMITORIO": "BEDROOM", "TERRAZA": "TERRACE", "PASILLO": "HALLWAY",
   "En la cocina.": "In the kitchen.", "En el comedor.": "In the dining room.", "En el salón.": "In the living room.", "En el pasillo.": "In the hallway.", "En el lavadero.": "In the laundry room.", "En el baño.": "In the bathroom.",
   "En la entrada.": "In the entrance.", "En el cuarto del niño.": "In the kid's room.", "En el dormitorio.": "In the bedroom.", "En la terraza.": "On the terrace.",
-  // the chores
   "¡Limpia los platos!": "Do the dishes!", "¡Se ha de hacer la cena!": "Dinner won't cook itself!", "¡El niño tiene que hacer los deberes!": "The kid has homework to do!", "¡Baja la basura!": "Take out the rubbish!",
   "¡Cambia la bombilla, que llevas un mes!": "Change that light bulb, it's been a month!", "¡Pon la mesa, que se enfría!": "Set the table, the food's getting cold!", "¡Hay que tender la lavadora!": "Hang out the washing!",
   "¡Eso no es fregar, eso es mojar el suelo!": "That's not mopping, that's wetting the floor!", "¡La cama no se hace sola!": "The bed won't make itself!", "¡Esos calcetines no van a ir andando al cesto!": "Those socks won't walk to the basket!", "¡Riega las plantas, que piden auxilio!": "Water the plants, they're crying for help!",
   "Fregando una torre de platos…": "Washing a tower of dishes…", "Dando la vuelta a la tortilla…": "Flipping the omelette…", "Haciendo las sumas. Mal.": "Doing the sums. Badly.", "¡Puaj! ¡Fuera!": "Yuck! Out!", "Casi, casi… ¡calambre!": "Nearly, nearly… zap!",
   "Repartiendo platos como cartas…": "Dealing plates like cards…", "Tendiendo unos calzoncillos gigantes…": "Hanging up some giant underpants…", "Ahora sí. Fregando…": "Properly this time. Mopping…", "Peleando con la sábana…": "Fighting with the sheet…",
   "Recogiendo calcetines sin respirar…": "Picking up socks without breathing…", "Regando las plantas y los pies…": "Watering the plants and his feet…",
-  // what they say while they run
   "¡Corre, que viene {b}!": "Run, here comes {b}!", "¡De {b} no se escapa nadie!": "Nobody escapes from {b}!", "¡Nadie engaña a {b}!": "You can't fool {b}!", "¿Lo has hecho? ¿Tú?": "You did it? You?", "¡{w} está impresionada!": "{w} is impressed!", "¡Milagro!": "It's a miracle!",
   "¡Ya lo hago yo! ¡Y {b} corre más!": "I'll do it myself! And now {b} is faster!", "¡Ja, ja, ja! ¡Que viene {b}!": "Ha, ha, ha! Here comes {b}!", "¡Se acabaron las vueltecitas!": "No more running in circles!",
   "¡Ya lo he hecho!": "I've already done it!", "¿Seguro? {w} lo va a comprobar…": "Really? {w} is going to check…", "¿Dónde estás? ¡{w} te oye respirar!": "Where are you? {w} can hear you breathing!",
@@ -736,7 +684,6 @@ const EN = {
   "Mirando debajo de todo…": "Looking under everything…", "Aquí hay de todo menos la cartera…": "Everything is here except the wallet…", "Si sonara, sería más fácil…": "It would be easier if it rang…", "Esta no. Esta tampoco…": "Not this one. Not this one either…",
   "Buscando las gafas sin gafas…": "Looking for the glasses without glasses…", "¿Cuál es la llave buena?": "Which key is the right one?",
   "¡Dijiste cinco minutos hace tres horas!": "You said five minutes three hours ago!", "¡No me pasa nada!": "I'm fine. Everything is fine!", "¡Corre, corre, que {b} vuela!": "Run, run, {b} can fly!", "¡A {b} no se le escapa ni una!": "{w} never misses a thing!",
-  // the screen of the game and the pause
   "La casa vista desde arriba": "The house seen from above", "Empujar": "Push", "Deslizar": "Slide", "Esconder": "Hide", "¡Escóndete o corre! {n}": "Hide or run! {n}", "Tareas: {n} de {n}": "Chores: {n} of {n}", "Cosas: {n} de {n}": "Things: {n} of {n}", "¡Corre a la puerta!": "Run to the front door!",
   "Pon el pulgar izquierdo en la pantalla y muévelo hacia donde quieras correr.": "Put your left thumb on the screen and move it the way you want to run.",
   "Corre con las flechas, o deja el dedo o el ratón apretado donde quieras ir.": "Run with the arrow keys, or hold your finger or the mouse where you want to go.",
@@ -753,11 +700,9 @@ const EN = {
   "El café te hace correr más durante {n} segundos.": "Coffee makes you run faster for {n} seconds.", "Los niños y el perro solo quieren jugar, pero te frenan.": "The kids and the dog only want to play, but they slow you down.",
   "Tu récord es el tiempo más corto en ganar cada nivel.": "Your record is your fastest win on each level.",
   "Seguir": "Continue", "Salir": "Quit",
-  // the end
   "¡Has escapado de {b}!": "You escaped from {b}!", "¡Te ha pillado {b}!": "{w} caught you!", "¡Has acabado la lista!": "You finished the list!", "Nivel {n} en {n} segundos.": "Level {n} in {n} seconds.", "Has hecho {n} de {n} tareas.": "You did {n} of {n} chores.", "Has encontrado {n} de {n} cosas.": "You found {n} of {n} things.", "¡Solo te faltaba la puerta!": "All you needed was the door!",
   "¡Récord!": "New record!", "Tu récord: {n} s.": "Your best: {n} s.", "¡Al nivel {n}!": "To level {n}!", "¡Otra vez!": "Play again!",
   "Muy bien, héroe. Mañana, el doble.": "Well done, hero. Tomorrow, twice as much.", "¡Y luego, los cristales!": "And then, the windows!", "¡Con {b} no se juega!": "Don't mess with {b}!", "¡Y trae pan cuando vuelvas!": "And bring bread when you come back!", "¡Mira qué bien se te da!": "Look how good you are at it!",
-  // the troglodyte's story ("del troglodita" leaves "d{b}")
   "Por fin, la casa está en silencio…": "At last, the house is quiet…", "¿Qué son esos golpes? ¿Dónde está {b}?": "What is that banging? Where is {b}?", "Un capítulo más y a dormir.": "One more episode and then bed.", "¡Uuuh! {c}": "Ooogh! {c}",
   "¡Yo, {k}! ¡Yo, hambre! ¿Qué hay de cena?": "It's me, {b}! Me hungry! What's for dinner?", "Lo que cocines tú.": "Whatever you cook.", "¿Cocinar? ¿Yo? ¡No encuentro nada!": "Cook? Me? I can't find anything!", "¡Has escapado d{b}!": "You escaped from {b}!",
   "¿Qué hay de cena?": "What's for dinner?", "¿Dónde está el abrelatas?": "Where is the tin opener?", "¿Quién ha movido mi consola?": "Who moved my game console?", "¿Dónde están mis llaves?": "Where are my keys?", "¿Dónde está mi móvil?": "Where is my phone?",
@@ -777,7 +722,6 @@ const EN = {
   "Ayudarle es opcional: si lo haces, el troglodita se para {n} segundos.": "Helping him is optional: if you do, the caveman stops for {n} seconds.",
   "Tienes {n} vidas. Pierdes una cada vez que te pilla el troglodita.": "You have {n} lives. You lose one each time the caveman catches you.",
   "Q: «¡Está donde siempre!». Una mentira por partida. Lo vuelve a pedir a los {n} segundos.": "Q: “It's where it always is!” One lie per game. He asks again after {n} seconds.",
-  // the screen to choose the characters
   "Cambiar personajes": "Change characters", "¡A jugar!": "Play!", "Tu personaje": "Your character", "✕ Quitar": "✕ Remove", "Nombre": "Name", "Nombre del héroe": "Hero's name", "Nombre de la heroína": "Heroine's name", "Nombre de la bruja": "Witch's name", "Nombre del troglodita": "Caveman's name", "Al azar": "Random", "Empezar de cero": "Start over",
   "¿Quién más corre por casa?": "Who else is running around the house?", "Es opcional. Con menos gente, quien te persigue corre más.": "This is optional. With fewer people, whoever chases you is faster.", "👦 Un niño": "👦 A boy", "👧 Una niña": "👧 A girl", "🐶 Un perro": "🐶 A dog", "Añadir": "Add", "Opcional": "Optional", "Sin nombre": "No name",
   "Héroe": "Hero", "Heroína": "Heroine", "Bruja": "Witch", "Troglodita": "Caveman", "Niño": "Boy", "Niña": "Girl", "Perro": "Dog", "Hombre: héroe": "Man: hero", "Mujer: heroína": "Woman: heroine", "Mujer: bruja": "Woman: witch", "Hombre: troglodita": "Man: caveman",
@@ -794,10 +738,7 @@ const EN = {
   "Escoba": "Broom", "Fregona": "Mop", "Sartén": "Pan", "Móvil": "Phone", "Café": "Coffee", "Varita": "Wand", "Garrote": "Club", "Bici": "Bike", "Patinete": "Scooter", "Osito": "Teddy", "Globo": "Balloon", "Pelota": "Ball", "Espada": "Sword", "Correa": "Lead",
   "Caídas": "Floppy", "Dobladas": "Folded", "Rizadas": "Curly", "Liso": "Plain", "Máscara": "Mask", "Collar": "Collar", "Pañuelo": "Bandana", "Jersey": "Jumper", "Capa": "Cape",
 };
-/* ---------- end of English ---------- */
 
-/* ---------- the drawing of the house (original) ----------
-   It is drawn once into a picture. Things that stop the hero are in THINGS: move both together. */
 function houseSvg() {
   const K = "#2a2140", ST = `stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
   const b = (x, y, w, h, c, r = 10, shade = 1) => (shade ? `<rect x="${x + 6}" y="${y + 10}" width="${w}" height="${h}" rx="${r}" fill="#0003"/>` : "") + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${ST}/>`;
@@ -817,56 +758,36 @@ function houseSvg() {
   let d = "";
   for (const [dir, q, a, z, gaps] of WALLS) { let p = a; for (const [from, to] of [...gaps, [z, z]]) { d += dir === "h" ? `M${p} ${q}H${from}` : `M${q} ${p}V${from}`; p = to; } }
   s += `<path d="${d}" fill="none" stroke="${K}" stroke-width="26" stroke-linecap="square"/><path d="${d}" fill="none" stroke="#6a5790" stroke-width="16" stroke-linecap="square"/>`;
-  // kitchen
   s += b(20, 20, 470, 70, "#f4f4f4") + b(40, 30, 110, 48, "#9fc6dc", 8, 0) + [0, 1, 2].map((i) => `<ellipse cx="205" cy="${64 - i * 9}" rx="30" ry="9" fill="#fff" ${ST}/>`).join("") + b(270, 28, 120, 54, "#555", 8, 0) + c(302, 55, 15, "#e96b3c") + c(358, 55, 15, "#e96b3c") + b(500, 20, 80, 90, "#dfe8ee");
   s += b(180, 220, 240, 110, "#b97a48", 16) + b(196, 234, 208, 82, "#f7ead2", 10, 0) + c(250, 275, 24, "#e96b3c") + c(250, 275, 12, "#ffd9a0") + `<path d="M310 258l54 32" stroke="${K}" stroke-width="8"/>` + [230, 300, 370].map((x) => c(x, 366, 20, "#d8574a")).join("");
-  // dining room
   s += rug(690, 128, 470, 294, "#5b7fb5", "#dfe9f7") + [800, 925, 1050].map((x) => chair(x, 182) + chair(x, 368)).join("") + chair(737, 275) + chair(1113, 275) + b(765, 205, 320, 140, "#8f5a34", 60) + [830, 925, 1020].map((x) => c(x, 275, 26, "#fff") + c(x, 275, 15, "#f3d9a6")).join("") + b(660, 20, 220, 40, "#7d5133") + plant(1200, 60);
-  // living room
   s += rug(1390, 140, 520, 290, "#e8a23d", "#fff3d6") + b(1530, 18, 260, 34, "#2b2b38") + b(1510, 54, 300, 22, "#7d5133") + b(1470, 195, 360, 205, "#c98f3a", 24, 0) + b(1520, 200, 260, 80, "#8f5a34", 18) + b(1560, 216, 70, 45, "#fff", 4, 0) + c(1700, 240, 16, "#d8574a") + b(1470, 300, 360, 100, "#d8574a", 28) + b(1490, 302, 150, 60, "#ea7265", 14, 0) + b(1660, 302, 150, 60, "#ea7265", 14, 0) + b(1900, 26, 84, 84, "#4b8f8c", 24) + b(1914, 40, 56, 56, "#6bb0ac", 16, 0) + plant(2045, 60) + plant(1310, 60);
-  // laundry room
   s += b(30, 710, 80, 80, "#fff") + c(70, 752, 26, "#7fb8dc") + b(270, 710, 80, 80, "#fff") + c(310, 752, 26, "#c4ccd4") + b(110, 900, 160, 190, "#fff", 6) + `<path d="M130 900V1090M160 900V1090M190 900V1090M220 900V1090M250 900V1090" stroke="${K}" stroke-width="3"/>` + b(125, 930, 56, 60, "#f08a5a", 6, 0) + b(196, 1000, 60, 56, "#5fc4b2", 6, 0) + c(60, 1190, 34, "#d8b27a") + c(60, 1190, 19, "#ff9fc0");
-  // bathroom
   s += b(500, 900, 170, 240, "#fff", 70) + b(522, 924, 126, 192, "#8fd0ea", 56, 0) + c(560, 980, 14, "#fff") + c(588, 1006, 18, "#fff") + c(604, 1060, 13, "#ffd23f") + b(402, 702, 60, 66, "#fff", 20) + b(690, 710, 70, 110, "#fff") + c(725, 765, 22, "#9fc6dc");
-  // entrance
   const bag = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 40 q-44 -50 8 -76 l-12 -14 q18 -9 36 0 l-12 14 q52 26 8 76z" ${ST} fill="#3d4a45"/>`;
   s += c(985, 956, 64, "#0003") + c(980, 945, 64, "#8f5a34") + plant(980, 945, .9) + b(900, 1226, 160, 24, "#8a4b2b", 4, 0) + rug(890, 1136, 180, 74, "#6f8f4e", "#dfeccb") + bag(1108, 1162, .9) + bag(822, 1174, .7) + b(800, 720, 60, 130, "#c98f55") + c(830, 750, 15, "#fff3b0");
-  // the child's room
   s += rug(1260, 850, 280, 290, "#ffd76a", "#ff8a5c") + `<path d="M1400 890l92 172h-184z" fill="#ff7d6b" ${ST}/><path d="M1400 890l30 172h-60z" fill="#5b2f4d" ${ST}/>` + b(1470, 706, 130, 70, "#c98f55") + b(1484, 716, 42, 34, "#fff", 3, 0) + b(1542, 722, 42, 34, "#fff", 3, 0) + b(1198, 1152, 92, 82, "#6fa8e8") + b(1206, 1160, 30, 66, "#fff", 8, 0) + c(1572, 1200, 22, "#ff5c7a") + b(1200, 706, 90, 60, "#ffb74a");
-  // bedroom
   s += rug(1690, 830, 340, 290, "#8a6fc2", "#e8dcff") + b(1726, 874, 44, 46, "#8f5a34") + b(1950, 874, 44, 46, "#8f5a34") + b(1770, 860, 180, 220, "#f3f0ff", 18) + b(1784, 872, 70, 48, "#fff", 14, 0) + b(1866, 872, 70, 48, "#fff", 14, 0) + b(1770, 940, 180, 140, "#6f86e0", 18, 0) + b(1650, 1184, 200, 50, "#8f5a34") + `<path d="M1750 1184v50" ${ST}/>`;
-  // terrace
   s += `<rect x="2220" y="410" width="260" height="370" rx="110" fill="#e8dcc0" ${ST}/><rect x="2246" y="436" width="208" height="318" rx="88" fill="#5cc3e8" ${ST}/><path d="M2285 520q16 -14 32 0t32 0M2360 610q16 -14 32 0t32 0M2280 680q16 -14 32 0t32 0" stroke="#fff" stroke-width="6" fill="none"/>` + c(2351, 190, 88, "#0002") + c(2345, 180, 86, "#ff8a5c") + `<path d="M2345 94V266M2259 180H2431M2284 119L2406 241M2406 119L2284 241" stroke="#fff" stroke-width="8"/>` + c(2345, 180, 10, "#fff") + plant(2542, 62, 1.1) + plant(2546, 330, 1.1) + plant(2160, 60, 1.1) + b(2240, 960, 220, 120, "#8f5a34", 14) + b(2262, 934, 176, 24, "#b97a48") + b(2262, 1084, 176, 24, "#b97a48") + c(2350, 1020, 24, "#e96b3c") + b(2500, 1130, 70, 80, "#444") + `<path d="M2512 1150h46M2512 1168h46M2512 1186h46" stroke="#999" stroke-width="4"/>` + plant(2152, 1192, 1.1);
   s += label(110, 180, "COCINA") + label(1030, 96, "COMEDOR") + label(1420, 60, "SALÓN") + label(190, 850, "LAVADERO") + label(570, 850, "BAÑO") + label(1070, 740, "ENTRADA") + label(1390, 800, "NIÑO") + label(1980, 800, "DORMITORIO") + label(2350, 330, "TERRAZA") + label(1060, 602, "PASILLO");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WORLD.w} ${WORLD.h}" width="W" height="H"><defs>${defs}</defs>${s}</svg>`;
 }
 
-/* ---------- the page ---------- */
 const $ = (s) => document.querySelector(s), stage = $("#stage");
 const VIEW = { w: 1280, h: 620 }, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-/* A phone or a tablet, where the finger is the main pointer. A laptop with a touch screen is not one.
-   Samsung's browser can say that it has a mouse, so the name of the system counts too. */
 const TOUCH = matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 0 && /Android|iPhone|iPad/.test(navigator.userAgent)); stage.classList.toggle("touch", TOUCH);
 let zoom = 1, turned = false;
-/* On a phone held upright the stage lies on its side, so that it is big when the player turns the phone.
-   The size comes from the page and not from innerWidth, which a phone can make as big as what sticks out. */
 function fit() {
   const { clientWidth: w, clientHeight: h } = document.documentElement; turned = TOUCH && h > w;
   zoom = turned ? Math.min(h / VIEW.w, w / VIEW.h) : Math.min(w / VIEW.w, h / VIEW.h); stage.style.transform = `${turned ? "rotate(90deg) " : ""}scale(${zoom}) translate(-50%,-50%)`; sizeCanvas(); hint();
 }
-/* The button to install the game, on the first screen. The browser says when it can open its install window (`install`), and a phone without it gets the steps.
-   Not in a browser that repaints the colors: there the game offers Chrome, and it is better to install it from Chrome. */
 let install = null, badColors = false, asApp = false;
 const offer = () => { const can = /^https?:$/.test(location.protocol) && !asApp && !badColors && (install || (TOUCH && !/; wv\)/.test(navigator.userAgent))); for (const b of document.querySelectorAll(".install")) b.hidden = !can || now !== "title"; };
-/* An upright phone starts with a screen made for it, and then is told to turn if the browser could not do it. */
 const hint = () => { $("#cover").hidden = !turned || now !== "title"; $("#turn").hidden = !turned || now !== "hero"; offer(); };
 
 const LINE = 'stroke="#2a2140" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
-/* ---------- the characters: what can be chosen, how they are drawn and the screen to choose ----------
-   `person()` and `dog()` draw a character from its choices. */
 const MAKER = (() => {
 const K = "#2a2140";
-/* what can be chosen: [id, name, name for a woman or a girl] */
 const HAIR = [["calvo", "Calvo", "Calva"], ["entradas", "Entradas"], ["corto", "Corto"], ["tupe", "Tupé"], ["punta", "De punta"], ["ondas", "Ondas"], ["cresta", "Cresta"], ["afro", "Afro"], ["bob", "Melenita"], ["rizos", "Rizos"], ["melena", "Melena"], ["coleta", "Coleta"], ["trenzas", "Trenzas"], ["mono", "Moño"], ["grenas", "Greñas"]];
 const BEARD = [["no", "Sin barba"], ["tres", "Tres días"], ["bigote", "Bigote"], ["rizado", "Mostacho"], ["perilla", "Perilla"], ["patillas", "Patillas"], ["completa", "Completa"], ["larga", "Larga"]];
 const BODY = [["delgado", "Delgado", "Delgada"], ["normal", "Normal"], ["fit", "En forma"], ["fuerte", "Fuerte"], ["gordito", "Gordito", "Gordita"], ["barriga", "Barrigón", "Barrigona"], ["alto", "Alto", "Alta"]];
@@ -885,8 +806,6 @@ const SKINS = ["#ffe0c7", "#f6c9a4", "#efbd97", "#dda277", "#c68657", "#a4683f",
 const FURS = ["#33313d", "#6b4630", "#a8794f", "#d9a45a", "#f1dcb4", "#ffffff", "#9a98a3", "#c8622e"];
 const DYES = ["#b03a5b", "#e2503f", "#f2a33a", "#ffd23f", "#6fae3a", "#27b3b0", "#3f8fd6", "#25407f", "#8a3fc0", "#ff8fb8", "#8f5a34", "#3b3550", "#ffffff"];
 
-/* the characters.
-   The hero can be a man or a woman, and who chases can be a witch or a troglodyte. Each of the four keeps its own look and name; `on` says which ones play. */
 const ROLES = ["hero", "heroine", "witch", "trog", "kid1", "kid2"], PAIR = { hero: "heroine", heroine: "hero", witch: "trog", trog: "witch" }, FOE = { hero: "witch", heroine: "trog" };
 const TITLE = { hero: "Héroe", heroine: "Heroína", witch: "Bruja", trog: "Troglodita" };
 const heroNow = () => (people.hero.on ? "hero" : "heroine"), foeNow = () => (people.witch.on ? "witch" : "trog"), lineup = () => [heroNow(), foeNow(), "kid1", "kid2"];
@@ -901,7 +820,6 @@ const START = {
 };
 let people = null, families = []; // the ones that the player saved, at most MOST
 const isKid = (r) => r.startsWith("kid"), isDog = (r) => isKid(r) && people[r].sex === "dog", toysOf = (r) => (isDog(r) ? DOGTOY : isKid(r) ? TOY : HAND);
-/* Everything that comes from a save is checked, so an old or broken one opens too. */
 function clean(s) {
   const o = s && typeof s === "object" ? s : {}, all = {}, HEX = /^#[0-9a-f]{6}$/i;
   for (const r of ROLES) {
@@ -917,15 +835,12 @@ function clean(s) {
   }
   all.hero.on = !all.heroine.on; all.witch.on = !all.trog.on; return all;
 }
-/* drawing */
 const mix = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
 const dark = (c, t = .3) => mix(c, "#150f2a", t), light = (c, t = .35) => mix(c, "#ffffff", t);
 const P = (d, fill = "none", more = "") => `<path d="${d}" fill="${fill}" ${more}/>`, C = (x, y, r, fill, more = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${more}/>`;
 const limb = (d, w, color) => P(d, "none", `stroke-width="${w + 8}"`) + P(d, "none", `stroke="${color}" stroke-width="${w}"`);
 const both = (f) => f(-1) + f(1);
-/* s shoulders, w waist, h hips (half of each), a arms, l legs, t longer legs */
 const SHAPE = { delgado: [42, 27, 27, 15, 14, 0], normal: [48, 38, 36, 20, 19, 0], fit: [58, 36, 36, 24, 21, 0], fuerte: [74, 44, 42, 34, 27, 0], gordito: [54, 66, 54, 26, 27, 0], barriga: [42, 70, 38, 18, 18, 0], alto: [45, 32, 32, 17, 17, 34] };
-/* Women: narrower shoulders, a waist and wider hips. The chest is drawn by `bust()`. */
 const WOMAN = { delgado: [37, 23, 33, 13, 14, 0], normal: [43, 31, 42, 16, 18, 0], fit: [47, 28, 39, 18, 19, 0], fuerte: [58, 36, 44, 26, 25, 0], gordito: [50, 60, 62, 23, 27, 0], barriga: [41, 66, 46, 16, 19, 0], alto: [41, 28, 38, 15, 16, 34] };
 function frame(c, kid) {
   const woman = !kid && c.sex === "f"; let [s, w, h, a, l, t] = (woman ? WOMAN : SHAPE)[c.body], T = 108, L = 56 + t; const f = kid ? .62 + .02 * c.age : 1;
@@ -933,7 +848,6 @@ function frame(c, kid) {
   const top = 62, hem = top + T, foot = hem + L, ctrl = 2 * w - (s + h) / 2, half = (u) => (1 - u) ** 2 * s + 2 * u * (1 - u) * ctrl + u * u * h, y = (u) => top + 10 + (T - 10) * u;
   return { woman, s, w, h, a, l, T, L, f, top, hem, foot, half, y, ctrl, lx: Math.max(l / 2 + 6, h * .58) };
 }
-/* How tall the character stands on the floor, and the size of a child of that age next to an adult. */
 const sizeOf = (c, r) => (isKid(r) ? .7 + .025 * c.age : 1);
 const feetOf = (c, r) => (isKid(r) && c.sex === "dog" ? 184 : frame(c, isKid(r)).foot + 16);
 
@@ -1002,13 +916,11 @@ const TEDDY = C(-13, -14, 8, "#a8794f") + C(13, -14, 8, "#a8794f") + `<ellipse c
 const BALL = (r) => C(0, 0, r, "#fff") + P(`M${-r} 0 Q0 ${-r * .6} ${r} 0 Q0 ${r * .6} ${-r} 0Z`, "#e2503f") + C(0, 0, r * .22, "#ffd23f", 'stroke-width="3"');
 const STAR = (x, y, s, fill) => P(`M${x} ${y - 16 * s} l${6 * s} ${11 * s} l${13 * s} ${2 * s} l${-9 * s} ${9 * s} l${2 * s} ${13 * s} l${-12 * s} ${-6 * s} l${-12 * s} ${6 * s} l${2 * s} ${-13 * s} l${-9 * s} ${-9 * s} l${13 * s} ${-2 * s}z`, fill, 'stroke-width="3"');
 
-/* `more.fly`: the witch on her broom. */
 function person(c, r, more = {}) {
   const kid = isKid(r), witch = r === "witch", trog = r === "trog", F = frame(c, kid), { s, h, T, top, hem, foot, f, half, y, lx } = F, a = c.c1, b = c.c2, sk = c.skin, w = c.wear, mid = Math.max(F.w, h), hand = more.fly ? "no" : c.hand, ride = hand === "bici" || hand === "patinete";
   const bust = (fill) => { if (!F.woman) return ""; const q = s * .37, X = s * .43, Y = y(.33); return both((e) => C(e * X, Y, q, fill, 'stroke="none"')) + both((e) => P(`M${e * (X + q * .82)} ${Y - q * .57} A${q} ${q} 0 1 ${e > 0 ? 1 : 0} ${e * (X - q * .87)} ${Y + q * .5}`)); };
   const torso = (fill, flat) => P(`M${-s} ${top + 10} Q0 ${top - 8} ${s} ${top + 10} Q${F.ctrl} ${y(.5)} ${h} ${hem} H${-h} Q${-F.ctrl} ${y(.5)} ${-s} ${top + 10}Z`, fill) + (flat ? "" : bust(fill)), across = (u, width, color) => P(`M${-half(u) + 3} ${y(u)} H${half(u) - 3}`, "none", `stroke="${color}" stroke-width="${width}"`);
   const belt = (u, color) => P(`M${-half(u)} ${y(u)} H${half(u)}`, "none", `stroke="${K}" stroke-width="17"`) + P(`M${-half(u)} ${y(u)} H${half(u)}`, "none", `stroke="${color}" stroke-width="9"`);
-  // arms: shoulder, elbow and hand
   const x0 = s - 6, y0 = top + 20 * (kid ? .8 : 1), k = T / 108, hold = (e) => (ride ? [e * (30 + 8 * f), top + 52 * k + 8] : e > 0 && ["globo", "varita", "espada", "garrote"].includes(hand) ? [s + 30 * f, top - 14] : e > 0 && ["escoba", "fregona"].includes(hand) ? [mid + 40, top + 70 * k] : e > 0 && ["sarten", "movil", "cafe"].includes(hand) ? [mid + 28, top + 58 * k] : e < 0 && hand === "osito" ? [-mid - 24 * f, top + 66 * k] : [e * (mid + 16 * f), top + 82 * k]);
   const elbow = (e, [hx, hy]) => (hy < top ? [e * (Math.abs(hx) + 8), top + 34 * k] : [e * (Math.max(s, mid) + 26 * f), top + 42 * k]);
   const bare = w === "camiseta" || w === "vestido", ARM = { super: a, camiseta: a, cuadros: a, sudadera: a, traje: a, chandal: a, pijama: a, bata: a, peto: b, vestido: a, bruja: a, dino: a, piel: sk, tirantes: sk }[w], LEG = { super: dark(a), camiseta: "#46669f", cuadros: "#46669f", sudadera: "#4b4566", traje: a, chandal: a, pijama: a, bata: sk, peto: a, vestido: sk, bruja: "#4b4566", dino: a, piel: sk, tirantes: "#46669f" }[w], SHOE = { super: b, traje: "#2f2945", bata: b, pijama: b, bruja: "#2f2945", dino: a, piel: sk }[w] || (b === LEG ? "#fff" : b);
@@ -1032,7 +944,6 @@ function person(c, r, more = {}) {
   if (w === "piel") { const u0 = F.woman ? .1 : .3, z = h + 12 * f, to = hem + F.L * .35, n = 5; let edge = ` L${z} ${to}`; for (let i = 1; i <= n; i++) edge += ` L${z - (2 * i - 1) * z / n} ${to - 15 * f} L${z - 2 * i * z / n} ${to}`; const spot = (u, e, q) => `<ellipse cx="${half(u) * e}" cy="${y(u)}" rx="${8 * q * f}" ry="${6 * q * f}" fill="${b}" stroke="none"/>`; front = torso(sk, true) + P(`M${s * .3} ${top + 1} L${vest(u0, 0, edge)}Z`, a) + bust(a) + spot(.36, .66, 1) + spot(.55, -.5, 1.1) + spot(.7, .3, 1) + spot(.86, -.3, .9) + spot(.95, .7, 1) + belt(.8, dark(b, .2)); }
   if (w === "tirantes") front = torso(sk, true) + P(`M${s * .34} ${top + 2} L${s * .66} ${top + 3} Q${s * .6} ${y(.14)} ${vest(.16, .16, "")} Q${-s * .6} ${y(.14)} ${-s * .66} ${top + 3} L${-s * .34} ${top + 2} Q0 ${y(F.woman ? .2 : .36)} ${s * .34} ${top + 2}Z`, a) + bust(a) + P(`M${s * .1} ${y(.62)} q12 -8 18 2 q8 10 -4 14 q-16 4 -14 -16z`, b, 'stroke="none"');
   if (w === "dino") { back = P(`M${mid - 10} ${hem - 20} Q${mid + 60 * f} ${hem + 10} ${mid + 74 * f} ${foot - 4} Q${mid + 10} ${foot + 4} 0 ${hem + 10}Z`, a) + [0, 1, 2].map((i) => P(`M${mid + (12 + i * 19) * f} ${hem - 14 + i * 15} l${16 * f} -10 l${1 * f} 22z`, b)).join(""); front = torso(a) + `<ellipse cy="${y(.58)}" rx="${half(.58) * .62}" ry="${T * .34}" fill="${light(b, .35)}" stroke-width="3"/>` + P(`M${-half(.5) * .5} ${y(.5)} H${half(.5) * .5} M${-half(.7) * .5} ${y(.7)} H${half(.7) * .5}`, "none", 'stroke-width="2.500" opacity=".5"'); }
-  // things in the hands
   const [hx, hy] = hold(1), [ox, oy] = hold(-1); let behind = "", held = "";
   if (hand === "escoba") behind = P(`M${hx} ${top - 26} V${foot - 40}`, "none", 'stroke-width="13"') + P(`M${hx} ${top - 26} V${foot - 40}`, "none", 'stroke="#a5713d" stroke-width="6"') + P(`M${hx - 12} ${foot - 46} h24 l14 58 h-52z`, "#e8b84a") + P(`M${hx - 5} ${foot - 30} l-4 40 M${hx + 5} ${foot - 30} l4 40`, "none", 'stroke-width="3"');
   if (hand === "fregona") behind = P(`M${hx} ${top - 26} V${foot - 30}`, "none", 'stroke-width="13"') + P(`M${hx} ${top - 26} V${foot - 30}`, "none", 'stroke="#3f8fd6" stroke-width="6"') + P(`M${hx - 10} ${foot - 34} h20 q18 24 14 46 q-8 6 -12 -2 q-6 8 -12 0 q-6 8 -12 0 q-4 8 -12 2 q-4 -22 14 -46z`, "#fff");
@@ -1046,7 +957,6 @@ function person(c, r, more = {}) {
   if (hand === "osito") held = `<g transform="translate(${ox - 4} ${oy + 18}) scale(.9)">${TEDDY}</g>`;
   if (hand === "pelota") held = `<g transform="translate(${mid + 34} ${foot - 8})">${BALL(24)}</g>`;
   if (ride) { const g = foot + 16, bar = hy, R = hand === "bici" ? 34 : 13; held = (hand === "bici" ? both((e) => C(e * 40, g - 11, 11, "#3b3550") + C(e * 40, g - 11, 4, "#ffcf4a", 'stroke="none"')) : P(`M-20 ${g - 12} H20`, "none", 'stroke-width="17"') + P(`M-20 ${g - 12} H20`, "none", `stroke="${b}" stroke-width="9"`)) + limb(`M0 ${bar} V${g - R - 4}`, 8, "#e2503f") + (hand === "bici" ? limb(`M-15 ${g - R} V${g - R * 1.7} Q0 ${g - R * 2.3} 15 ${g - R * 1.7} V${g - R}`, 6, "#e2503f") : "") + `<ellipse cy="${g - R}" rx="${R * .42}" ry="${R}" fill="#3b3550"/><ellipse cy="${g - R}" rx="${R * .16}" ry="${R * .5}" fill="#ffcf4a" stroke-width="3"/>` + limb(`M${ox - 8} ${bar} H${hx + 8}`, 8, "#e2503f") + (hand === "bici" ? C(0, bar, 9, "#ffe14d", 'stroke-width="3"') : ""); }
-  // the head
   const covered = !["no", "lazo", "hueso"].includes(c.hat), clip = (t) => (covered && t ? `<g clip-path="url(#underhat)">${t}</g>` : t), has = (m) => c.marks.includes(m), tache = ["bigote", "rizado", "perilla"].includes(c.beard), furry = ["completa", "larga"].includes(c.beard);
   const mouth = witch ? P("M-14 40 Q2 56 18 38Z", "#b3263f") : kid || furry ? P(`M-15 ${furry ? 40 : 34} Q0 ${furry ? 58 : 55} 17 ${furry ? 40 : 34}Z`, "#a33447") : trog ? P("M-17 42 Q0 34 18 41 Q0 58 -17 42Z", "#a33447") : F.woman ? P("M-14 39 Q-5 35 1 38 Q7 35 16 37 Q2 55 -14 39Z", "#c8324f", 'stroke-width="3"') : tache ? P("M-10 46 Q0 52 12 45") : P("M-16 41 Q0 51 18 37");
   const ear = both((e) => C(e * 46, 15, 10, sk) + (has("pendientes") ? C(e * 49, 30, 6, "#ffd23f", 'stroke-width="3"') : ""));
@@ -1065,11 +975,9 @@ function dog(c) {
   return `<g ${LINE} transform="translate(-12 0)">${limb("M78 96 Q124 74 112 34", 15, f)}<g>${L(-28, f)}${L(4, dk)}${L(48, dk)}${L(76, f)}</g>${body}${spots}${wear}<g transform="translate(0 ${up})">${c.ears === "caidas" || c.ears === "rizadas" ? "" : ears}${P("M-92 32 Q-92 -20 -37 -20 Q18 -20 18 32 Q18 86 -37 88 Q-92 86 -92 32Z", f)}${face}${c.ears === "caidas" || c.ears === "rizadas" ? ears : ""}<ellipse cx="-37" cy="58" rx="33" ry="24" fill="${pale}"/>${has("coloretes") ? C(-76, 50, 8, "#f0685f", 'stroke="none" opacity=".5"') + C(2, 50, 8, "#f0685f", 'stroke="none" opacity=".5"') : ""}${has("pecas") ? [[-58, 54], [-52, 62], [-16, 54], [-22, 62]].map(([x, y]) => C(x, y, 2.5, K, 'stroke="none"')).join("") : ""}<g transform="translate(-37 14)">${eyes(c, "")}</g><ellipse cx="-37" cy="46" rx="12" ry="8" fill="#15131c"/>${P("M-37 54 V62 M-54 62 Q-37 74 -20 62")}${c.hand === "hueso" ? "" : P("M-42 67 q-2 24 9 24 q10 0 7 -25z", "#ef7d8e")}${c.dogwear === "panuelo" ? P("M-72 86 Q-36 106 2 84 L-30 130Z", a) + C(-34, 108, 4, b, 'stroke="none"') + C(-48, 98, 4, b, 'stroke="none"') + C(-20, 98, 4, b, 'stroke="none"') : P("M-70 88 Q-36 104 0 86", "none", `stroke-width="17"`) + P("M-70 88 Q-36 104 0 86", "none", `stroke="${c.dogwear === "collar" ? a : b}" stroke-width="9"`) + C(-34, 106, 9, "#ffcf4a")}<g transform="translate(-37 22)">${hat(c)}</g></g>${toy}</g>`;
 }
 const draw = (c, r, more) => (isKid(r) && c.sex === "dog" ? dog(c) : person(c, r, more));
-/* The character with its feet at x, y and its own size. */
 const stand = (c, r, x, y, k = 1, more) => { const z = sizeOf(c, r) * k; return `<g transform="translate(${x} ${y - feetOf(c, r) * z}) scale(${z})">${draw(c, r, more)}</g>`; };
 const HEAD = "-105 -140 210 230", dogHead = "-155 -120 210 230";
 
-/* the screen */
 let who = "hero", cat = "quien", undo = null, onChange = () => {};
 const title = (r) => tr(TITLE[r] || { m: "Niño", f: "Niña", dog: "Perro" }[people[r].sex]);
 const esc = (t) => t.replace(/[&<>"]/g, (x) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[x]);
@@ -1078,20 +986,16 @@ function slots() {
   $("#slots").innerHTML = lineup().map((r) => { const c = people[r], on = who === r ? " on" : ""; return `<button class="slot${on}${c.on ? "" : " off"}" data-who="${r}" aria-pressed="${who === r}">${c.on ? `<svg viewBox="${isDog(r) ? dogHead : HEAD}" aria-hidden="true">${draw(c, r)}</svg>` : '<i class="plus" style="font-style:normal">+</i>'}<span><b>${c.on ? esc(c.name.trim()) || title(r) : tr("Añadir")}</b>${c.on && c.name.trim() ? title(r) : c.on ? tr("Sin nombre") : tr("Opcional")}</span></button>`; }).join("");
 }
 const things = (key, list, box, cols) => `<div class="things"${cols ? ` style="grid-template-columns:repeat(${cols},1fr)"` : ""}>${list.map(([id, n, nf]) => { const c = people[who], many = key === "marks", on = many ? c.marks.includes(id) : c[key] === id, t = key === "sex" ? setSex({ ...c }, id) : { ...c, [key]: many ? [...new Set([...c.marks, id])] : id }; return `<button class="th${on ? " on" : ""}" data-k="${key}" data-v="${id}" aria-pressed="${on}"><svg viewBox="${typeof box === "function" ? box(t) : box}" aria-hidden="true">${draw(t, who)}</svg><span>${tr((key !== "sex" && c.sex === "f" && nf) || n)}</span></button>`; }).join("")}</div>`;
-/* Man or woman, witch or troglodyte: two whole characters to choose from. */
 const swap = () => `<div class="things" style="grid-template-columns:repeat(2,1fr)">${[["hero", "Hombre: héroe"], ["heroine", "Mujer: heroína"], ["witch", "Mujer: bruja"], ["trog", "Hombre: troglodita"]].filter(([r]) => r === who || r === PAIR[who]).map(([r, n]) => `<button class="th${r === who ? " on" : ""}" data-swap="${r}" aria-pressed="${r === who}"><svg viewBox="-140 -140 280 410" aria-hidden="true">${stand(people[r], r, 0, 262, .95)}</svg><span>${tr(n)}</span></button>`).join("")}</div>`;
 const POWERS = [["push", "Empujar", "Bloquea una puerta con un mueble."], ["slide", "Deslizarse", "Pega un acelerón en calcetines."]];
 const powers = () => POWERS.map(([id, n, t]) => `<button class="power${people[who].power === id ? " on" : ""}" data-k="power" data-v="${id}" aria-pressed="${people[who].power === id}"><b>${tr(n)}</b>${tr(t)}</button>`).join("");
-/* The player's own families. They are only in the browser: none comes with the game. */
 const MOST = 6, copy = (p) => clean(JSON.parse(JSON.stringify(p))), same = (a, b) => JSON.stringify(clean(a)) === JSON.stringify(clean(b));
 const adults = (p) => [p.hero.on ? "hero" : "heroine", p.witch.on ? "witch" : "trog"], nameOf = (p) => adults(p).map((r) => p[r].name.trim() || tr(TITLE[r])).join(` ${tr("y")} `);
-/* Where to save these people: over the saved family with the same names, or in a new place. */
 const place = () => { const named = adults(people).some((r) => people[r].name.trim()), i = named ? families.findIndex((f) => nameOf(f) === nameOf(people)) : -1; return i < 0 ? families.length : i; };
 function shelf() {
   const done = families.some((f) => same(f, people)), at = place(), full = at >= MOST;
   return `<div class="fams"><b>${tr("Mis familias:")}</b>${families.map((f, i) => `<span><button data-fam="${i}" aria-pressed="${same(f, people)}">${esc(nameOf(f))}</button><button data-del="${i}" aria-label="${tr("Borrar")}: ${esc(nameOf(f))}">✕</button></span>`).join("")}<button data-keep="${at}"${done || full ? " disabled" : ""}>${done ? tr("✓ Guardada") : full ? tr("Borra una para guardar otra") : at < families.length ? tr("💾 Guardar los cambios") : tr("💾 Guardar esta familia")}</button>${undo ? `<button data-undo="1">${tr("↶ Deshacer")}</button>` : ""}</div>`;
 }
-/* What a child does in the house depends on the toy. */
 const howOf = (c) => (c.sex === "dog" ? "lead" : { osito: "ride", bici: "bump", patinete: "bump" }[c.hand] || "hug");
 const DOES = { hug: "Corre a abrazarte y te frena. Se cansa pronto.", ride: "Gatea por debajo de las mesas y se te sube a caballito.", bump: "Toca el timbre y se lanza contra ti a toda velocidad.", lead: "Sigue tu rastro y te enreda con la correa. Se para a oler los cafés." };
 const years = (n) => tr(n === 1 ? "1 año" : `${n} años`);
@@ -1152,23 +1056,17 @@ $("#s-hero").addEventListener("click", (e) => {
 });
 $("#nm").addEventListener("input", (e) => { people[who].name = e.target.value.slice(0, 12); onChange(); slots(); if (cat === "quien") panel(); });
 $("#opts").addEventListener("input", (e) => { if (e.target.id !== "age") return; const c = people[who]; c.age = Number(e.target.value); $("#ageT").textContent = years(c.age); onChange(); view(); slots(); });
-  /* What the rest of the game uses. */
   const theName = (r) => people[r].name.trim(), SMALL = { m: "el niño", f: "la niña", dog: "el perro" };
   return {
     clean, person, dog, stand, frame, feetOf, sizeOf,
     MOST, get people() { return people; }, set people(p) { people = p; }, get families() { return families; }, set families(f) { families = f; },
-    /* Everybody who plays, as the rules and the texts need them. */
     team() { const hero = heroNow(), foe = foeNow(), kids = ["kid1", "kid2"].filter((r) => people[r].on); return { hero, foe, heroName: theName(hero), foeName: theName(foe), power: people[hero].power, roles: kids, dogs: kids.map(isDog), names: kids.map((r) => theName(r) || SMALL[people[r].sex]), kids: kids.map((r) => howOf(people[r])), toys: kids.map((r) => (isDog(r) ? "dog" : people[r].hand)) }; },
     open(changed) { onChange = changed; who = heroNow(); cat = "quien"; undo = null; paint(); },
   };
 })();
 
-/* Who plays now. T: the team; L: what they say. dress() renews both and the drawings. */
 let T = null, L = null, level = 1, run = 0;
-/* The way to win that the player chose last. */
 let mode = "list";
-/* A text in the language of the player. The same text comes back in Spanish, or when it is already in English.
-   In EN, {b} is who chases in the middle of a sentence, {w} at the start, {k} without the article and {c} the call to the hero. */
 const foeName = (start) => `${T.foe === "trog" ? "caveman" : "witch"}${T.foeName ? " " + T.foeName : ""}`.replace(/^./, (a) => (T.foeName ? a.toUpperCase() : (start ? "The " : "the ") + a));
 function tr(es) {
   if (save.lang !== "en") return es;
@@ -1177,7 +1075,6 @@ function tr(es) {
   return en ? en.replace(/\{(\w)\}/g, (all, k) => (k === "n" ? n.shift() : k === "c" ? (T.heroName || "Honey") + "!" : foeName(k === "w"))) : es;
 }
 
-/* The voices to choose from: name and explanation. The first three are recorded, in bruja/voces/<id>.js. */
 const CASTS = {
   supertonic: ["Supertonic", "Grabada. Una voz para cada personaje."],
   kokoro: ["Kokoro", "Grabada, con otras voces."],
@@ -1186,35 +1083,26 @@ const CASTS = {
   windows: ["Voz de Windows", "La de antes, la del robot."],
 };
 
-/* ---------- saved records ---------- */
 const KEY = "que-viene-la-bruja-v1", RETRIES = 4;
-/* A record for each power and chaser. */
 const record = () => `${T.power}-${T.foe}`;
 let save = clean({}), stored = null;
-/* Old or broken saves must open too, so every field is checked here. */
 function clean(s) {
   const o = s && typeof s === "object" ? s : {}, best = {}, time = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(60, v)) : 0);
-  // the first versions kept the records under the names of their two heroes: the first one pushed and the second one slid, always in this order
   const heroes = Object.keys(o.best || {}), now = (h) => ["push-witch", "slide-witch"][heroes.indexOf(h)] || h;
   ["push-witch", "slide-witch"].forEach((h, n) => { const old = (o.best || {})[heroes[n]]; best[h] = [0, 1, 2].map((i) => time(old && old[i])); });
-  // `best` are the seconds of the first version of the game, when a round was one minute: kept, but not shown. `times` are the fastest wins, for each kind of team (record())
   const times = {}; for (const m of ["list", "door"]) { times[m] = {}; const all = (o.times && o.times[m]) || {}; for (const h of Object.keys(all)) if (/^[a-z-]{1,20}$/.test(h) && Array.isArray(all[h])) times[m][now(h)] = [0, 1, 2].map((i) => (all[h][i] > 0 && Number.isFinite(all[h][i]) ? all[h][i] : 0)); }
   return { best, times, people: MAKER.clean(o.people), families: (Array.isArray(o.families) ? o.families : []).slice(0, MAKER.MOST).map(MAKER.clean), mode: o.mode === "door" ? "door" : "list", music: o.music !== false, voice: o.voice !== false, lang: o.lang === "en" ? "en" : "es", cast: typeof o.cast === "string" && Object.hasOwn(CASTS, o.cast) ? o.cast : "supertonic" };
 }
 try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
-/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage, while the real save is still there.
-   So if nothing is found, reload up to 4 times before starting new. The count is in the address (#retry1). */
 const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
 if (!stored && location.protocol === "file:" && retry < RETRIES) { location.replace(`#retry${retry + 1}`); location.reload(); } else if (retry) location.replace("#");
 try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
 mode = save.mode;
 const fastest = (m, h) => save.times[m][h] || [0, 0, 0];
-/* With two open tabs, keep the best of both, and the last characters and families. */
 function sync() { try { const kept = localStorage.getItem(KEY); if (!kept) return; const s = clean(JSON.parse(kept)); save.families = s.families; if (now === "hero") { MAKER.families = s.families; } if (["title", "level"].includes(now) && JSON.stringify(s.people) !== JSON.stringify(save.people)) { save.people = s.people; dress(); if (now === "level") levels(); } for (const h in save.best) save.best[h] = save.best[h].map((v, i) => Math.max(v, s.best[h][i])); for (const m in s.times) for (const h in s.times[m]) save.times[m][h] = fastest(m, h).map((v, i) => (v && s.times[m][h][i] ? Math.min(v, s.times[m][h][i]) : v || s.times[m][h][i])); } catch (e) { /* keep ours */ } }
 for (const e of ["storage", "focus"]) addEventListener(e, sync);
 
-/* ---------- sound: original tunes, effects and the voice ---------- */
 const TUNES = {
   calm: { t: .29, b: [45, 0, 0, 52, 0, 0, 51, 0, 45, 0, 0, 48, 0, 47, 0, 0], m: [0, 0, 69, 0, 72, 0, 0, 71, 0, 0, 64, 0, 0, 0, 68, 0] },
   chase: { t: .15, b: [45, 45, 52, 45, 48, 45, 51, 50, 45, 45, 52, 45, 56, 55, 53, 51, 43, 43, 50, 43, 47, 43, 50, 49, 44, 44, 51, 44, 52, 51, 48, 47], m: [69, 0, 72, 0, 76, 75, 0, 72, 69, 0, 68, 0, 64, 68, 71, 0, 67, 0, 71, 0, 74, 73, 0, 71, 68, 0, 71, 0, 76, 74, 71, 68] },
@@ -1233,28 +1121,20 @@ function band() {
     next += T.t * tempo;
   }
 }
-/* Browsers allow sound only after a click or a key. */
 function wake() { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); setInterval(band, 80); } if (ac.state !== "running") ac.resume(); }
 document.addEventListener("pointerdown", wake); document.addEventListener("keydown", wake);
-/* No music from a phone in the pocket, or from a hidden tab. */
 document.addEventListener("visibilitychange", () => { if (!ac) return; if (document.hidden) { hush(); ac.suspend(); } else ac.resume(); });
 function noise(time, cut, v) { if (!ac || !save.voice) return; const n = ac.sampleRate * time, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = "lowpass"; f.frequency.value = cut; g.gain.value = v; s.buffer = b; s.connect(f).connect(g).connect(ac.destination); s.start(); }
 const thunder = () => noise(1.1, 260, .9);
-/* A little row of notes: [note, note to slide to]. */
 function fx(notes, step = .09, type = "square", v = .07) { if (ac && save.voice) notes.forEach((n, i) => { const [a, b] = [].concat(n); tone(a, ac.currentTime + i * step, step * 1.8, type, v, b); }); }
 const ping = (n) => fx([n], .2);
-/* Every line is on the screen too, because there may be no voice at all.
-   A recorded voice can only say what was recorded (bruja/record-voices.py), so it says every line without the names. */
 const RECORDED = ["supertonic", "kokoro", "piper"], files = {}, clips = {}; let playing = null, turn = 0;
-/* The file with the clips of a voice, one for each language. */
 const tape = (id) => (save.lang === "en" ? id + "-en" : id);
-/* Loads a recorded voice. A <script> works on file://, where fetch does not. */
 const load = (id) => (files[id] = files[id] || new Promise((ok) => { const e = document.createElement("script"); e.src = `bruja/voces/${id}.js`; e.onload = () => ok(!!(window.VOCES && window.VOCES[id])); e.onerror = () => ok(false); document.head.append(e); }));
 const plain = (t) => {
   if (t === tr(L.foe.call)) t = t.replace(T.heroName || "?", save.lang === "en" ? "Honey" : "Cariño"); if (!T.foeName) return t;
   return save.lang === "en" ? t.replaceAll(foeName(), (w, at) => (/(^|[.!?…] )$/.test(t.slice(0, at)) ? "The " : "the ") + (T.foe === "trog" ? "caveman" : "witch")) : t.replaceAll(`${L.kind} ${T.foeName}`, L.kind);
 };
-/* The clips for a line: one, or two in a row when the line is two recorded ones. */
 function cut(all, t) { if (all[t]) return [t]; const m = t.match(/^(.+?!) (.+)$/); return m && all[m[1]] && all[m[2]] ? [m[1], m[2]] : []; }
 const decode = (id, t) => (clips[id + t] = clips[id + t] || ac.decodeAudioData(Uint8Array.from(atob(window.VOCES[id][t]), (c) => c.charCodeAt(0)).buffer));
 async function playClips(voice, t, who) {
@@ -1265,17 +1145,13 @@ async function playClips(voice, t, who) {
     let at = ac.currentTime; playing = list.map((b) => { const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(at); at += b.duration + .08; return s; }); talk = performance.now() + (at - ac.currentTime) * 1000;
   } catch (e) { /* this browser can't play it: the line is on the screen */ }
 }
-/* The voices of the computer in the language of the player, first the ones from Spain or Britain. */
 const local = () => { const [any, best] = save.lang === "en" ? [/^en/i, /^en[-_]GB/i] : [/^es/i, /^es[-_]ES/i]; return "speechSynthesis" in window ? speechSynthesis.getVoices().filter((o) => any.test(o.lang)).sort((a, b) => best.test(b.lang) - best.test(a.lang)) : []; };
 const natural = () => local().filter((o) => /natural/i.test(o.name) && /^(es[-_]ES|en[-_](GB|US))/i.test(o.lang));
-/* The voices of the computer. The hero is the one with a low pitch. */
 function sayLive(id, t, pitch, rate) {
   const all = id === "edge" ? natural() : local(), v = (id === "edge" && all.find((o) => (pitch < 1 ? /[aá]lvaro|ryan/i : /elvira|sonia/i).test(o.name))) || all[0]; if (!v) return;
   const u = new SpeechSynthesisUtterance(t); u.lang = v.lang; u.voice = v; u.pitch = id === "edge" ? 1 : pitch; u.rate = rate; speechSynthesis.speak(u); talk = performance.now() + t.length * 75 + 500;
 }
-/* Without Edge or its voices, the first recorded voice is better than the robot. */
 const cast = () => (save.cast === "edge" && !natural().length ? "supertonic" : save.cast);
-/* Who speaks: "hero", "foe", or a number, the pitch of somebody else. */
 const PITCH = { hero: .7, heroine: 1.25, witch: 1.4, trog: .5 };
 function speak(line, by = 1, rate = 1.05, wait) {
   const t = tr(line);
@@ -1283,8 +1159,6 @@ function speak(line, by = 1, rate = 1.05, wait) {
   hush(); talk = performance.now() + t.length * 75 + 500; const id = cast(), who = by === "hero" ? T.hero : by === "foe" ? T.foe : by; if (RECORDED.includes(id)) playClips(id, t, who); else sayLive(id, t, PITCH[who] || who, rate);
 }
 function hush() { talk = 0; turn++; if (playing) for (const s of playing) s.stop(); playing = null; if ("speechSynthesis" in window) speechSynthesis.cancel(); }
-/* The menu to choose a voice. Choosing one plays a line with it.
-   A voice of the computer can work online (`localService`): then somebody else gets the lines, with the names, and the menu says so. */
 function voiceMenu() {
   const box = $("#v-list"), at = [...box.children].indexOf(document.activeElement); box.textContent = "";
   for (const [id, [name, text]] of [...Object.entries(CASTS), ["none", ["Sin voz", "Tampoco suenan los efectos."]]]) {
@@ -1299,8 +1173,6 @@ function voiceMenu() {
 function openVoices(on) { $("#voices").hidden = !on; $("#voz").setAttribute("aria-expanded", on); if (on) { pause(true); voiceMenu(); $("#v-list [aria-checked=true]").focus(); } else $(paused ? "#go" : "#voz").focus(); }
 if ("speechSynthesis" in window) { speechSynthesis.getVoices(); speechSynthesis.addEventListener("voiceschanged", () => { if (!$("#voices").hidden) voiceMenu(); }); }
 if (RECORDED.includes(save.cast)) load(tape(save.cast));
-/* The rules open from the corner of the menus and from the pause. */
-/* They tell the story of the people that the player has now. */
 function openRules(on) { if (on && now === "hero") chosen(); $("#rules").hidden = !on; if (on) $("#r-close").focus(); else $(paused ? "#p-rules" : "#reglas").focus(); }
 $("#reglas").onclick = $("#p-rules").onclick = () => openRules(true); $("#r-close").onclick = () => openRules(false);
 document.addEventListener("keydown", (e) => { if ($("#rules").hidden) return; if (e.code === "Escape") openRules(false); if (e.code === "Escape" || e.code === "KeyP") e.stopImmediatePropagation(); });
@@ -1310,18 +1182,14 @@ $("#voz").onclick = () => openVoices($("#voices").hidden); $("#v-close").onclick
 document.addEventListener("pointerdown", (e) => { if (!$("#voices").hidden && !e.target.closest("#voices, #voz")) openVoices(false); });
 document.addEventListener("keydown", (e) => { if (e.code === "Escape" && !$("#voices").hidden) { e.stopImmediatePropagation(); openVoices(false); } });
 
-/* ---------- screens and intro ---------- */
 let now = "title", paused = false;
-/* Long names: the titles get smaller, so that they stay in one line and out of the corners. */
 function squeeze() {
   for (const [id, w] of [["#lvh", 740], ["#pill", 770], ["#vn1", 570], ["#vn2", 630], ["#e-title", 740], ["#keys", 1200]]) {
     const e = $(id), q = document.createRange(); e.style.fontSize = ""; q.selectNodeContents(e); const box = q.getBoundingClientRect(), now = (turned ? box.height : box.width) / zoom; if (now > w) e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * w / now + "px";
   }
 }
 function show(id) { now = id; hint(); document.body.classList.toggle("playing", id === "game"); document.querySelectorAll(".scene").forEach((s) => s.classList.toggle("on", s.id === "s-" + id)); $("#skip").hidden = id !== "story"; $("#back").hidden = !(id === "hero" || id === "level"); $("#pausa").hidden = id !== "game"; $("#reglas").hidden = !["title", "hero", "level", "end"].includes(id); squeeze(); }
-/* A phone has no keys: its texts say the color of the button instead. */
 const button = (t, id) => (TOUCH ? t.replace(/^[^:]+/, () => ({ use: tr("Botón rojo"), hide: tr("Botón verde"), lie: tr("Botón marrón") })[id]) : t);
-/* The texts of the page that depend on who plays. */
 function words() {
   const trog = T.foe === "trog", put = (id, t) => { $(id).textContent = t; }; $("#b-lie span").textContent = tr(L.hero.lie); $("#b-use span").textContent = tr(useName());
   put("#r-run", TOUCH ? tr("Pon el pulgar izquierdo en la pantalla y muévelo hacia donde quieras correr.") : tr("Corre con las flechas, o deja el dedo o el ratón apretado donde quieras ir."));
@@ -1334,12 +1202,10 @@ function words() {
   put("#r-lie", button(trog ? tr("Q: «¡Está donde siempre!». Una mentira por partida. Lo vuelve a pedir a los 5 segundos.") : tr("Q: «¡Ya lo he hecho!». Una mentira por partida. La tarea vuelve a los 5 segundos."), "lie"));
   $("#r-kids").parentNode.hidden = !T.kids.length;
 }
-/* Draws everybody again: into the page as #c-<id>, and into pictures for the house. The feet are always at the same height: 246, and 190 for the children. */
 let dressed = Promise.resolve();
 function dress() {
   const P = MAKER.people = save.people, box = $("#people"), adult = (r, more, c = P[r]) => `<g transform="translate(0 ${246 - MAKER.feetOf(c, r)})">${MAKER.person(c, r, more)}</g>`; T = MAKER.team(); L = lines({ ...T, kids: T.toys.map((k) => shout(k, T.hero)) });
   const me = P[T.hero], busy = { ...me, hand: T.foe === "trog" ? "sarten" : "no" }, F = MAKER.frame(busy), wide = Math.max(F.w, F.h), glove = (x) => `<path transform="translate(${x} 0)" d="M-14 136 q0 -14 14 -14 h4 q12 0 12 14 v14 q-2 14 -16 14 q-14 0 -14 -14z" fill="#ff8fb8"/>`;
-  // dressed for the housework: an apron, and pink gloves or a frying pan
   const apron = `<g ${LINE} transform="translate(0 ${246 - F.foot - 16})"><g transform="scale(${(wide / 38).toFixed(2)} 1)"><path d="M-24 66 L-30 84 M24 66 L30 84" stroke="#ff8fb8" stroke-width="7"/><path d="M-30 82 H30 L48 122 V190 q-12 12 -24 0 q-12 12 -24 0 q-12 12 -24 0 q-12 12 -24 0 V122Z" fill="#fff"/><path d="M-22 128 H22 V152 Q0 166 -22 152Z" fill="#ffd0e0"/><path d="M0 112 q-14 -14 -5 -20 q5 -2 5 5 q0 -7 5 -5 q9 6 -5 20z" fill="#ff5c8a" stroke-width="3"/></g>${glove(-wide - 15)}${T.foe === "trog" ? "" : glove(wide + 15)}</g>`;
   const all = { hero: adult("hero"), heroine: adult("heroine"), witchF: `<g transform="rotate(8)">${adult("witch", { fly: true })}</g>`, me: adult(T.hero), meA: adult(T.hero, {}, busy) + apron, foe: adult(T.foe) };
   all.foeF = T.foe === "witch" ? all.witchF : all.foe;
@@ -1353,7 +1219,6 @@ const put = (id, x, y, s = 1) => { $(id).style.transform = `translate(${x}px,${y
 function say(t, x, y, witch, pitch, tail = "50%") { const b = $("#bub"); b.classList.remove("on"); b.textContent = tr(t); b.className = "bub" + (witch ? " w" : ""); b.style.left = x + "px"; b.style.top = y + "px"; b.style.setProperty("--t", tail); void b.offsetWidth; b.classList.add("on"); speak(t, pitch, witch ? 1.12 : 1.05); }
 const quiet = () => $("#bub").classList.remove("on");
 const cap = (t) => { $("#cap").textContent = tr(t); if (t) speak(t); };
-/* Who chases on this level: drawing, name and what the children shout. */
 const foes = () => [["foe", L.Bn], ...T.names.map((n, i) => ["kid" + (i + 1), n, L.kids[i]]).slice(0, level - 1)];
 const secs = (t) => (t > 0 ? "🏆 " + tr(`Récord: ${Math.floor(t)} s`) : tr("Sin récord todavía"));
 const asks = (n) => tr(mode === "list" ? `${SET.list.goal[n - 1]} tareas` : `${SET.door.goal[n - 1]} cosas`);
@@ -1371,7 +1236,6 @@ function levels() {
 }
 for (const b of $("#modes").children) b.onclick = () => { mode = save.mode = b.dataset.m; store(); levels(); };
 const useName = () => (T.power === "push" ? "Empujar" : "Deslizar");
-/* A pause inside the intro. It stops everything when the player skips or starts again. */
 const pauseFor = (me) => (ms) => new Promise((ok, no) => setTimeout(() => (me === run ? ok() : no("stop")), ms));
 async function story() {
   const me = ++run, W = pauseFor(me), N = L.narrator, ME = L.hero, F = L.foe;
@@ -1404,29 +1268,22 @@ async function versus(me) {
 }
 const choose = () => { sync(); MAKER.people = save.people; MAKER.families = save.families; MAKER.open(() => { save.people = MAKER.people; save.families = MAKER.families; store(); }); show("hero"); }, chosen = () => { store(); dress(); };
 const pauseABit = (ms) => new Promise((ok) => setTimeout(ok, ms));
-/* On a phone the game takes the whole screen, lying down. The browser allows it only after a tap, and not every browser can: then it goes on as it is. */
 async function whole() { if (!TOUCH || document.fullscreenElement) return; try { if (!matchMedia("(display-mode: fullscreen)").matches) await document.documentElement.requestFullscreen({ navigationUI: "hide" }); await screen.orientation.lock("landscape"); } catch (e) { /* play in the page */ } }
 $("#start").onclick = $("#go-in").onclick = async () => { await Promise.race([whole(), pauseABit(600)]); choose(); }; $("#play").onclick = () => { chosen(); levels(); show("level"); speak(L.narrator.here); }; $("#skip").onclick = () => versus(++run); $("#back").onclick = () => { if (now === "level") choose(); else { chosen(); show("title"); } };
 
-/* ---------- pictures for the game ---------- */
 const canvas = $("#cv"), cx = canvas.getContext("2d", { alpha: false }), map = $("#map"), mc = map.getContext("2d");
 let px = 1, shrink = 1, house = null, small = null; const art = {};
-/* The drawing gets as many pixels as the window, up to 1.5 for each one of the stage. A slow computer gets fewer (`shrink`). */
 function sizeCanvas() { const k = Math.max(.6, Math.min(1.5, zoom * (window.devicePixelRatio || 1)) * shrink); if (Math.abs(k - px) < .02 && canvas.width > 300) return; px = k; canvas.width = Math.round(VIEW.w * k); canvas.height = Math.round(VIEW.h * k); }
 function picture(svg, w, h) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(i, 0, 0, w, h); ok(c); }; i.onerror = no; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); }); }
-/* size in the house, and how low the feet are in the drawing */
 const CAST = { me: [.46, 246], meA: [.46, 246], foe: [.46, 246], kid1: [.46, 190], kid2: [.46, 190] }, BOX = [-250, -185, 500, 455];
-/* The rooms have their names on the floor, so the house is drawn again for another language. */
 async function paintHouse() {
   const svg = houseSvg(), at = (w) => picture(svg.replace('width="W" height="H"', `width="${w}" height="${Math.round(w * WORLD.h / WORLD.w)}"`), w, Math.round(w * WORLD.h / WORLD.w));
   [house, small] = await Promise.all([at(3250), at(520)]);
 }
 let ready = paintHouse();
 
-/* ---------- playing ---------- */
 let g = null, cam = { x: 0, y: 0 }, last = 0, left = 0, frame = 0, slow = 0, clock = 0, puffs = [], shown = {}, finger = null, chat = 0;
 const held = new Set(), KEYS = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
-/* The speech bubbles in the house. Each one follows who is talking and stays on the screen. */
 const talks = {}; for (const id of ["witch", "other", "hero"]) { const e = document.createElement("div"); e.className = "bub play" + (id === "witch" ? " w" : ""); $("#s-game").append(e); talks[id] = { e, t: 0, who: null, w: 0, h: 0 }; }
 function bubble(id, text, o, time, pitch, must) { const b = talks[id]; text = tr(text); b.e.textContent = text; b.who = o; b.at = 0; b.t = time || Math.max(2.2, text.length * .075); b.w = b.e.offsetWidth; b.h = b.e.offsetHeight; b.e.classList.add("on"); if (pitch) speak(text, pitch, 1.12, !must); }
 async function play() {
@@ -1465,14 +1322,11 @@ function react(e) {
   else if (e.type === "win" || e.type === "caught") end(e.type === "win");
 }
 const kid = (id) => g.others.find((o) => o.id === id), kidLine = (id) => L.kids[id === "kid1" ? 0 : 1];
-/* The stick of a phone. It appears where the left thumb touches (`bx`, `by`), and its center follows a thumb that goes too far, so that turning back is always quick.
-   Sizes in stage pixels: nothing moves up to `dead`, and from `full` on the hero runs at full speed. `rest` is where it waits. */
 const STICK = { size: 78, dead: 12, full: 42, rest: [140, 480] };
 function stick() {
   const x = finger.x - finger.bx, y = finger.y - finger.by, d = Math.hypot(x, y); if (d < STICK.dead) return [0, 0];
   const k = Math.min(1, .4 + .6 * (d - STICK.dead) / (STICK.full - STICK.dead)), [ux, uy] = around(x / d, y / d); return [ux * k, uy * k];
 }
-/* A thumb is not exact: a hero who runs straight into the edge of a door or of a thing goes to the side, if there is a free way close to it. */
 function around(ux, uy) {
   const m = g.hero, solids = g.block ? [...SOLID, g.block.box] : SOLID, free = (x, y, l) => clear(x, y, x + ux * l, y + uy * l, BODY - 1, solids);
   if (free(m.x, m.y, 14)) return [ux, uy];
@@ -1481,7 +1335,6 @@ function around(ux, uy) {
   for (let o = 6; o <= 48; o += 6) for (const s of [1, -1]) { const sx = -uy * s, sy = ux * s; if (free(m.x + sx * o, m.y + sy * o, 60) && clear(m.x, m.y, m.x + sx * o, m.y + sy * o, BODY - 2, solids)) return [sx, sy]; }
   return [ux, uy];
 }
-/* Where the player wants to go: keys first, then the stick of a phone, or the finger or the mouse on a computer. There the hero finds the way to the finger round the furniture. */
 function wish() {
   let x = 0, y = 0; for (const k of held) { x += KEYS[k][0]; y += KEYS[k][1]; }
   if (x || y) return [x, y];
@@ -1505,7 +1358,6 @@ function loop(t) {
   draw(dt); hud(false, dt); requestAnimationFrame(loop);
 }
 
-/* ---------- drawing ---------- */
 function sprite(id, o, more = {}) {
   const [s, feet] = CAST[id], a = art[id], w = BOX[2] * s, h = BOX[3] * s, v = Math.hypot(o.vx, o.vy), hop = calm ? 0 : more.float ? Math.sin(clock * 5) * 5 - 6 : v > 20 ? Math.abs(Math.sin(clock * 13 + o.x * .01)) * 8 : 0, lean = calm ? 0 : more.float ? o.face * .06 : v > 20 ? Math.sin(clock * 13) * .06 : 0;
   cx.fillStyle = "#0004"; cx.beginPath(); cx.ellipse(o.x, o.y + 14, 34 * s / .46, 9, 0, 0, 7); cx.fill();
@@ -1516,7 +1368,6 @@ function draw(dt) {
   const m = g.hero, W = g.witch, wave = Math.sin(clock * 6);
   cx.setTransform(px, 0, 0, px, 0, 0); cx.fillStyle = "#1b1538"; cx.fillRect(0, 0, VIEW.w, VIEW.h); cx.translate(-Math.round(cam.x * px) / px, -Math.round(cam.y * px) / px);
   const k = house.width / WORLD.w, sx = Math.max(0, cam.x - 2), sy = Math.max(0, cam.y - 2), sw = Math.min(WORLD.w - sx, VIEW.w + 4), sh = Math.min(WORLD.h - sy, VIEW.h + 4); cx.drawImage(house, sx * k, sy * k, sw * k, sh * k, sx, sy, sw, sh);
-  // rooms with a chore, and the place to stand
   for (const c of g.chores) { const [x, y, w, h] = ROOMS[c.c.room].box; cx.fillStyle = `rgba(150,60,230,${.2 + .07 * wave})`; cx.fillRect(x, y, w, h); }
   HIDES.forEach((h, i) => { if (g.hides[i]) return; const near = Math.hypot(h.x - m.x, h.y - m.y) < SET.hide.near; cx.setLineDash([10, 8]); cx.lineWidth = near ? 6 : 3; cx.strokeStyle = near ? "#fff" : "#fffa"; cx.beginPath(); cx.ellipse(h.x, h.y, 40, 20, 0, 0, 7); cx.stroke(); cx.setLineDash([]); if (near) text(TOUCH ? "🟢" : "E", h.x, h.y + 9, 24); });
   for (const c of g.chores) {
@@ -1530,7 +1381,6 @@ function draw(dt) {
   for (const c of g.coffee) { const y = c.y + wave * 4; cx.fillStyle = "#0003"; cx.beginPath(); cx.ellipse(c.x, c.y + 20, 20, 6, 0, 0, 7); cx.fill(); cx.fillStyle = "#fff"; cx.strokeStyle = "#2a2140"; cx.lineWidth = 4; cx.beginPath(); cx.arc(c.x + 17, y, 9, 0, 7); cx.stroke(); cx.beginPath(); cx.roundRect(c.x - 17, y - 14, 34, 32, [3, 3, 14, 14]); cx.fill(); cx.stroke(); cx.fillStyle = "#7b4a25"; cx.beginPath(); cx.ellipse(c.x, y - 11, 13, 4, 0, 0, 7); cx.fill(); cx.strokeStyle = "#fffc"; cx.lineWidth = 3; for (const s of [-6, 6]) { cx.beginPath(); cx.moveTo(c.x + s, y - 20); cx.quadraticCurveTo(c.x + s + 6 * wave, y - 28, c.x + s, y - 36); cx.stroke(); } }
   const d = T.power === "push" && !g.block && m.ready <= 0 && g.door(); if (d || g.plan) { const q = g.plan ? g.plan.door : d; cx.setLineDash([12, 8]); cx.strokeStyle = "#fff"; cx.lineWidth = 4; cx.strokeRect(q.x - q.w / 2, q.y - q.h / 2, q.w, q.h); cx.setLineDash([]); }
   if (g.block) { const b = g.block.box, wide = b.w > b.h; cx.fillStyle = "#8f5a34"; cx.strokeStyle = "#2a2140"; cx.lineWidth = 5; cx.beginPath(); cx.roundRect(b.x + 3, b.y, b.w - 6, b.h, 8); cx.fill(); cx.stroke(); cx.fillStyle = "#b97a48"; for (let i = 0; i < 2; i++) { cx.beginPath(); cx.roundRect(b.x + 12 + (wide ? i * (b.w / 2 - 6) : 0), b.y + 9 + (wide ? 0 : i * (b.h / 2 - 5)), wide ? b.w / 2 - 18 : b.w - 24, wide ? b.h - 18 : b.h / 2 - 14, 5); cx.fill(); cx.stroke(); } }
-  // everybody, the nearest ones last
   const cast = [...g.others.map((o) => [o.y, () => { sprite(o.id, o, { flip: o.how === "lead" ? -1 : 0, alpha: o.under ? .55 : 1 }); if (o.mode === "rest") text("¡Uf, uf!", o.x, o.y - 100, 20); if (o.mode === "away") text("💛", o.x, o.y - 88, 24, "#fff", null); }])];
   if (W.fly <= 0) cast.push([W.y, witch]);
   if (!m.hidden) cast.push([m.y + .1, () => {
@@ -1547,7 +1397,6 @@ function draw(dt) {
   if (m.hidden) { const h = HIDES[g.hide]; text("👀", h.x, h.y - 50, 40, "#fff", null); text(Math.ceil(m.hidden), h.x, h.y - 96, 30); }
   if (m.work) { const p = m.work.done / m.work.need, y = m.y - 128; cx.lineWidth = 13; cx.strokeStyle = "#2a2140"; cx.beginPath(); cx.arc(m.x, y, 30, 0, 7); cx.stroke(); cx.fillStyle = "#fff"; cx.fill(); cx.lineWidth = 8; cx.strokeStyle = "#4fc36b"; cx.beginPath(); cx.arc(m.x, y, 30, -1.571, -1.571 + p * 6.283); cx.stroke(); cx.save(); cx.translate(m.x, y); cx.rotate(calm ? 0 : Math.sin(clock * 16) * .25); text(m.work.c.icon, 0, 11, 30, "#fff", null); cx.restore(); text(tr(m.work.c.do), Math.max(cam.x + 230, Math.min(cam.x + VIEW.w - 230, m.x)), m.y + 52, 22); }
   puffs = puffs.filter((p) => (p.t -= dt) > 0); for (const p of puffs) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 380 * dt; cx.globalAlpha = Math.min(1, p.t * 2); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, 7, 0, 7); cx.fill(); } cx.globalAlpha = 1;
-  // on the glass: the end of the night, and arrows to what can't be seen
   cx.setTransform(px, 0, 0, px, 0, 0);
   if (g.closing()) { cx.fillStyle = `rgba(40,10,90,${calm ? .2 : .2 + .14 * Math.sin(clock * 7)})`; cx.fillRect(0, 0, VIEW.w, VIEW.h); }
   if (TOUCH) {
@@ -1572,12 +1421,10 @@ function hud(all, dt = 0) {
   const placed = g.chores.length ? [{ x: 390, y: 58, w: 500, h: box.offsetHeight }] : []; if (TOUCH) placed.push({ x: 1144, y: 352, w: 104, h: 104 }); // #b-lie
   for (const o of m.hidden ? [g.witch] : [m, g.witch]) placed.push({ x: o.x - cam.x - 45, y: o.y - cam.y - 118, w: 90, h: 135 });
   for (const id in talks) { const b = talks[id]; if (b.t <= 0) continue; b.t -= dt; if (b.t <= 0) { b.e.classList.remove("on"); continue; } const o = b.who, ox = o.x - cam.x, oy = o.y - cam.y, up = oy - 146 - b.h, side = [ox - b.w - 60, ox + 60];
-    // the first place where it covers neither the hero, the witch nor another bubble
     const places = [[ox - b.w / 2, id === "hero" ? oy + 30 : up], [side[0], up], [side[1], up], [side[0], oy - 60], [side[1], oy - 60], [ox - b.w / 2, oy + 30], [20, 250], [VIEW.w - b.w - 20, 250]].map(([x, y]) => ({ x: Math.max(20, Math.min(VIEW.w - b.w - 20, x)), y: Math.max(116, Math.min(VIEW.h - b.h - 145, y)), w: b.w, h: b.h }));
     const old = b.at && places[b.at - 1], free = (p) => placed.every((q) => p.x >= q.x + q.w || q.x >= p.x + p.w || p.y >= q.y + q.h + 4 || q.y >= p.y + p.h + 4), k = old && free(old) ? b.at - 1 : Math.max(0, places.findIndex(free)), { x, y } = places[k];
     b.at = k + 1; placed.push(places[k]); b.e.style.translate = `${Math.round(x)}px ${Math.round(y)}px`; }
 }
-/* ---------- keys, stick, finger and mouse ---------- */
 const act = { use: () => g.use(), hide: () => g.hideNow(), lie: () => g.lieNow() };
 const live = () => now === "game" && g && !g.over && !paused;
 document.addEventListener("keydown", (e) => {
@@ -1587,7 +1434,6 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("keyup", (e) => { held.delete(e.code); if (now === "game" && e.code === "Space" && !paused) e.preventDefault(); });
 const spot = (e) => { const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / zoom, y = (e.clientY - r.top) / zoom; return turned ? { x: y, y: VIEW.h - x } : { x, y }; };
-/* On a phone the left half is for the stick, also the black edge beside the stage, where the thumb of a long phone rests. */
 document.addEventListener("pointerdown", (e) => {
   if (!live() || (e.target !== canvas && !(TOUCH && e.target === document.body))) return; const { x, y } = spot(e); if (TOUCH && x > VIEW.w / 2) return;
   e.preventDefault(); finger = { id: e.pointerId, x, y, bx: x, by: y }; try { e.target.setPointerCapture(e.pointerId); } catch (x) { /* a finger that has already gone */ }
@@ -1597,14 +1443,12 @@ document.addEventListener("pointermove", (e) => {
   const x = finger.x - finger.bx, y = finger.y - finger.by, far = Math.hypot(x, y) - STICK.size; if (far > 0) { finger.bx += x * far / (far + STICK.size); finger.by += y * far / (far + STICK.size); }
 });
 for (const t of ["pointerup", "pointercancel"]) document.addEventListener(t, (e) => { if (finger && finger.id === e.pointerId) finger = null; });
-/* On pointerdown and not on click, so they work while another finger is running. */
 for (const [id, k] of [["#b-use", "use"], ["#b-hide", "hide"], ["#b-lie", "lie"]]) $(id).addEventListener("pointerdown", (e) => { e.preventDefault(); if (live()) act[k](); });
 stage.addEventListener("contextmenu", (e) => e.preventDefault());
 function pause(on) { if (now !== "game" || !g || g.over) return; paused = on; held.clear(); finger = null; $("#pause").hidden = !on; if (on) { hush(); $("#go").focus(); } else document.activeElement.blur(); }
 $("#pausa").onclick = () => pause(true); $("#go").onclick = () => pause(false); $("#quit").onclick = () => { paused = false; $("#pause").hidden = true; g = null; tune = "calm"; tempo = 1; levels(); show("level"); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) pause(true); else sync(); }); addEventListener("blur", () => pause(true));
 
-/* ---------- the end of a round ---------- */
 function end(win) {
   sync(); const R = record(), list = g.mode === "list", t = Math.round(g.time * 10) / 10, old = fastest(g.mode, R)[level - 1], best = win && (!old || t < old);
   if (best) { save.times[g.mode][R] = fastest(g.mode, R).map((v, i) => (i === level - 1 ? t : v)); store(); }
@@ -1624,8 +1468,6 @@ function end(win) {
 }
 $("#again").onclick = play; $("#e-next").onclick = () => { level++; versus(++run); }; $("#other").onclick = () => { run++; hush(); tune = "calm"; choose(); };
 
-/* ---------- the language ---------- */
-/* The texts written in the page above, with their Spanish. The other screens write their own texts each time they open. */
 const fixed = []; for (const part of [stage, $("#turn"), $("#cover"), $("#repaint"), $("#steps")]) { const w = document.createTreeWalker(part, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, es = n.data.trim(); if (es) fixed.push((t) => { n.data = t(es); }); } }
 for (const a of ["aria-label", "title"]) for (const e of document.body.querySelectorAll(`[${a}]`)) { const es = e.getAttribute(a); fixed.push((t) => e.setAttribute(a, t(es))); }
 function language() {
@@ -1635,22 +1477,18 @@ function language() {
 for (const b of document.querySelectorAll(".lang button")) b.onclick = () => { if (b.dataset.l === save.lang) return; save.lang = b.dataset.l; store(); hush(); language(); if (!$("#voices").hidden) voiceMenu(); if (RECORDED.includes(save.cast)) load(tape(save.cast)); ready = ready.then(paintHouse); };
 addEventListener("resize", fit); dress(); fit(); language();
 
-/* The dark mode of Samsung Internet repaints every page, also one that asks it not to, and drawings, pictures and canvases too. But it repaints the drawing before the page reads it back,
-   so a drawing of the moon that comes back in another color gives it away. The margin is for browsers that change the colors a little to protect the player. */
 async function repainted() {
   try {
     const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = c.height = 20; x.drawImage(await picture('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="#ffeeb5"/></svg>', 20, 20), 0, 0);
     const [red, green, blue] = x.getImageData(10, 10, 1, 1).data; return Math.abs(red - 255) + Math.abs(green - 238) + Math.abs(blue - 181) > 60;
   } catch (e) { return false; }
 }
-/* A link tapped in another app can open in a small browser of that app, and its name does not always say so. So on Android there is always a way to Chrome: an intent: address asks for it. */
 if (/^https?:$/.test(location.protocol) && /Android/.test(navigator.userAgent)) {
   const chrome = `intent://${location.host}${location.pathname}#Intent;scheme=${location.protocol.slice(0, -1)};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.origin + location.pathname)};end`;
   for (const a of document.querySelectorAll("a.chrome")) { a.href = chrome; a.hidden = false; }
   $("#as-is").onclick = () => { $("#repaint").hidden = true; }; repainted().then((yes) => { $("#repaint").hidden = !yes; badColors = yes; offer(); });
 }
 
-/* The button is hidden only while the game runs as an app, or right after installing it. Do not save that it was installed: a page can't see that the player has taken it away. */
 {
   const done = (yes) => { asApp = yes; offer(); }, steps = (on) => { $("#steps").hidden = !on; if (on) $("#s-close").focus(); };
   if (/^https?:$/.test(location.protocol) && ["fullscreen", "standalone"].some((m) => matchMedia(`(display-mode: ${m})`).matches) && !document.fullscreenElement) done(true);
@@ -1660,7 +1498,6 @@ if (/^https?:$/.test(location.protocol) && /Android/.test(navigator.userAgent)) 
   $("#s-close").onclick = () => steps(false); document.addEventListener("keydown", (e) => { if (e.code === "Escape") steps(false); }); offer();
 }
 
-/* From a web link (not from a file) the game can be installed on a phone, and after the first time it opens without internet: see sw.js. */
 if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator && window === top) {
   const link = (rel, href) => document.head.append(Object.assign(document.createElement("link"), { rel, href }));
   link("manifest", "bruja.webmanifest"); link("icon", "bruja/icon-192.png"); link("apple-touch-icon", "bruja/icon-192.png"); navigator.serviceWorker.register("sw.js").catch(() => { /* play with internet */ });
