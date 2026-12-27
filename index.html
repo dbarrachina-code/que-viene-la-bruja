@@ -104,7 +104,7 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
 #pause{position:absolute;inset:0;z-index:10;background:#1b1538e6;text-align:center;padding-top:60px}
 #pause ul{display:inline-block;text-align:left;font-size:22px;line-height:1.5;margin:14px 0 22px;padding-left:24px;max-width:900px}
 .big.alt{background:#fff}
-#reglas{right:16px;top:62px;height:36px}#install{right:16px;top:106px;height:36px}
+#reglas{right:16px;top:62px;height:36px}#install{right:16px;top:106px;height:36px}#info{left:16px;top:62px;height:36px}
 #modes{display:flex;justify-content:center;margin-top:10px}
 #modes button{height:46px;padding:0 24px;font-size:21px;font-weight:bold;background:#463a7d;border:3px solid #fff}#modes button:first-child{border-radius:23px 0 0 23px}#modes button:last-child{border-radius:0 23px 23px 0;border-left:0}
 #modes button[aria-checked=true]{background:#ff9f2e;color:#2a2140}
@@ -120,13 +120,13 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
 #e-text{display:inline-block;margin:0;padding:12px 26px;font-size:23px;font-weight:bold;background:#2a2140;border-radius:24px}
 #e-box{position:absolute;left:0;right:0;bottom:14px;text-align:center}#e-box .big{margin:10px 8px 6px}
 .late{animation-delay:-.6s}
-.touch .corner:after,.touch #lang button:after{content:"";position:absolute;inset:-17px -5px}.touch #lang button{position:relative}.touch #back:after,.touch #lang button:after{bottom:0}.touch #reglas:after,.touch #install:after{top:0}
+.touch .corner:after,.touch #lang button:after{content:"";position:absolute;inset:-17px -5px}.touch #lang button{position:relative}.touch #back:after,.touch #lang button:after{bottom:0}.touch #reglas:after,.touch #install:after,.touch #info:after{top:0}
 #cover{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(16px,2vh);padding:12px 24px;background:linear-gradient(#1b1538,#6a3f98);text-align:center;font-size:18px;line-height:1.35}
 #cover svg{width:70vw;height:36vh;flex:0 1 auto;min-height:60px}#cover>:not(svg){flex:none}#cover .logo{position:static;font-size:min(17vw,84px)}#cover p{margin:0}#cover .big{padding:14px 56px}#cover a{color:#ffe9b8;padding:10px}
 #cover .lang{display:flex}#cover .lang button{padding:10px 20px;font-size:17px;background:#463a7d;border:3px solid #fff}#cover .lang button:first-child{border-radius:20px 0 0 20px}#cover .lang button:last-child{border-radius:0 20px 20px 0;border-left:0}#cover .lang button[aria-checked=true]{background:#ff9f2e;color:#2a2140;font-weight:bold}
 .panel{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(16px,3vh);padding:12px 24px;background:#1b1538;text-align:center;font-size:18px;line-height:1.35}
 .panel b{font-size:24px}.panel p{margin:0;max-width:520px}.panel a{padding:12px 30px;border:3px solid #fff;border-radius:20px;background:#ff9f2e;color:#2a2140;font-size:22px;font-weight:bold;text-decoration:none}.panel button{padding:8px 22px;font-size:17px;background:#463a7d;border:3px solid #fff}
-.panel ol{margin:0;padding-left:24px;max-width:520px;text-align:left}.panel li{margin-bottom:6px}#cover .second{padding:9px 28px;font-size:20px;background:#fff}
+.panel ol{margin:0;padding-left:24px;max-width:520px;text-align:left}.panel li{margin-bottom:6px}#cover .second{padding:9px 28px;font-size:20px;background:#fff}#cover .about{padding:8px 16px;font-size:16px;background:none;border:0;color:#ffe9b8;text-decoration:underline}@media (max-height:620px){#cover{font-size:15px}#cover .logo{font-size:min(14vw,84px)}#cover .big{padding:10px 48px}#cover .second{padding:7px 24px}}
 #turn{position:fixed;left:50%;top:50%;padding:12px 22px;border-radius:30px;background:#2a2140;border:3px solid #ffb52e;font-size:20px;font-weight:bold;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);animation:gone .5s 3.5s forwards}@keyframes gone{to{opacity:0;visibility:hidden}}
 .touch #keys{margin:0 20px;white-space:nowrap}
 .touch .act small{display:none}
@@ -153,6 +153,7 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
  <div class="logo" style="top:66px;font-size:112px"><small>¡Que viene</small>la bruja!</div>
  <svg viewBox="0 0 1280 620" aria-hidden="true" style="pointer-events:none"><g id="flyer"><g class="bob"><use href="#c-witchF" transform="scale(.5)"/></g></g></svg>
  <div style="position:absolute;left:0;right:0;bottom:22px;text-align:center"><button class="big" id="start">Empezar</button></div>
+ <button class="corner about" id="info">ℹ️ Acerca de</button>
  <div id="lang" class="lang" role="radiogroup" aria-label="Idioma / Language"><button role="radio" data-l="es" lang="es">Español</button><button role="radio" data-l="en" lang="en">English</button></div></div>
 
  <div class="scene" id="s-hero"><div id="slots"></div>
@@ -217,8 +218,9 @@ h2{margin:0;text-align:center;font-size:44px;padding-top:26px}
 </div>
 <div id="turn" hidden>🔄 Gira el teléfono</div>
 <div id="cover" hidden><svg viewBox="-170 -140 340 400" aria-hidden="true"><circle cy="60" r="165" fill="#ffeeb5"/><use href="#c-witchF" transform="translate(6 22) scale(.72)"/></svg><div class="logo"><small>¡Que viene</small>la bruja!</div>
- <button class="big" id="go-in">Jugar</button><button class="big second install" hidden>📲 Instalar</button><p>🔄 Se juega con el teléfono tumbado.</p><div class="lang" role="radiogroup" aria-label="Idioma / Language"><button role="radio" data-l="es" lang="es">Español</button><button role="radio" data-l="en" lang="en">English</button></div><a class="chrome" hidden>¿Se ve mal? Abrir en Chrome</a></div>
+ <button class="big" id="go-in">Jugar</button><button class="big second install" hidden>📲 Instalar</button><p>🔄 Se juega con el teléfono tumbado.</p><div class="lang" role="radiogroup" aria-label="Idioma / Language"><button role="radio" data-l="es" lang="es">Español</button><button role="radio" data-l="en" lang="en">English</button></div><a class="chrome" hidden>¿Se ve mal? Abrir en Chrome</a><button class="about">Acerca de</button></div>
 <div id="repaint" class="panel" hidden><b>Este navegador cambia los colores</b><p>Su modo oscuro repinta el juego. En Chrome se ve con sus colores.</p><a class="chrome">Abrir en Chrome</a><p>También puedes quitar el modo oscuro de este navegador y volver a abrir el juego.</p><button id="as-is">Jugar así</button></div>
+<div id="about" class="panel" role="dialog" aria-label="Acerca de" hidden><b>¡Que viene la bruja!</b><p>© 2026 dbarrachina-code. Todos los derechos reservados.</p><p>Gratis para jugar, prohibido el uso comercial.</p><p>Proyecto personal, se ofrece tal cual, sin garantía ni soporte. Puede cambiar o desaparecer en cualquier momento.</p><p><small>Las voces grabadas están hechas con Supertonic 3, Kokoro y Piper (Sharvard, davefx y VCTK), que tienen sus propias licencias.</small></p><button id="a-close">Cerrar</button></div>
 <div id="steps" class="panel" role="dialog" aria-label="Instalar el juego" hidden><b>Instalar el juego</b><p>Tendrás un icono en el teléfono, y se abre en toda la pantalla y sin internet.</p>
  <ol id="s-android"><li>Abre el menú del navegador (⋮ o ☰).</li><li>Elige «Añadir a pantalla de inicio» o «Instalar».</li><li>Abre el juego desde su icono.</li></ol><ol id="s-iphone"><li>Toca el botón de compartir del navegador.</li><li>Elige «Añadir a pantalla de inicio».</li><li>Abre el juego desde su icono.</li></ol><button id="s-close">Cerrar</button></div>
 <script>
@@ -690,6 +692,9 @@ const EN = {
   "Da vueltas a las mesas, pero no más de 6 segundos a la misma.": "Run around the tables, but no more than 6 seconds around the same one.",
   "E: esconderse en un círculo blanco, si la bruja no te ve.": "E: hide in a white circle, if the witch can't see you.",
   "Q: «¡Ya lo he hecho!». Una mentira por partida. La tarea vuelve a los {n} segundos.": "Q: “I've already done it!” One lie per game. The chore comes back after {n} seconds.",
+  "ℹ️ Acerca de": "ℹ️ About", "Acerca de": "About", "© {n} dbarrachina-code. Todos los derechos reservados.": "© {n} dbarrachina-code. All rights reserved.", "Gratis para jugar, prohibido el uso comercial.": "Free to play, not for commercial use.",
+  "Proyecto personal, se ofrece tal cual, sin garantía ni soporte. Puede cambiar o desaparecer en cualquier momento.": "Personal project, shared as is, with no warranty or support. It may change or disappear at any time.",
+  "Las voces grabadas están hechas con Supertonic {n}, Kokoro y Piper (Sharvard, davefx y VCTK), que tienen sus propias licencias.": "The recorded voices are made with Supertonic {n}, Kokoro and Piper (Sharvard, davefx and VCTK), which have their own licences.",
   "❓ Reglas": "❓ Rules", "Reglas": "Rules", "Cómo se juega": "How to play", "¡Entendido!": "Got it!",
   "Haz todas las tareas de la lista: {n}, {n} o {n}, según el nivel. Hay dos a la vez y tú eliges cuál va primero.": "Do every chore on the list: {n}, {n} or {n}, depending on the level. Two are open at a time and you choose which goes first.",
   "Si tardas demasiado, la tarea vuelve a la lista y la bruja corre más.": "If you take too long, the chore goes back on the list and the witch gets faster.",
@@ -1176,6 +1181,10 @@ if (RECORDED.includes(save.cast)) load(tape(save.cast));
 function openRules(on) { if (on && now === "hero") chosen(); $("#rules").hidden = !on; if (on) $("#r-close").focus(); else $(paused ? "#p-rules" : "#reglas").focus(); }
 $("#reglas").onclick = $("#p-rules").onclick = () => openRules(true); $("#r-close").onclick = () => openRules(false);
 document.addEventListener("keydown", (e) => { if ($("#rules").hidden) return; if (e.code === "Escape") openRules(false); if (e.code === "Escape" || e.code === "KeyP") e.stopImmediatePropagation(); });
+let asked = null;
+function openAbout(from) { asked = from || asked; $("#about").hidden = !from; if (from) $("#a-close").focus(); else asked.focus(); }
+for (const b of document.querySelectorAll(".about")) b.onclick = () => openAbout(b); $("#a-close").onclick = () => openAbout(null);
+document.addEventListener("keydown", (e) => { if (e.code === "Escape" && !$("#about").hidden) { e.stopImmediatePropagation(); openAbout(null); } });
 function soundButtons() { $("#mus").textContent = tr(save.music ? "🎵 Música" : "🎵 No"); $("#voz").textContent = tr(save.voice ? "🔊 Voz" : "🔇 No"); $("#mus").setAttribute("aria-pressed", save.music); }
 $("#mus").onclick = () => { save.music = !save.music; store(); soundButtons(); };
 $("#voz").onclick = () => openVoices($("#voices").hidden); $("#v-close").onclick = () => openVoices(false);
@@ -1468,7 +1477,7 @@ function end(win) {
 }
 $("#again").onclick = play; $("#e-next").onclick = () => { level++; versus(++run); }; $("#other").onclick = () => { run++; hush(); tune = "calm"; choose(); };
 
-const fixed = []; for (const part of [stage, $("#turn"), $("#cover"), $("#repaint"), $("#steps")]) { const w = document.createTreeWalker(part, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, es = n.data.trim(); if (es) fixed.push((t) => { n.data = t(es); }); } }
+const fixed = []; for (const part of [stage, $("#turn"), $("#cover"), $("#repaint"), $("#about"), $("#steps")]) { const w = document.createTreeWalker(part, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, es = n.data.trim(); if (es) fixed.push((t) => { n.data = t(es); }); } }
 for (const a of ["aria-label", "title"]) for (const e of document.body.querySelectorAll(`[${a}]`)) { const es = e.getAttribute(a); fixed.push((t) => e.setAttribute(a, t(es))); }
 function language() {
   document.documentElement.lang = save.lang; document.title = tr("¡Que viene la bruja!"); for (const f of fixed) f(tr); soundButtons(); words();

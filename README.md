@@ -14,3 +14,11 @@ Names, characters and records stay in your browser. The game sends nothing anywh
 ## Credits
 
 The recorded voices are made by a computer, with the free models [Supertonic 3](https://github.com/supertone-inc/supertonic) (OpenRAIL-M licence), [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) and [Piper](https://github.com/OHF-Voice/piper1-gpl). Piper's speakers come from the [Sharvard corpus](https://datashare.ed.ac.uk/handle/10283/574) (CC BY 3.0) and davefx (CC0), and in English from the [VCTK corpus](https://datashare.ed.ac.uk/handle/10283/3443) (CC BY 4.0).
+
+## Notice
+
+© 2026 dbarrachina-code. All rights reserved. Free to play, not for commercial use. Personal project, shared as is, with no warranty or support. It may change or disappear at any time.
+
+© 2026 dbarrachina-code. Todos los derechos reservados. Gratis para jugar, prohibido el uso comercial. Proyecto personal, se ofrece tal cual, sin garantía ni soporte. Puede cambiar o desaparecer en cualquier momento.
+
+The recorded voices keep the licences of the models and speakers named in the credits.
