@@ -9,7 +9,11 @@ A chase game for adults, in Spanish and English. Make your own characters and ru
 - **Phone**: hold it on its side. Put your left thumb on the left half of the screen and move it the way you want to run. The buttons are under your right thumb: the red one is your power, the green one hides and the brown one lies.
 - **Computer**: arrow keys or WASD to run, or hold the mouse. Space is your power, E hides and Q lies.
 
-Names, characters and records stay in your browser. The game sends nothing anywhere, unless you choose a voice that works online in the «Voz» / "Voice" menu, such as the natural voices of Edge: then the lines that it says, with the names in them, go to the company that makes the voice (Microsoft, for Edge). The menu says which voices do. The recorded voices, which the game starts with, never do.
+Names, characters and records stay in your browser. They are never sent anywhere, unless you choose a voice that works online in the «Voz» / "Voice" menu, such as the natural voices of Edge: then the lines that it says, with the names in them, go to the company that makes the voice (Microsoft, for Edge). The menu says which voices do. The recorded voices, which the game starts with, never do.
+
+## What is counted
+
+To know how much the game is played, the web page counts visits and playing time, with the country, browser, operating system, language and version of the game. They are only totals for each day, kept for up to 25 months in a database at Cloudflare. There are no cookies, your IP address isn't kept, and names and anything else that you type are never sent. If your browser has Global Privacy Control on, you aren't counted.
 
 ## Credits
 
