@@ -2,6 +2,10 @@
 
 What changed in the game, newest first.
 
+## 2026-12-28
+
+- The game counts visits and playing time, without cookies and without keeping IP addresses. «Acerca de» / "About" and the README say what is counted.
+
 ## 2026-12-27
 
 - The game opens in Spanish if your browser is in Spanish, and in English otherwise. If you pick a language on the first screen, the game remembers it. If you play in Spanish in a browser in another language, pick Spanish once more.
